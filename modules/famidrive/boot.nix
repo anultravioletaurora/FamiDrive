@@ -58,26 +58,72 @@ in
     };
   };
 
-  config = lib.mkIf (cfg.enable && splash.enable) {
-    boot.plymouth = {
-      enable = true;
-      inherit (splash) theme themePackages;
-      extraConfig = "DeviceScale=${toString plymouthScale}";
-    };
-    # Plymouth from the start of boot, in the initrd, not halfway
-    # through; a host with an initrd of its own can still say otherwise.
-    boot.initrd.systemd.enable = lib.mkDefault true;
-    # The graphics driver there too, so that start is at the TV's
-    # resolution (earlyGraphics). Nvidia's driver isn't loaded early here.
-    boot.initrd.kernelModules = lib.mkIf splash.earlyGraphics (
-      lib.optionals (lib.elem cfg.gpu [ "auto" "amd" ]) [ "amdgpu" ]
-      ++ lib.optionals (lib.elem cfg.gpu [ "auto" "intel" ]) [ "i915" ]);
-    hardware.amdgpu.initrd.enable = lib.mkIf (splash.earlyGraphics && lib.elem cfg.gpu [ "auto" "amd" ]) true;
-    # No text over the splash: the kernel's messages, systemd's status
-    # lines and udev's. A failed boot still shows them, and Esc on the
-    # splash shows them too.
-    boot.kernelParams = [ "quiet" "splash" "udev.log_priority=3" "rd.udev.log_level=3" "systemd.show_status=auto" ];
-    boot.consoleLogLevel = lib.mkDefault 3;
-    boot.initrd.verbose = false;
+  options.famidrive.boot.secureBoot.enable = mkOption {
+    type = types.bool;
+    default = false;
+    example = true;
+    description = ''
+      Boot with Secure Boot on, through Limine. Fortnite's anti-cheat
+      needs Secure Boot. Limine takes the place of systemd-boot or GRUB
+      as the boot menu, and still lists generations to roll back to. It
+      is signed with keys sbctl makes on the box (in `/var/lib/sbctl`),
+      and it checks each generation's kernel and initrd against hashes
+      in its signed config. Needs a UEFI PC.
+
+      The first rebuild with this on makes the keys. If the PC's
+      firmware is in Setup Mode at that point, the rebuild also enrolls
+      them, alongside Microsoft's and the firmware's own keys
+      (`sbctl enroll-keys -m -f`), so graphics cards and other operating
+      systems still boot. Then turn Secure Boot on in the firmware. The
+      steps are in INSTALLATION.md, under "Secure Boot".
+    '';
   };
+
+  config = lib.mkMerge [
+    (lib.mkIf (cfg.enable && cfg.boot.secureBoot.enable) {
+      boot.loader.limine = {
+        enable = true;
+        secureBoot = {
+          enable = true;
+          # Keys on the first rebuild with no setup by hand, so a setup
+          # screen could turn this on. nixpkgs only enrolls them on the
+          # rebuild that makes them, and goes on if enrolling fails
+          # (firmware not in Setup Mode); `sbctl enroll-keys -m -f`
+          # enrolls them later.
+          autoGenerateKeys = lib.mkDefault true;
+          autoEnrollKeys.enable = lib.mkDefault true;
+        };
+      };
+      # One boot menu: a host's systemd-boot from before Secure Boot
+      # (as in INSTALLATION.md's examples) would install its own,
+      # unsigned, and both set system.build.installBootLoader.
+      boot.loader.systemd-boot.enable = lib.mkForce false;
+      boot.loader.grub.enable = lib.mkForce false;
+      # `sbctl status` and `sbctl verify`, to check the keys and what's
+      # signed.
+      environment.systemPackages = [ config.boot.loader.limine.secureBoot.sbctl ];
+    })
+    (lib.mkIf (cfg.enable && splash.enable) {
+      boot.plymouth = {
+        enable = true;
+        inherit (splash) theme themePackages;
+        extraConfig = "DeviceScale=${toString plymouthScale}";
+      };
+      # Plymouth from the start of boot, in the initrd, not halfway
+      # through; a host with an initrd of its own can still say otherwise.
+      boot.initrd.systemd.enable = lib.mkDefault true;
+      # The graphics driver there too, so that start is at the TV's
+      # resolution (earlyGraphics). Nvidia's driver isn't loaded early here.
+      boot.initrd.kernelModules = lib.mkIf splash.earlyGraphics (
+        lib.optionals (lib.elem cfg.gpu [ "auto" "amd" ]) [ "amdgpu" ]
+        ++ lib.optionals (lib.elem cfg.gpu [ "auto" "intel" ]) [ "i915" ]);
+      hardware.amdgpu.initrd.enable = lib.mkIf (splash.earlyGraphics && lib.elem cfg.gpu [ "auto" "amd" ]) true;
+      # No text over the splash: the kernel's messages, systemd's status
+      # lines and udev's. A failed boot still shows them, and Esc on the
+      # splash shows them too.
+      boot.kernelParams = [ "quiet" "splash" "udev.log_priority=3" "rd.udev.log_level=3" "systemd.show_status=auto" ];
+      boot.consoleLogLevel = lib.mkDefault 3;
+      boot.initrd.verbose = false;
+    })
+  ];
 }

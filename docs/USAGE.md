@@ -779,6 +779,26 @@ the box lists its cards and the setting to use.
 
 The picture, and what happens to the TV on a rebuild.
 
+### `famidrive.boot.secureBoot.enable`
+
+Boot with Secure Boot on, through Limine. Fortnite's anti-cheat
+needs Secure Boot. Limine takes the place of systemd-boot or GRUB
+as the boot menu, and still lists generations to roll back to. It
+is signed with keys sbctl makes on the box (in `/var/lib/sbctl`),
+and it checks each generation's kernel and initrd against hashes
+in its signed config. Needs a UEFI PC.
+
+The first rebuild with this on makes the keys. If the PC's
+firmware is in Setup Mode at that point, the rebuild also enrolls
+them, alongside Microsoft's and the firmware's own keys
+(`sbctl enroll-keys -m -f`), so graphics cards and other operating
+systems still boot. Then turn Secure Boot on in the firmware. The
+steps are in INSTALLATION.md, under "Secure Boot".
+
+- **Type:** boolean
+- **Default:** `false`
+- **Example:** `true`
+
 ### `famidrive.boot.splash.earlyGraphics`
 
 Load the graphics driver in the initrd (by `famidrive.gpu`: AMD,

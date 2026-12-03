@@ -358,6 +358,7 @@ in
     # The boot menu's list of generations, whichever loader the host uses.
     boot.loader.systemd-boot.configurationLimit = lib.mkDefault 10;
     boot.loader.grub.configurationLimit = lib.mkDefault 10;
+    boot.loader.limine.maxGenerations = lib.mkDefault 10;
 
     famidrive.allPlayers = players // lib.optionalAttrs cfg.guest.enable { guest = guest; };
 
