@@ -463,6 +463,26 @@ in
         && c.hardware.amdgpu.initrd.enable))
   ]);
 
+  # Secure Boot through Limine (Fortnite's anti-cheat needs it), on a
+  # host that still says systemd-boot from before, as INSTALLATION.md's
+  # examples do.
+  box-secure-boot = expect "secure-boot" {
+    famidrive = { enable = true; romm.enable = false; players.alice = { }; boot.secureBoot.enable = true; };
+  } (c: [
+    (check "Limine signs itself, with keys made and enrolled on the first rebuild"
+      (c.boot.loader.limine.enable && c.boot.loader.limine.secureBoot.enable
+        && c.boot.loader.limine.secureBoot.autoGenerateKeys
+        && c.boot.loader.limine.secureBoot.autoEnrollKeys.enable
+        && lib.elem "--microsoft" c.boot.loader.limine.secureBoot.autoEnrollKeys.extraArgs))
+    (check "Limine is the only boot menu, systemd-boot is off"
+      (!c.boot.loader.systemd-boot.enable && !c.boot.loader.grub.enable
+        && c.system.boot.loader.id == "limine"))
+    (check "ten generations in the boot menu"
+      (c.boot.loader.limine.maxGenerations == 10))
+    (check "sbctl, for sbctl status"
+      (lib.any (p: lib.getName p == "sbctl") c.environment.systemPackages))
+  ]);
+
   # RetroAchievements for one player of two: their secret, their session
   # signing in, and the unlock watcher beside every RetroArch game.
   box-retroachievements = expect "retroachievements" {
@@ -573,6 +593,8 @@ in
     (check "old builds are cleaned up weekly, two weeks kept"
       (c.nix.gc.automatic && c.nix.gc.options == "--delete-older-than 14d"
         && c.boot.loader.systemd-boot.configurationLimit == 10))
+    (check "Secure Boot is off unless a host turns it on"
+      (!c.boot.loader.limine.enable && c.boot.loader.systemd-boot.enable))
     (check "recordings are on by default: the recorder, and a Recordings system linked to ~/Recordings"
       (c.famidrive.systems ? recordings
         && c.famidrive.systems.recordings.extensions == [ ".mp4" ]

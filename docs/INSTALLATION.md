@@ -12,7 +12,8 @@ A FamiDrive box is a private flake with two files of its own,
 
 Both use the same [Secrets](#secrets) and
 [RomM entries to add by hand](#romm-entries-to-add-by-hand), and
-[Updating](#updating) works the same way after. Every option, with what
+[Secure Boot](#secure-boot) and [Updating](#updating) work the same way
+after. Every option, with what
 it does and its default, is in [USAGE.md](USAGE.md).
 
 `lib.mkBox` builds on FamiDrive's own pinned nixpkgs, so every box built
@@ -49,7 +50,8 @@ NixOS, but isn't covered here.
    ```
 2. **Set up the PC's firmware** (its BIOS or UEFI settings, usually Del
    or F2 at power-on). Boot in **UEFI mode**, and turn **Secure Boot off**:
-   the NixOS installer isn't signed for it. Then boot from the USB stick
+   the NixOS installer isn't signed for it ([Secure Boot](#secure-boot)
+   turns it back on after). Then boot from the USB stick
    (often F12 or F8 for a boot menu).
 3. **Install NixOS.** The installer opens on its own. Choices that matter
    for FamiDrive:
@@ -495,6 +497,58 @@ belongs to:
 | `miis.wii.enable` | `Mii Channel` (`miis.wii.romm.entry`), on the Wii platform | each player's Wii Miis |
 
 Without its entry, an app still works, and its saves stay on the box.
+
+## Secure Boot
+
+Fortnite's anti-cheat needs Secure Boot
+([#258](https://github.com/anultravioletaurora/FamiDrive/issues/258)).
+Nothing else in FamiDrive does, so it's off unless a host turns it on.
+With it on, the boot menu is Limine instead of systemd-boot. It still
+lists generations to roll back to. Limine is signed with keys that sbctl
+makes on the box. Do this once FamiDrive already boots:
+
+1. **Turn it on** in `configuration.nix`. The `boot.loader.systemd-boot`
+   line can stay: FamiDrive turns it off.
+
+   ```nix
+   famidrive.boot.secureBoot.enable = true;
+   ```
+2. **Put the firmware in Setup Mode.** In the PC's firmware settings,
+   under Secure Boot, clear or delete its keys. Different firmware calls
+   this "Reset to Setup Mode", "Clear Secure Boot keys" or "Delete all
+   keys". Leave Secure Boot off for now, and boot back into NixOS.
+3. **Rebuild.** It makes the keys in `/var/lib/sbctl`, enrolls them
+   alongside Microsoft's and the firmware's own (graphics cards and other
+   operating systems still need those), and signs Limine:
+
+   ```sh
+   sudo nixos-rebuild boot --flake /etc/nixos#tv
+   sudo sbctl status
+   ```
+
+   `sbctl status` should say Setup Mode is disabled and list Microsoft
+   under vendor keys. If Setup Mode still says enabled, enrolling failed
+   (the firmware wasn't in Setup Mode during the rebuild). Fix it, then
+   enroll by hand: `sudo sbctl enroll-keys -m -f`.
+4. **Turn Secure Boot on** in the firmware, and boot. Check it:
+
+   ```sh
+   bootctl status | grep 'Secure Boot'
+   ```
+
+   It should say `enabled (user)`. Pick an older generation in the boot
+   menu once, to make sure rolling back still boots.
+
+The keys stay on the box: don't copy `/var/lib/sbctl` off it. A fresh
+install makes new keys, so repeat these steps after one.
+
+To turn it off later, turn Secure Boot off in the firmware first, then
+set `famidrive.boot.secureBoot.enable = false` and rebuild.
+
+Epic hasn't said whether its anti-cheat accepts keys made on the box,
+or only the Microsoft-signed boot chain that its tested distros use.
+[#258](https://github.com/anultravioletaurora/FamiDrive/issues/258) has
+what's known so far.
 
 ## Updating
 
