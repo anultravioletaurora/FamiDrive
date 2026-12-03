@@ -517,7 +517,20 @@ makes on the box. Do this once FamiDrive already boots:
    under Secure Boot, clear or delete its keys. Different firmware calls
    this "Reset to Setup Mode", "Clear Secure Boot keys" or "Delete all
    keys". Leave Secure Boot off for now, and boot back into NixOS.
-3. **Rebuild.** It makes the keys in `/var/lib/sbctl`, enrolls them
+3. **Check there's room on the EFI partition** (`/boot`). Limine keeps
+   its own copy of each kernel and initrd in its menu there, and
+   systemd-boot's copies stay in `/boot/EFI/nixos` until you remove them.
+   With AMD's or Intel's graphics loaded early (the default), one
+   kernel and initrd come to about 90 MB, so a 512 MB partition fills
+   up fast. Compare `df -h /boot` with `du -sh /boot/EFI/nixos`. If
+   there isn't room for Limine's copy as well, keep fewer generations
+   for this first rebuild with `boot.loader.limine.maxGenerations = 2;`.
+   Once Limine boots, remove `/boot/EFI/nixos`, then remove the
+   `maxGenerations` line.
+
+   Found on the first box 2026-12-03: 250 MB free on a 511 MB partition,
+   with three kernels taking 262 MB.
+4. **Rebuild.** It makes the keys in `/var/lib/sbctl`, enrolls them
    alongside Microsoft's and the firmware's own (graphics cards and other
    operating systems still need those), and signs Limine:
 
@@ -530,7 +543,7 @@ makes on the box. Do this once FamiDrive already boots:
    under vendor keys. If Setup Mode still says enabled, enrolling failed
    (the firmware wasn't in Setup Mode during the rebuild). Fix it, then
    enroll by hand: `sudo sbctl enroll-keys -m -f`.
-4. **Turn Secure Boot on** in the firmware, and boot. Check it:
+5. **Turn Secure Boot on** in the firmware, and boot. Check it:
 
    ```sh
    bootctl status | grep 'Secure Boot'
