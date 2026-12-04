@@ -782,7 +782,7 @@ in
         (c.services.pipewire.wireplumber.extraConfig.famidrive-volume."wireplumber.settings"."device.routes.default-sink-volume" == 1.0))
       (check "players log in without a password from greetd"
         (pam.famidrive-player.enable && pam.famidrive-player.control == "sufficient"
-          && pam.famidrive-player.order < pam.unix.order))
+          && pam.famidrive-player.order < pam.login.order))
       (check "an account per player and the guest"
         (lib.all (u: lib.elem "famidrive" c.users.users.${u}.extraGroups) [ "alice" "bob" "guest" ]))
       (check "the library has its own account" (c.users.users.famidrive-library.isSystemUser))
