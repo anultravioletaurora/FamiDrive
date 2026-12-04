@@ -7,7 +7,7 @@ expands on, and [USAGE.md](USAGE.md) for every option's exact description.
 
 ## The flake
 
-[flake.nix](../flake.nix) pins one nixpkgs (`nixos-26.05`) that every box
+[flake.nix](../flake.nix) pins one nixpkgs (`nixos-26.11`) that every box
 is built from, so two boxes built from the same FamiDrive revision run
 bit-identical emulators — not just the same version, the same build. That
 matters for netplay (RetroArch, Dolphin, Eden): lockstep and lobby

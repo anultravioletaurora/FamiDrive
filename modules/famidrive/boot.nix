@@ -109,11 +109,9 @@ in
         inherit (splash) theme themePackages;
         extraConfig = "DeviceScale=${toString plymouthScale}";
       };
-      # Plymouth from the start of boot, in the initrd, not halfway
-      # through; a host with an initrd of its own can still say otherwise.
-      boot.initrd.systemd.enable = lib.mkDefault true;
-      # The graphics driver there too, so that start is at the TV's
-      # resolution (earlyGraphics). Nvidia's driver isn't loaded early here.
+      # Plymouth starts in the initrd, which is always systemd's since
+      # 26.11. The graphics driver goes there too, so that start is at
+      # the TV's resolution (earlyGraphics). Nvidia's driver isn't loaded early here.
       boot.initrd.kernelModules = lib.mkIf splash.earlyGraphics (
         lib.optionals (lib.elem cfg.gpu [ "auto" "amd" ]) [ "amdgpu" ]
         ++ lib.optionals (lib.elem cfg.gpu [ "auto" "intel" ]) [ "i915" ]);
@@ -123,7 +121,6 @@ in
       # splash shows them too.
       boot.kernelParams = [ "quiet" "splash" "udev.log_priority=3" "rd.udev.log_level=3" "systemd.show_status=auto" ];
       boot.consoleLogLevel = lib.mkDefault 3;
-      boot.initrd.verbose = false;
     })
   ];
 }

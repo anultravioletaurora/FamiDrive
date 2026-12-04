@@ -38,7 +38,7 @@ NixOS, but isn't covered here.
 - optionally, a second disk for the game library, and another computer to
   SSH in from, which makes editing the config much easier
 
-1. **Download NixOS 26.05:** the graphical installer ISO from
+1. **Download NixOS 26.11:** the graphical installer ISO from
    [nixos.org/download](https://nixos.org/download/#nixos-iso). Write it
    to the USB stick with [Fedora Media Writer](https://flathub.org/apps/org.fedoraproject.MediaWriter)
    or [balenaEtcher](https://etcher.balena.io), or from a terminal on
@@ -274,7 +274,7 @@ RomM along the way.
 
      networking.hostName = "tv";
      boot.loader.systemd-boot.enable = true;
-     system.stateVersion = "26.05";
+     system.stateVersion = "26.11";
 
      famidrive = {
        enable = true;
@@ -592,3 +592,24 @@ cd /etc/nixos && sudo nix flake update famidrive && sudo nixos-rebuild switch --
 ```
 
 If an update misbehaves, pick the previous generation in the boot menu.
+
+### A new NixOS release
+
+FamiDrive moves to each new NixOS release a few days after it comes
+out, twice a year. The box moves with it on the next update; there's
+nothing to download. Keep `system.stateVersion` as it is: it records the
+release the box was first installed with, not the one it runs.
+
+Your own config might set options that the new release renamed or
+removed. A renamed option only prints a warning during the rebuild, and
+still works. A removed one stops the rebuild with a message saying what
+to do. Either way, fix the option in your config, and the TV keeps
+running the old generation until a rebuild succeeds.
+
+Moving to 26.11 (2026-12):
+- `boot.initrd.systemd.enable` and `boot.initrd.verbose` are gone: the
+  initrd is always systemd's now. Remove them.
+- `services.avahi.publish.*` moved to `services.avahi.settings.publish.*`.
+  For example, `publish.enable = true` is now
+  `settings.publish.disable-publishing = false`. The rebuild's warning
+  gives the new name for each one.

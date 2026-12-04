@@ -565,8 +565,10 @@ in
     # Picking a player is the whole login: no password, the same as the
     # one-player box's autologin. Only for greetd (the TV), only for
     # players (group famidrive), and checked before the password prompt.
+    # Since 26.11 greetd's auth is a single substack of login's (where
+    # pam_unix is), so this goes just before that.
     security.pam.services.greetd.rules.auth.famidrive-player = lib.mkIf picker {
-      order = config.security.pam.services.greetd.rules.auth.unix.order - 10;
+      order = config.security.pam.services.greetd.rules.auth.login.order - 10;
       control = "sufficient";
       modulePath = "${config.security.pam.package}/lib/security/pam_succeed_if.so";
       args = [ "user" "ingroup" "famidrive" "quiet" ];

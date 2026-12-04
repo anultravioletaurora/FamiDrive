@@ -98,9 +98,12 @@ in
       enable = true;
       openFirewall = true;
       nssmdns4 = lib.mkDefault true;
-      publish = {
-        enable = true;
-        userServices = true;
+      # avahi-daemon.conf's own names since 26.11 (publish.enable and
+      # publish.userServices before).
+      settings.publish = {
+        disable-publishing = false;
+        disable-user-service-publishing = false;
+        publish-addresses = true;
       };
       extraServiceFiles.smb = ''
         <?xml version="1.0" standalone='no'?>

@@ -387,6 +387,22 @@ See [CONTROLLERS.md](../docs/CONTROLLERS.md) for per-controller results.
 - **Two agent runs at once:** reconcile, save-pull and save-push take a
   lock per player. Don't run two by hand in parallel to test.
 
+## NixOS releases
+
+What broke moving from 26.05 to 26.11 (2026-12), so the next move
+knows where to look:
+- **Scripted initrd removed.** `boot.initrd.systemd.enable` and
+  `boot.initrd.verbose` are assertion failures now, not no-ops.
+- **greetd's PAM auth is one `substack` of `login`.** The `unix` rule
+  isn't in greetd's own rules anymore, so a rule ordered against
+  `rules.auth.unix` fails to evaluate. The picker's no-password rule
+  goes before `rules.auth.login` instead.
+- **GStreamer 1.28 dropped gst-vaapi.** The `va` plugin
+  (gst-plugins-bad) is the only VA-API encoder.
+- **The kernel has lockdown and module signing on**
+  (`SECURITY_LOCKDOWN_LSM`, `MODULE_SIG`). 26.05's had neither, so
+  Fortnite's anti-cheat (`lockdown=integrity`) couldn't run on it.
+
 ## Nix and CI
 
 - **writeShellApplication runs shellcheck.** A variable that's only used

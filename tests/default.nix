@@ -565,7 +565,7 @@ in
           (read c.services.greetd.settings.initial_session.command));
       in lib.hasInfix "export SDL_JOYSTICK_HIDAPI_XBOX=0" (read session)))
     (check "a boot screen in place of console text"
-      (c.boot.plymouth.enable && c.boot.plymouth.theme == "bgrt" && c.boot.initrd.systemd.enable
+      (c.boot.plymouth.enable && c.boot.plymouth.theme == "bgrt"
         && lib.hasInfix "DeviceScale=2" c.boot.plymouth.extraConfig
         && lib.elem "quiet" c.boot.kernelParams && lib.elem "splash" c.boot.kernelParams))
     (check "AMD and Intel by default, Intel's video decoder included, newest kernel"
@@ -613,7 +613,7 @@ in
         && c.services.samba.settings.global."map to guest" == "never"
         && lib.hasInfix "fruit" c.services.samba.settings.global."vfs objects"
         && lib.hasInfix "_smb._tcp" c.services.avahi.extraServiceFiles.smb
-        && c.services.avahi.publish.enable && c.services.samba-wsdd.enable))
+        && !c.services.avahi.settings.publish.disable-publishing && c.services.samba-wsdd.enable))
     (check "no SMB passwords to set without a passwordFile"
       (!(c.systemd.services ? famidrive-smb-passwords)))
   ]);
@@ -782,7 +782,7 @@ in
         (c.services.pipewire.wireplumber.extraConfig.famidrive-volume."wireplumber.settings"."device.routes.default-sink-volume" == 1.0))
       (check "players log in without a password from greetd"
         (pam.famidrive-player.enable && pam.famidrive-player.control == "sufficient"
-          && pam.famidrive-player.order < pam.unix.order))
+          && pam.famidrive-player.order < pam.login.order))
       (check "an account per player and the guest"
         (lib.all (u: lib.elem "famidrive" c.users.users.${u}.extraGroups) [ "alice" "bob" "guest" ]))
       (check "the library has its own account" (c.users.users.famidrive-library.isSystemUser))
