@@ -9,7 +9,7 @@
 # which its installer puts in /usr/local/bin and /usr/lib/systemd/system
 # as root, through pkexec. Nothing on the TV can answer pkexec, so an
 # admin runs that install once over SSH (famidrive-anticheat-install).
-{ config, lib, pkgs, ... }:
+{ config, options, lib, pkgs, ... }:
 
 let
   cfg = config.famidrive;
@@ -29,6 +29,7 @@ let
   signedImage = kernelPackages.rebuildImage {
     modulesTree = config.system.modulesTree;
   };
+  image = "${signedImage}/${config.system.boot.loader.kernelFile}";
 
   install = pkgs.writeShellApplication {
     name = "famidrive-anticheat-install";
@@ -118,9 +119,20 @@ in
       "intel_iommu=on"
     ];
 
-    # The image above, in place of the default one, for the boot menu.
+    # The image above, in place of the default one. The boot menu
+    # (Limine) takes the kernel from the bootspec, boot.json, which
+    # nixpkgs writes from kernelPackages.kernel after everything else, so
+    # the kernel there is swapped as it's written. Found on the first box
+    # 2026-12-04: with only $out/kernel changed, Limine still booted the
+    # image without certificates.
     system.systemBuilderCommands = lib.mkAfter ''
-      ln -sfn ${signedImage}/${config.system.boot.loader.kernelFile} $out/kernel
+      ln -sfn ${image} $out/kernel
+    '';
+    boot.bootspec.writer = lib.mkForce ''
+      ${options.boot.bootspec.writer.default}
+      ${pkgs.buildPackages.jq}/bin/jq --sort-keys --arg kernel ${image} \
+        '."org.nixos.bootspec.v1".kernel = $kernel' $out/boot.json > $out/boot.json.signed
+      mv $out/boot.json.signed $out/boot.json
     '';
 
     # EAC's installer writes its units and binary into /usr, creating only

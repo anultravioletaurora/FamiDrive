@@ -496,8 +496,8 @@ in
       (lib.all (p: lib.elem p c.boot.kernelParams) [
         "lockdown=integrity" "sysctl.kernel.kexec_load_disabled=1" "iommu.passthrough=0" "intel_iommu=on" ]))
     (check "the boot menu gets the kernel image with the modules' certificates in it"
-      (lib.hasInfix "linux-image-" c.system.systemBuilderCommands
-        && lib.hasInfix "$out/kernel" c.system.systemBuilderCommands))
+      (lib.hasInfix "linux-image-" c.boot.bootspec.writer
+        && lib.hasInfix "linux-image-" c.system.systemBuilderCommands))
     (check "somewhere for EAC's installer to put its service"
       (lib.elem "d /usr/lib/systemd/system 0755 root root -" c.systemd.tmpfiles.rules
         && lib.elem "d /usr/local/bin 0755 root root -" c.systemd.tmpfiles.rules))
