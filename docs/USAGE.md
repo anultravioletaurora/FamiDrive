@@ -24,6 +24,7 @@ is on; every other option is optional.
 - [Controllers](#controllers)
 - [Steam](#steam)
 - [Other PC stores](#other-pc-stores)
+- [Anti-cheat](#anti-cheat)
 - [Media](#media)
 - [Clone Hero](#clone-hero)
 - [YARG](#yarg)
@@ -1465,6 +1466,30 @@ or `null` for none. Only on a box whose `lanes` has `"stores"`.
 
 - **Type:** null or value "lutris" (singular enum)
 - **Default:** `"lutris"`
+
+## Anti-cheat
+
+What Easy Anti-Cheat v2 on Linux needs, for Fortnite: lockdown and the rest of its kernel checks, on top of Secure Boot (`boot.secureBoot`).
+
+### `famidrive.antiCheat.enable`
+
+Set the box up for Easy Anti-Cheat v2 on Linux, which Fortnite
+uses. It needs Secure Boot (`famidrive.boot.secureBoot.enable`),
+and turns on what else it checks for: kernel lockdown at
+"integrity", kexec loading off, the IOMMU translating (not
+passing through), Flatpak (EAC's installer gets out of the game's
+sandbox through it) and nix-ld (its service is a plain Linux
+program). Lockdown means a kernel module only loads with a
+signature the kernel trusts, so the box boots a kernel image with
+its modules' certificates in it. It also blocks hibernation.
+
+EAC's service is installed once by hand, as root:
+`sudo famidrive-anticheat-install` over SSH, then launch Fortnite.
+The steps are in INSTALLATION.md, under "Fortnite".
+
+- **Type:** boolean
+- **Default:** `false`
+- **Example:** `true`
 
 ## Media
 

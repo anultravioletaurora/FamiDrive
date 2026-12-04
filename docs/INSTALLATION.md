@@ -12,7 +12,7 @@ A FamiDrive box is a private flake with two files of its own,
 
 Both use the same [Secrets](#secrets) and
 [RomM entries to add by hand](#romm-entries-to-add-by-hand), and
-[Secure Boot](#secure-boot) and [Updating](#updating) work the same way
+[Secure Boot](#secure-boot), [Fortnite](#fortnite) and [Updating](#updating) work the same way
 after. Every option, with what
 it does and its default, is in [USAGE.md](USAGE.md).
 
@@ -582,6 +582,55 @@ Epic hasn't said whether its anti-cheat accepts keys made on the box,
 or only the Microsoft-signed boot chain that its tested distros use.
 [#258](https://github.com/anultravioletaurora/FamiDrive/issues/258) has
 what's known so far.
+
+## Fortnite
+
+Fortnite's anti-cheat (Easy Anti-Cheat v2) checks the box before the
+game starts. Besides Secure Boot (above), it wants kernel lockdown, kexec
+loading off and the IOMMU on, and it runs a service of its own on the
+box. Each thing it finds missing is an "Action Required" window in front
+of the game. Install Fortnite in Heroic (the Epic system), then:
+
+1. **Turn it on** next to Secure Boot, and rebuild with `boot`, not
+   `switch`: lockdown only takes effect from the next boot.
+
+   ```nix
+   famidrive.boot.secureBoot.enable = true;
+   famidrive.antiCheat.enable = true;
+   ```
+
+   ```sh
+   sudo nixos-rebuild boot --flake /etc/nixos#tv
+   sudo reboot
+   ```
+
+   If the box stops at "Failed to start Load Kernel Modules", pick the
+   previous generation in the boot menu: the kernel refused its modules.
+   Found on the first box 2026-12-04, with `lockdown=integrity` set by
+   hand on a kernel image without its modules' certificates, which
+   `famidrive.antiCheat` puts there. Check that it's on:
+
+   ```sh
+   cat /sys/kernel/security/lockdown   # [integrity]
+   ```
+2. **Install EAC's service, once.** Its installer needs root, and asks
+   for a password the TV can't give, so you answer it over SSH. Run this,
+   then launch Fortnite on the TV and answer **Yes** when Easy Anti-Cheat
+   asks to install:
+
+   ```sh
+   sudo famidrive-anticheat-install
+   ```
+
+   The game downloads EAC's installer each launch; this waits for it,
+   runs it as root, and allows every player (and the guest) to use the
+   service. When FamiDrive adds a player later, run it again: with the
+   service already installed it only adds the new players.
+3. **Launch Fortnite again.**
+
+Turning `antiCheat` on also turns on Flatpak (EAC's installer uses it to
+get out of the game's container), nix-ld, and blocks hibernation
+(lockdown does).
 
 ## Updating
 

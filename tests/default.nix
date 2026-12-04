@@ -483,6 +483,32 @@ in
       (lib.any (p: lib.getName p == "sbctl") c.environment.systemPackages))
   ]);
 
+  # Fortnite's anti-cheat: lockdown, and a kernel image whose modules can
+  # load under it (anticheat.nix).
+  box-anticheat = expect "anticheat" {
+    famidrive = {
+      enable = true; romm.enable = false; players.alice = { }; guest.enable = true;
+      boot.secureBoot.enable = true;
+      antiCheat.enable = true;
+    };
+  } (c: [
+    (check "EAC's kernel requirements on the kernel cmdline"
+      (lib.all (p: lib.elem p c.boot.kernelParams) [
+        "lockdown=integrity" "sysctl.kernel.kexec_load_disabled=1" "iommu.passthrough=0" "intel_iommu=on" ]))
+    (check "the boot menu gets the kernel image with the modules' certificates in it"
+      (lib.hasInfix "linux-image-" c.system.systemBuilderCommands
+        && lib.hasInfix "$out/kernel" c.system.systemBuilderCommands))
+    (check "somewhere for EAC's installer to put its service"
+      (lib.elem "d /usr/lib/systemd/system 0755 root root -" c.systemd.tmpfiles.rules
+        && lib.elem "d /usr/local/bin 0755 root root -" c.systemd.tmpfiles.rules))
+    (check "Flatpak and a portal, for EAC to get out of the game's container"
+      (c.services.flatpak.enable && c.xdg.portal.enable && c.programs.nix-ld.enable))
+    (check "famidrive-anticheat-install, authorizing every player and the guest"
+      (let tool = lib.findFirst (p: lib.getName p == "famidrive-anticheat-install") null c.environment.systemPackages;
+           text = if tool == null then "" else builtins.unsafeDiscardStringContext (builtins.readFile "${tool}/bin/famidrive-anticheat-install");
+       in lib.hasInfix "prod-fn" text && lib.hasInfix "alice" text && lib.hasInfix "guest" text))
+  ]);
+
   # RetroAchievements for one player of two: their secret, their session
   # signing in, and the unlock watcher beside every RetroArch game.
   box-retroachievements = expect "retroachievements" {
