@@ -613,7 +613,7 @@ in
         && c.services.samba.settings.global."map to guest" == "never"
         && lib.hasInfix "fruit" c.services.samba.settings.global."vfs objects"
         && lib.hasInfix "_smb._tcp" c.services.avahi.extraServiceFiles.smb
-        && c.services.avahi.publish.enable && c.services.samba-wsdd.enable))
+        && !c.services.avahi.settings.publish.disable-publishing && c.services.samba-wsdd.enable))
     (check "no SMB passwords to set without a passwordFile"
       (!(c.systemd.services ? famidrive-smb-passwords)))
   ]);
