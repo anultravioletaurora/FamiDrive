@@ -539,11 +539,31 @@ makes on the box. Do this once FamiDrive already boots:
    sudo sbctl status
    ```
 
-   `sbctl status` should say Setup Mode is disabled and list Microsoft
-   under vendor keys. If Setup Mode still says enabled, enrolling failed
-   (the firmware wasn't in Setup Mode during the rebuild). Fix it, then
-   enroll by hand: `sudo sbctl enroll-keys -m -f`.
-5. **Turn Secure Boot on** in the firmware, and boot. Check it:
+   `sbctl status` should list Microsoft under vendor keys. Some
+   firmware only leaves Setup Mode at the next reboot, so reboot (with
+   Secure Boot still off) and run `sudo sbctl status` again: Setup Mode
+   should now say disabled. If it still says enabled, enrolling failed
+   (the firmware wasn't in Setup Mode during the rebuild). Fix that,
+   then enroll by hand: `sudo sbctl enroll-keys -m -f`.
+
+   Found on the first box 2026-12-03 (AMI firmware): Setup Mode still
+   read enabled right after enrolling, and disabled after a reboot.
+5. **Turn Secure Boot on** in the firmware, and boot. Don't let the
+   firmware put its factory keys back while you do: say no to anything
+   that offers to install default or factory keys. On ASUS boards,
+   Secure Boot is turned on by setting **OS Type** to "Windows UEFI
+   mode" ("Other OS" means off); despite the name, it enforces whatever
+   keys are enrolled, yours included.
+
+   Found on the first box 2026-12-03 (ASUS): after switching OS Type,
+   the firmware had its factory keys back in place of the ones sbctl
+   enrolled, and refused Limine with a "Secure Boot Violation". If that
+   happens, set OS Type back to "Other OS", clear the keys again (step
+   2), boot, run `sudo sbctl enroll-keys -m -f`, and turn Secure Boot
+   on again. `sudo sbctl list-enrolled-keys` should show your own keys
+   (owned by the GUID in `sbctl status`) before you do.
+
+   Check it:
 
    ```sh
    bootctl status | grep 'Secure Boot'
