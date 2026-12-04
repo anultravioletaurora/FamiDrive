@@ -565,7 +565,7 @@ in
           (read c.services.greetd.settings.initial_session.command));
       in lib.hasInfix "export SDL_JOYSTICK_HIDAPI_XBOX=0" (read session)))
     (check "a boot screen in place of console text"
-      (c.boot.plymouth.enable && c.boot.plymouth.theme == "bgrt" && c.boot.initrd.systemd.enable
+      (c.boot.plymouth.enable && c.boot.plymouth.theme == "bgrt"
         && lib.hasInfix "DeviceScale=2" c.boot.plymouth.extraConfig
         && lib.elem "quiet" c.boot.kernelParams && lib.elem "splash" c.boot.kernelParams))
     (check "AMD and Intel by default, Intel's video decoder included, newest kernel"

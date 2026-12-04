@@ -128,6 +128,30 @@ What this means for changes now:
 Doc-only updates (results, these notes, the files in `docs/`) go
 straight to main.
 
+### Moving to a new NixOS release
+
+FamiDrive tracks the latest NixOS release (`nixos-YY.MM`), and moves
+twice a year, soon after each one comes out. In one pull request:
+
+1. `flake.nix`: `nixpkgs` and `home-manager` to the new release
+   together (they must match), and the support date in the comment.
+   Then `nix flake update nixpkgs home-manager`.
+2. Build a real box's config against the branch
+   ([box-testing.md](.agents/box-testing.md)) and fix what fails.
+   Renamed and removed options, and packages nixpkgs dropped, show up
+   there first. Record what broke under "NixOS releases" in
+   [gotchas.md](.agents/gotchas.md).
+3. The docs: the release in README.md (the base-system paragraph and
+   every `search.nixos.org` link's `channel=`), ARCHITECTURE.md, and
+   INSTALLATION.md (the installer to download, the fresh install's
+   `system.stateVersion`, and "A new NixOS release" under Updating, for
+   options a host may set that changed).
+4. Leave `system.stateVersion` and `home.stateVersion` in the modules
+   and tests alone. They name the release a box was first installed
+   with, and changing them can migrate data.
+5. Check the overlay's list of packages taken from unstable. Some may
+   not need it anymore.
+
 ## Docs
 
 - [README.md](README.md) is the front page: what FamiDrive is, its

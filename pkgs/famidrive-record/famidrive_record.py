@@ -54,10 +54,10 @@ GST_PLUGINS = "@gstPlugins@"
 PW_DUMP = "@pwDump@"
 
 # H.264 encoders, best first: the GPU's own encoder (VA-API on AMD and
-# Intel, NVENC on Nvidia), else x264 on the CPU. The va plugin is the
-# newer of the two VA-API ones; gst-vaapi is kept as a fallback for older
-# drivers. Each with its settings, what scales the picture down for it,
-# and the caps it takes the picture in. The VA-API ones scale on the GPU.
+# Intel, NVENC on Nvidia), else x264 on the CPU. VA-API is the va plugin;
+# GStreamer 1.28 (NixOS 26.11) removed the older gst-vaapi. Each with its
+# settings, what scales the picture down for it, and the caps it takes
+# the picture in. The VA-API one scales on the GPU.
 #
 # Recordings are 1080p, whatever the TV: gamescope's stream is the
 # output's own size (a smaller one can only be asked for through its own
@@ -74,7 +74,6 @@ PW_DUMP = "@pwDump@"
 SCALE_CPU = ["videoconvert", "!", "videoscale", "add-borders=true"]
 ENCODERS = (
     Encoder("vah264enc", ["rate-control=cbr", "bitrate=12000"], ["vapostproc", "add-borders=true"], "video/x-raw(memory:VAMemory),format=NV12"),
-    Encoder("vaapih264enc", ["rate-control=cbr", "bitrate=12000"], ["vaapipostproc", "force-aspect-ratio=true"], "video/x-raw(memory:VASurface),format=NV12"),
     Encoder("nvh264enc", ["rc-mode=cbr", "bitrate=12000"], SCALE_CPU, "video/x-raw,format=NV12"),
     Encoder("x264enc", ["speed-preset=veryfast", "tune=zerolatency", "bitrate=8000"], SCALE_CPU, "video/x-raw,format=NV12"),
 )

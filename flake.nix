@@ -5,15 +5,15 @@
     # The base system tracks the latest NixOS release: kernel, mesa, systemd,
     # Steam, greetd, gamescope only change when the flake moves to the next
     # release. Releases are supported for about seven months, so this line
-    # moves twice a year (26.05 is supported until 2026-12-31; next is 26.11).
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    # moves twice a year (26.11 is supported until 2027-06-30; next is 27.05).
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # Emulators move faster than releases do, so the few that need to stay
     # current come from unstable through the overlay below. Nothing else does.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";   # must match nixpkgs
+      url = "github:nix-community/home-manager/release-26.11";   # must match nixpkgs
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
