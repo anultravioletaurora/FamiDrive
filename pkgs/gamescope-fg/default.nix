@@ -125,15 +125,40 @@ writeShellApplication {
     # umu and Steam's pressure-vessel container, which does, so Fallout:
     # New Vegas's launcher window was never labelled and the TV stayed
     # black.
+    #
+    # tag_session ID SID MARK: the same, plus windows whose process carries
+    # MARK (FAMIDRIVE_LAUNCH=...) in its environment (marked). Found on the
+    # first box 2026-12-04: Fortnite's processes, through Heroic, umu and
+    # pressure-vessel, lost their parent on the way and were adopted by
+    # gamescope's reaper, outside the launcher's session and tree. Its
+    # window was never labelled, and the status screen stayed up over the
+    # game. The environment is inherited through all of that, Wine too.
     tag_session() {
       for wid in $(windows); do
         untagged "$wid" || continue
         wpid=$(window_pid "$wid")
         [ -n "$wpid" ] || continue
-        if [ "$(ps -o sid= -p "$wpid" 2>/dev/null | tr -d ' ')" = "$2" ] || descends "$wpid" "$2"; then
+        if [ "$(ps -o sid= -p "$wpid" 2>/dev/null | tr -d ' ')" = "$2" ] || descends "$wpid" "$2" \
+            || { [ -n "''${3:-}" ] && marked "$wpid" "$3"; }; then
           tag "$wid" "$1"
         fi
       done
+    }
+
+    # marked PID MARK: whether PID was started with MARK (NAME=value) in its
+    # environment. When PID's environment can't be read, its nearest
+    # ancestor's that can: Fortnite's render process can't be read
+    # (Easy Anti-Cheat), its parent can.
+    marked() {
+      local p="$1" env
+      while [ -n "$p" ] && [ "$p" -gt 1 ]; do
+        if env=$(tr '\0' '\n' 2>/dev/null < "/proc/$p/environ"); then
+          grep -qxF "$2" <<< "$env"
+          return
+        fi
+        p=$(awk '/^PPid:/ { print $2 }' "/proc/$p/status" 2>/dev/null || true)
+      done
+      return 1
     }
 
     # follow_modal ID: show a Wine app's modal dialog. The dialog is a
@@ -493,21 +518,28 @@ writeShellApplication {
     if [ "''${1:-}" = "--launcher" ]; then
       rom="$2"
       shift 2
-      trap 'status_stop; music_paused false' EXIT
+      trap 'status_stop; music_paused false; rm -f "$run/famidrive-game.mark"' EXIT
       status launching
       famidrive-status --rom "$rom" "$status_file" &
       status_pid=$!
-      setsid "$@" &
+      # Everything this launch starts carries the mark, the game's
+      # processes too after they lose their parent (tag_session). Only the
+      # launch: famidrive-status, started above, doesn't.
+      mark="FAMIDRIVE_LAUNCH=$$.$RANDOM$RANDOM"
+      echo "$mark" > "$run/famidrive-game.mark"
+      env "$mark" setsid "$@" &
       pid=$!
       # Select + Start closes the launcher and everything under it: the
-      # game may run in a session of its own (Heroic's container).
+      # game may run in a session of its own (Heroic's container). And
+      # every process with the mark, with everything under it
+      # (famidrive-quit).
       echo "$pid" > "$run/famidrive-game.tree"
       # Its windows above the status screen: a game's own launcher or a
       # setup that asks something shows; the status screen covers the
       # wait until then.
       base "$GAME,$STATUS,$FRONTEND"
       while kill -0 "$pid" 2>/dev/null; do
-        tag_session "$GAME" "$pid"
+        tag_session "$GAME" "$pid" "$mark"
         if [ -n "$status_pid" ]; then
           status_tag
           if focusable "$GAME"; then

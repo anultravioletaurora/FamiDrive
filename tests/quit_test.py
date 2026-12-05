@@ -228,5 +228,49 @@ class AskMenu(unittest.TestCase):
             srv.close()
 
 
+def fake_proc(d, procs):
+    """A /proc with {pid: (ppid, environ or None)}; None can't be read."""
+    for pid, (ppid, env) in procs.items():
+        p = Path(d) / str(pid)
+        p.mkdir()
+        (p / "stat").write_text(f"{pid} (Fortnite Client) S {ppid} 1 1 0\n")
+        if env is None:
+            (p / "environ").mkdir()   # reading it fails, as permission denied would
+        else:
+            (p / "environ").write_bytes(b"\0".join(e.encode() for e in env) + b"\0")
+    (Path(d) / "self").mkdir()
+
+
+class GameTree(unittest.TestCase):
+    # Fortnite through Heroic, found on the first box 2026-12-04: the
+    # game's bwrap (20) adopted by gamescope's reaper (2), away from
+    # Heroic (10); its render process (22) can't be read.
+    PROCS = {
+        2: (1, ["HOME=/home/a"]),
+        10: (1, ["FAMIDRIVE_LAUNCH=7.42", "ROM=x"]),
+        11: (10, ["FAMIDRIVE_LAUNCH=7.42"]),
+        20: (2, ["ROM=x", "FAMIDRIVE_LAUNCH=7.42"]),
+        21: (20, ["FAMIDRIVE_LAUNCH=7.42"]),
+        22: (21, None),
+        30: (2, ["FAMIDRIVE_LAUNCH=7.4"]),        # another launch's mark
+        31: (2, ["X=FAMIDRIVE_LAUNCH=7.42"]),     # only a value that contains it
+    }
+
+    def test_marked(self):
+        with tempfile.TemporaryDirectory() as d:
+            fake_proc(d, self.PROCS)
+            self.assertEqual(sorted(m.marked("FAMIDRIVE_LAUNCH=7.42", Path(d))), [10, 11, 20, 21])
+
+    def test_tree_of_several_roots(self):
+        with tempfile.TemporaryDirectory() as d:
+            fake_proc(d, self.PROCS)
+            pids = m.tree(10, 20, 21, proc=Path(d))
+            self.assertEqual(sorted(pids), [10, 11, 20, 21, 22])
+            # each once, children before parents
+            self.assertLess(pids.index(22), pids.index(21))
+            self.assertLess(pids.index(21), pids.index(20))
+            self.assertLess(pids.index(11), pids.index(10))
+
+
 if __name__ == "__main__":
     unittest.main()
