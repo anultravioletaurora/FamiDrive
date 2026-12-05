@@ -43,6 +43,7 @@ The Steam results below are with Steam Input off unless they say so.
 | [8BitDo Ultimate (first model)](#8bitdo-ultimate-first-model) | USB / 2.4 GHz dongle / Bluetooth | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ |
 | [ATK AXE Pro](#atk-axe-pro) | 2.4 GHz dongle / Bluetooth / USB | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ |
 | [Logitech gamepads](#logitech-gamepads) | USB (F310) / 2.4 GHz dongle (F710) | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ |
+| [Manba One](#manba-one) | 2.4 GHz receiver | ✅ | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ | ✅ |
 | [Xbox Wireless Controller](#xbox-wireless-controller) | Bluetooth | ✅ | ❔ | ❔ | ❔ | ❔ | ✅ | ❔ | ❔ |
 | [Xbox Elite Series 2](#xbox-elite-series-2) | Bluetooth | ✅ | ❔ | ❌ | ❔ | ❔ | ❌ | ❔ | ❔ |
 | [Xbox 360 controller, wired](#xbox-360-controller-wired) | USB | ✅ | ❔ | ✅ | ❔ | ❔ | ❔ | ❔ | ✅ |
@@ -89,6 +90,7 @@ Clone Hero results for the guitars are in their own entries below.
 - [8BitDo Ultimate (first model)](#8bitdo-ultimate-first-model)
 - [ATK AXE Pro](#atk-axe-pro)
 - [Logitech gamepads](#logitech-gamepads)
+- [Manba One](#manba-one)
 - [Xbox Wireless Controller](#xbox-wireless-controller)
 - [Xbox Elite Series 2](#xbox-elite-series-2)
 - [Xbox 360 controller, wired](#xbox-360-controller-wired)
@@ -250,6 +252,19 @@ it. Its gyro would matter for motion controls in Switch games
 (2.4 GHz dongle). Each has an X/D switch: X (XInput) runs under `xpad`
 like an Xbox 360 pad, and is the one to use. D (DirectInput) is a
 generic HID pad with numbered buttons.
+
+## Manba One
+
+In PC mode, on its 2.4 GHz USB receiver. The receiver says it's a wired
+Xbox 360 pad (`045e:028e`, "Microsoft X-Box 360 pad"), so the kernel's
+`xpad` driver handles it and SDL calls it "X360 Controller". It shows up
+a second time as `1a34:f517`, "Receiver Update", under `hid-generic`:
+the receiver's firmware-update interface, not a pad.
+
+- **2026-12-04, the first box:** ✅ drove ES-DE and Select + Start quit
+  a game, with no setup. Played a whole match of
+  [Fortnite](COMPATIBILITY.md#fortnite) with it, on CachyOS's EAC kernel,
+  which has no xpadneo (`xpad` is part of the kernel).
 
 ## Xbox Wireless Controller
 

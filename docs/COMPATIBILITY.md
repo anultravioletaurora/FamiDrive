@@ -34,6 +34,7 @@ behave differently in each. For a console game it's the emulator.
   - [DiRT Rally](#dirt-rally) (PC)
   - [DOOM](#doom) (PC)
   - [Fallout: New Vegas](#fallout-new-vegas) (PC)
+  - [Fortnite](#fortnite) (PC)
   - [Gears 5](#gears-5) (PC)
   - [Tom Clancy's Ghost Recon Wildlands](#tom-clancys-ghost-recon-wildlands) (PC)
   - [Grand Theft Auto V](#grand-theft-auto-v) (PC)
@@ -86,7 +87,7 @@ otherwise.
 | CPU | AMD Ryzen 9 7900X |
 | GPU | AMD Radeon RX 7900 XTX (24 GB) |
 | Display | 4K TV, 120 Hz, HDR on (`display.hdr = true`, `display.refresh = 120`) |
-| Controllers | 8BitDo Ultimate 2 (2.4 GHz dongle), Xbox Wireless Controller (Bluetooth), DualSense (Bluetooth), DualShock 4 (Bluetooth), a PowerA GameCube-style pad for Switch (USB), first-party Wii Remotes, a Wii guitar on a Raphnet adapter ([CONTROLLERS.md](CONTROLLERS.md)) |
+| Controllers | 8BitDo Ultimate 2 (2.4 GHz dongle), Manba One (2.4 GHz receiver), Xbox Wireless Controller (Bluetooth), DualSense (Bluetooth), DualShock 4 (Bluetooth), a PowerA GameCube-style pad for Switch (USB), first-party Wii Remotes, a Wii guitar on a Raphnet adapter ([CONTROLLERS.md](CONTROLLERS.md)) |
 | FamiDrive | `f2b8769` and later, October 2026 |
 
 **The second box:** a small office PC, installed fresh from
@@ -456,6 +457,38 @@ creation. The controller worked right away.
   2026-10-10 its download (26 GB), build (45 GB) and install (58,770
   files, with the 4 GB patch and xNVSE) took 21 minutes on the first
   box, all from a rebuild (#5).
+
+### Fortnite
+
+**Epic, through Heroic: 🟡 Plays online, with `famidrive.antiCheat`
+([#258](https://github.com/anultravioletaurora/FamiDrive/issues/258), in
+review as of 2026-12-04).** Its anti-cheat, Easy Anti-Cheat v2, checks
+the box before the game starts: Secure Boot, a TPM, lockdown, the IOMMU,
+and who signed the boot. It only trusts some keys, and keys made on the
+box aren't among them, so the box boots CachyOS's EAC kernel through
+CachyOS's signed systemd-boot, with CachyOS's CA in the Secure Boot db.
+The steps are in [INSTALLATION.md](INSTALLATION.md#fortnite) on that
+branch.
+
+- **2026-12-04, the first box, the first try:** Limine, Secure Boot with
+  the box's own keys, and nixpkgs' kernel under lockdown. That didn't
+  get Fortnite running, and led to CachyOS's kernel.
+- **2026-12-04, the first box, on CachyOS's EAC kernel 7.3.5-2:** ✅ the
+  game started, signed in, and played a whole match online (6th place),
+  with GE-Proton11-15 and a Manba One on its 2.4 GHz receiver. EAC's
+  service ran with no errors. Its service was installed once over SSH
+  (`famidrive-anticheat-install`).
+- **The same day, the catches,** fixed on the same branch and not yet
+  tried on a box:
+  - FamiDrive's status screen stayed over the game, which ran behind it.
+    Fortnite's processes lose their parent on the way from Heroic and
+    were never counted as the game's, so its window wasn't shown. The
+    first launch also sat on Fortnite's graphics benchmark
+    (`RunBenchmarkCheck hanged!` in its log) until it was relaunched.
+  - Select + Start closed Heroic but left the game running. Launched
+    again, the new copy was signed out a couple of minutes later ("Login
+    Expired or Logged In Elsewhere"), when the old copy's sign-in was
+    revoked. A reboot cleared it.
 
 ### Gears 5
 

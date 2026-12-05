@@ -266,6 +266,10 @@ planning doc for now and will move into this repo.
   Lutris system (`famidrive.stores` picks per store). A Battle.net game
   starts straight into the game, not Battle.net's page for it. Results per game are in
   [COMPATIBILITY.md](docs/COMPATIBILITY.md).
+- Fortnite online, on the first box (2026-12-04): Easy Anti-Cheat v2
+  accepts CachyOS's signed EAC kernel and systemd-boot
+  (`famidrive.antiCheat`, in review in
+  [#258](https://github.com/anultravioletaurora/FamiDrive/issues/258)).
 - Toasts over whatever's on the TV, in the player's theme, with an icon
   each: a save going up to RomM, or not. Toasts show bottom right by
   default, and MangoHud's performance overlay, off by default, middle
