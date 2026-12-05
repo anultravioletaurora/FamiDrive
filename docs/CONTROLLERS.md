@@ -324,8 +324,8 @@ Controller](#xbox-wireless-controller).
   pad's buttons and sticks plus the keyboard keys of its chatpad's HID
   collection, so udev called it a keyboard (`ID_INPUT_KEYBOARD`, no
   `ID_INPUT_JOYSTICK`), the session got no access, and SDL skipped it.
-  With a udev rule marking it a joystick (on the fortnite-anticheat
-  branch, for every Xbox pad over Bluetooth when xpadneo is off), ES-DE
+  With a udev rule marking it a joystick (for every Xbox pad over
+  Bluetooth when xpadneo is off, since #265), ES-DE
   took it as "Xbox One Elite 2 Controller" (GUID
   `050018dc5e040000220b000013050000`).
 - **2026-12-04, first box, without xpadneo, with that rule:** ✅ in

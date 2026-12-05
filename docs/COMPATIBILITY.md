@@ -460,15 +460,14 @@ creation. The controller worked right away.
 
 ### Fortnite
 
-**Epic, through Heroic: 🟡 Plays online, with `famidrive.antiCheat`
-([#258](https://github.com/anultravioletaurora/FamiDrive/issues/258), in
-review as of 2026-12-04).** Its anti-cheat, Easy Anti-Cheat v2, checks
+**Epic, through Heroic: 🟡 Plays online, with `famidrive.antiCheat`.**
+Its anti-cheat, Easy Anti-Cheat v2, checks
 the box before the game starts: Secure Boot, a TPM, lockdown, the IOMMU,
 and who signed the boot. It only trusts some keys, and keys made on the
 box aren't among them, so the box boots CachyOS's EAC kernel through
 CachyOS's signed systemd-boot, with CachyOS's CA in the Secure Boot db.
-The steps are in [INSTALLATION.md](INSTALLATION.md#fortnite) on that
-branch.
+The steps are in [INSTALLATION.md](INSTALLATION.md#fortnite). Its
+issue is #258.
 
 - **2026-12-04, the first box, the first try:** Limine, Secure Boot with
   the box's own keys, and nixpkgs' kernel under lockdown. That didn't
@@ -478,8 +477,8 @@ branch.
   with GE-Proton11-15 and a Manba One on its 2.4 GHz receiver. EAC's
   service ran with no errors. Its service was installed once over SSH
   (`famidrive-anticheat-install`).
-- **The same day, the catches,** fixed on the same branch and not yet
-  tried on a box:
+- **The same day, the catches,** fixed in #265 and not yet tried on a
+  box:
   - FamiDrive's status screen stayed over the game, which ran behind it.
     Fortnite's processes lose their parent on the way from Heroic and
     were never counted as the game's, so its window wasn't shown. The
