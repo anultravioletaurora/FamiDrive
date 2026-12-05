@@ -1,0 +1,31 @@
+---
+// Material Design Icons (https://pictogrammers.com/library/mdi/), drawn
+// from @mdi/js path data at build time, so no icon font ships.
+interface Props {
+  path: string;
+  size?: number;
+  class?: string;
+  label?: string;
+}
+const { path, size = 20, class: cls, label } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  width={size}
+  height={size}
+  class:list={['icon', cls]}
+  fill="currentColor"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+><path d={path} /></svg>
+
+<style>
+  .icon {
+    flex: none;
+    display: inline-block;
+    vertical-align: middle;
+  }
+</style>

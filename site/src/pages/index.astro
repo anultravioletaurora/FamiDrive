@@ -1,0 +1,622 @@
+---
+import Base from '../layouts/Base.astro';
+import { href, REPO } from '../lib/site';
+import { systems, options, games, controllers } from '../lib/data';
+import Icon from '../components/Icon.astro';
+import {
+  mdiTelevisionPlay, mdiSnowflake, mdiServerNetwork, mdiAccountMultiple, mdiCloudSync, mdiTuneVariant,
+  mdiGamepadVariant, mdiBackupRestore, mdiPower, mdiAccountQuestion, mdiMonitorScreenshot, mdiViewGrid,
+  mdiPlay, mdiDownload, mdiTableLarge, mdiGithub, mdiArrowRight, mdiScaleBalance, mdiControllerClassic,
+} from '@mdi/js';
+
+const sys = systems();
+const optionCount = options().reduce((n, g) => n + g.options.length, 0);
+const gameResults = games();
+const tested = new Set(gameResults.filter((g) => g.status !== 'untested').map((g) => g.game)).size;
+const pads = controllers().rows.length;
+const consoles = sys.filter((s) => s.kind === 'retroarch' || s.kind === 'standalone');
+
+const stats = [
+  { n: sys.length, label: 'systems and launchers on the menu' },
+  { n: optionCount, label: 'famidrive.* options, every one documented' },
+  { n: tested, label: 'games tried on a real box' },
+  { n: pads, label: 'controllers on the books' },
+];
+
+const ideas = [
+  {
+    icon: mdiTelevisionPlay,
+    title: 'One menu for everything',
+    body: 'ES-DE in a gamescope session is the whole interface. Steam is one entry on it, next to every console, the other PC stores, Minecraft, Clone Hero and Jellyfin.',
+  },
+  {
+    icon: mdiSnowflake,
+    title: 'The whole box is a flake',
+    body: 'Emulators, their settings, the menu and where every game comes from are declared once. Copy the flake to another PC and get the same console.',
+  },
+  {
+    icon: mdiServerNetwork,
+    title: 'Your library lives in RomM',
+    body: 'ROMs, firmware, art and saves come from your own RomM server, so every box in or outside the house is just another client. Or point it at folders on its own disks.',
+  },
+  {
+    icon: mdiAccountMultiple,
+    title: 'Everyone gets their own profile',
+    body: '“Who’s playing?” picks a player: their own Linux account, Steam login, saves, favorites, RetroAchievements and RomM user. An optional Guest keeps saves on the box.',
+  },
+  {
+    icon: mdiCloudSync,
+    title: 'Saves follow the player',
+    body: 'Every launch goes through one wrapper. It pulls the newest save before the game starts and pushes it back when you quit, with conflict copies and a short history.',
+  },
+  {
+    icon: mdiTuneVariant,
+    title: 'Settings you change on the TV stick',
+    body: 'Files only Nix writes are linked from the store. Files the app rewrites are seeded once, with just the keys FamiDrive needs put back on each rebuild.',
+  },
+  {
+    icon: mdiGamepadVariant,
+    title: 'A controller is enough',
+    body: 'Select + Start quits any game. The Guide button opens a menu over whatever’s running, with every pad’s battery. Launchers get d-pad navigation, and a pointer only where there’s no keyboard focus to move.',
+  },
+  {
+    icon: mdiBackupRestore,
+    title: 'A stable base, fresh emulators',
+    body: 'The kernel, graphics, Steam and the session come from the latest NixOS release. Only the emulators that improve month to month chase unstable. Every rebuild is a boot entry you can go back to.',
+  },
+];
+
+const flow = [
+  { icon: mdiPower, step: 'Power on', note: 'A boot screen, not console text' },
+  { icon: mdiAccountQuestion, step: 'Who’s playing?', note: 'Skipped on a one-player box' },
+  { icon: mdiMonitorScreenshot, step: 'gamescope', note: 'Up to 4K120 with HDR' },
+  { icon: mdiViewGrid, step: 'ES-DE', note: 'Every system, one menu' },
+  { icon: mdiPlay, step: 'famidrive-launch', note: 'Save down, game up, save back' },
+];
+---
+
+<Base current="home">
+  <section class="hero ribs">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <p class="kicker">A 10,000-in-1 declarative system</p>
+        <h1>The game console you build out&nbsp;of&nbsp;NixOS.</h1>
+        <p class="lede">
+          FamiDrive boots a PC under your TV straight into <a href="https://es-de.org">ES-DE</a>. Every console
+          emulator, your Steam, GOG, Epic and Amazon games, Minecraft and Jellyfin sit behind one
+          controller-driven menu, and nothing about the box is set up by hand.
+        </p>
+        <div class="cta">
+          <a class="btn btn-red" href={href('docs/installation/')}><Icon path={mdiDownload} size={18} />Install it</a>
+          <a class="btn" href={href('matrix/')}><Icon path={mdiTableLarge} size={18} />What it plays</a>
+          <a class="btn" href={REPO}><Icon path={mdiGithub} size={18} />Source</a>
+        </div>
+        <p class="free">Free and open source, GPL-3.0.</p>
+      </div>
+
+      <figure class="tv">
+        <a href="https://youtu.be/Dm0pZZIZaVo" class="screen" aria-label="Watch FamiDrive alpha footage on YouTube">
+          <img
+            src="https://img.youtube.com/vi/Dm0pZZIZaVo/maxresdefault.jpg"
+            alt="FamiDrive's ES-DE menu on a TV, from a capture card on the first box"
+            width="1280"
+            height="720"
+            loading="eager"
+          />
+          <span class="play" aria-hidden="true"></span>
+        </a>
+        <figcaption>Alpha footage, straight from a capture card on the first box.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="status">
+    <div class="wrap">
+      <p>
+        <strong>Status: early.</strong> FamiDrive runs on two boxes so far: a gaming PC at 4K120 with HDR, and a small
+        Intel office PC installed fresh from the docs. Most emulators haven’t been tried yet.{' '}
+        <a href={href('matrix/')}>See what’s real</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap stats" aria-label="By the numbers">
+    {
+      stats.map((s) => (
+        <div class="stat">
+          <span class="stat-n">{s.n}</span>
+          <span class="stat-l">{s.label}</span>
+        </div>
+      ))
+    }
+  </section>
+
+  <section class="wrap why">
+    <div class="why-text">
+      <p class="kicker">Why it exists</p>
+      <h2>Steam is one entry on the menu, not the whole console.</h2>
+    </div>
+    <p>
+      When Steam is the whole interface, everything that isn’t a Steam game is a guest: emulators get imported as
+      shortcuts, saves outside Steam Cloud need their own backup scheme, and Steam Input sits in front of every
+      controller whether a game wants it or not. FamiDrive keeps the good part, a box that boots into a console UI and
+      never needs a desktop, and puts everything else on equal footing.
+    </p>
+  </section>
+
+  <section class="wrap">
+    <p class="kicker">From the power button</p>
+    <h2 class="h2">Boot to game, with no desktop in between.</h2>
+    <ol class="flow">
+      {
+        flow.map((f, i) => (
+          <li>
+            <span class="flow-top"><Icon path={f.icon} size={22} class="flow-ic" /><span class="flow-i">{String(i + 1).padStart(2, '0')}</span></span>
+            <span class="flow-s">{f.step}</span>
+            <span class="flow-n">{f.note}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="wrap">
+    <p class="kicker">How it works</p>
+    <h2 class="h2">A few ideas run through all of it.</h2>
+    <div class="ideas">
+      {
+        ideas.map((idea) => (
+          <article class="idea">
+            <span class="idea-ic"><Icon path={idea.icon} size={22} /></span>
+            <h3>{idea.title}</h3>
+            <p>{idea.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wrap systems">
+    <div class="systems-head">
+      <div>
+        <p class="kicker">In the box</p>
+        <h2 class="h2">{consoles.length} console families, and the PC on top.</h2>
+      </div>
+      <a class="btn" href={href('matrix/')}>Full support matrix <Icon path={mdiArrowRight} size={18} /></a>
+    </div>
+    <ul class="carts">
+      {
+        sys.map((s) => (
+          <li class:list={['cart', `k-${s.kind}`]}>
+            <span set:html={s.name} />
+            {s.synced && <span class="cart-sync" title="Saves sync">sync</span>}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="wrap players">
+    <div>
+      <p class="kicker">Players</p>
+      <h2 class="h2">Each player is a few lines of Nix.</h2>
+      <p>
+        Every player is their own Linux account and their own RomM user. The ROMs, firmware and controller setup belong
+        to the box and are shared. With more than one player, the box starts on “Who’s playing?”, and quitting ES-DE
+        goes back to it.
+      </p>
+      <p><a href={href('options/')}>Browse all {optionCount} options →</a></p>
+    </div>
+    <pre class="code"><code><span class="c-k">famidrive</span> = {'{'}
+  <span class="c-k">players</span> = {'{'}
+    <span class="c-k">alice</span> = {'{ }'};            <span class="c-c"># account and RomM user "alice"</span>
+    <span class="c-k">sam</span>.<span class="c-k">owner</span> = <span class="c-s">"sammy"</span>;    <span class="c-c"># account "sam", RomM user "sammy"</span>
+  {'}'};
+  <span class="c-k">primaryPlayer</span> = <span class="c-s">"alice"</span>;
+  <span class="c-k">guest</span>.<span class="c-k">enable</span> = <span class="c-b">true</span>;
+  <span class="c-k">lanes</span> = [ <span class="c-s">"roms"</span> <span class="c-s">"steam"</span> <span class="c-s">"stores"</span> <span class="c-s">"minecraft"</span> ];
+{'}'};</code></pre>
+  </section>
+
+  <section class="wrap closer">
+    <div class="closer-in ribs">
+      <Icon path={mdiControllerClassic} size={48} class="closer-mark" />
+      <h2>Ready to put a box under the TV?</h2>
+      <p>Install fresh on a PC with nothing on it, or move an existing NixOS install over.</p>
+      <div class="cta">
+        <a class="btn btn-red" href={href('docs/installation/')}><Icon path={mdiDownload} size={18} />Read the install guide</a>
+        <a class="btn" href={href('docs/comparison/')}><Icon path={mdiScaleBalance} size={18} />Compare the alternatives</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    background-color: var(--bg-deep);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: auto -10% -60% 40%;
+    height: 120%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--red) 22%, transparent), transparent);
+    pointer-events: none;
+  }
+  .hero-in {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+    padding-top: clamp(48px, 8vw, 104px);
+    padding-bottom: clamp(48px, 8vw, 104px);
+  }
+  h1 {
+    font-size: clamp(2.3rem, 4.6vw, 3.6rem);
+    font-style: italic;
+    font-weight: 400;
+    margin: 16px 0 20px;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+  .lede {
+    font-size: clamp(1.02rem, 1.5vw, 1.15rem);
+    color: var(--muted);
+    max-width: 56ch;
+    margin: 0;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+  .free {
+    margin: 14px 0 0;
+    color: var(--faint);
+    font-size: 0.85rem;
+  }
+  .tv {
+    margin: 0;
+  }
+  .screen {
+    position: relative;
+    display: block;
+    border-radius: 10px;
+    padding: 10px;
+    background: linear-gradient(180deg, #2c2c30, #18181a);
+    border: 1px solid var(--line);
+    box-shadow:
+      0 40px 80px -40px rgba(0, 0, 0, 0.9),
+      0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+  }
+  .screen img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #000;
+  }
+  .play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 10px 30px -6px var(--red);
+    transition: transform 0.15s;
+  }
+  .play::after {
+    content: '';
+    position: absolute;
+    left: 29px;
+    top: 22px;
+    border-left: 20px solid #fff;
+    border-top: 14px solid transparent;
+    border-bottom: 14px solid transparent;
+  }
+  .screen:hover .play {
+    transform: scale(1.06);
+    background: var(--red-hot);
+  }
+  .tv figcaption {
+    margin-top: 12px;
+    font-size: 0.82rem;
+    color: var(--faint);
+  }
+
+  .status {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .status p {
+    margin: 0;
+    padding: 14px 0;
+    font-size: 0.93rem;
+    color: var(--muted);
+  }
+  .status strong {
+    color: var(--gold);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    margin-top: 56px;
+  }
+  .stat {
+    padding: 8px 20px;
+    border-left: 2px solid var(--line);
+  }
+  .stat:first-child {
+    border-left-color: var(--red);
+  }
+  .stat-n {
+    display: block;
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-l {
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  section.wrap {
+    margin-top: 88px;
+  }
+  .h2,
+  .why h2 {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    margin: 10px 0 24px;
+    text-wrap: balance;
+  }
+  .why {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 32px;
+    align-items: end;
+  }
+  .why > p {
+    color: var(--muted);
+    margin: 0 0 24px;
+    font-size: 1.02rem;
+  }
+
+  .flow {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .flow li {
+    padding: 18px 18px 20px;
+    border-left: 1px solid var(--line-soft);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .flow li:first-child {
+    border-left: 0;
+  }
+  .flow li:last-child {
+    background: color-mix(in srgb, var(--red) 14%, var(--surface));
+  }
+  .flow-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .flow-top :global(.flow-ic) {
+    color: var(--muted);
+  }
+  .flow li:last-child :global(.flow-ic) {
+    color: var(--red-ink);
+  }
+  .flow-i {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--red-ink);
+  }
+  .flow-s {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 1.08rem;
+  }
+  .flow-n {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .ideas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .idea {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    padding: 20px 20px 22px;
+    border-top: 2px solid var(--line);
+    transition: border-color 0.15s;
+  }
+  .idea:hover {
+    border-top-color: var(--red);
+  }
+  .idea-ic {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    color: var(--red-ink);
+    background: color-mix(in srgb, var(--red) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--red) 30%, transparent);
+  }
+  .idea h3 {
+    margin: 0 0 8px;
+    font-size: 1.08rem;
+  }
+  .idea p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+
+  .systems-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .systems-head .h2 {
+    margin-bottom: 0;
+  }
+  .carts {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cart {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-left: 3px solid var(--faint);
+    border-radius: 3px;
+    font-size: 0.9rem;
+  }
+  .cart.k-retroarch {
+    border-left-color: var(--red);
+  }
+  .cart.k-standalone {
+    border-left-color: var(--red-ink);
+  }
+  .cart.k-pc {
+    border-left-color: var(--gold);
+  }
+  .cart :global(a) {
+    color: inherit;
+  }
+  .cart-sync {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    color: var(--ok);
+    border: 1px solid color-mix(in srgb, var(--ok) 40%, transparent);
+    border-radius: 3px;
+    padding: 0 5px;
+  }
+
+  .players {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 40px;
+    align-items: center;
+  }
+  .players p {
+    color: var(--muted);
+  }
+  .code {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+  .c-k {
+    color: #e6e1d6;
+  }
+  .c-s {
+    color: var(--gold);
+  }
+  .c-b {
+    color: var(--red-ink);
+  }
+  .c-c {
+    color: var(--faint);
+  }
+
+  .closer-in {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: clamp(28px, 5vw, 56px);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .closer-in::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: var(--red);
+  }
+  .closer-in :global(.closer-mark) {
+    display: block;
+    color: var(--red-hot);
+    margin: 0 auto 16px;
+  }
+  .closer-in h2 {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-style: italic;
+    margin: 0 0 8px;
+  }
+  .closer-in p {
+    color: var(--muted);
+    margin: 0;
+  }
+  .closer-in .cta {
+    justify-content: center;
+  }
+
+  @media (max-width: 900px) {
+    .hero-in,
+    .why,
+    .players {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .flow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .flow li {
+      border-left: 0;
+      border-top: 1px solid var(--line-soft);
+    }
+    .flow li:first-child {
+      border-top: 0;
+    }
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 20px;
+    }
+  }
+</style>

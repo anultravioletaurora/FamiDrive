@@ -1,0 +1,244 @@
+---
+import '../styles/global.css';
+import { href, REPO } from '../lib/site';
+import Icon from '../components/Icon.astro';
+import { mdiGithub, mdiControllerClassic } from '@mdi/js';
+
+interface Props {
+  title?: string;
+  description?: string;
+  current?: 'home' | 'matrix' | 'options' | 'docs';
+}
+
+const {
+  title,
+  description = 'FamiDrive is a free, TV-first game console you build out of NixOS: every emulator, your PC game stores and your media, behind one controller-driven menu.',
+  current,
+} = Astro.props;
+const fullTitle = title ? `${title} · FamiDrive` : 'FamiDrive: a 10,000-in-1 declarative system';
+const nav = [
+  { key: 'matrix', label: 'Support matrix', path: 'matrix/' },
+  { key: 'options', label: 'Options', path: 'options/' },
+  { key: 'docs', label: 'Docs', path: 'docs/' },
+] as const;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#1b1b1d" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={href('favicon.svg')} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(href('og.png'), Astro.site)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="wrap top-in">
+        <a class="logo" href={href()} aria-label="FamiDrive home">
+          <Icon path={mdiControllerClassic} size={30} class="logo-ic" />
+          <span class="logo-word">FAMI<b>DRIVE</b></span>
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            {
+              nav.map((n) => (
+                <li>
+                  <a href={href(n.path)} aria-current={current === n.key ? 'page' : undefined}>
+                    {n.label}
+                  </a>
+                </li>
+              ))
+            }
+            <li>
+              <a class="gh" href={REPO} rel="noopener"><Icon path={mdiGithub} size={18} /> GitHub</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="foot ribs">
+      <div class="wrap foot-in">
+        <div>
+          <span class="foot-logo"><Icon path={mdiControllerClassic} size={24} class="logo-ic" /><span class="logo-word small">FAMI<b>DRIVE</b></span></span>
+          <p>
+            For games you legally own, and backups you made yourself of games you own. FamiDrive ships no games,
+            BIOS, keys or firmware.
+          </p>
+        </div>
+        <ul>
+          <li><a href={href('docs/installation/')}>Install</a></li>
+          <li><a href={href('matrix/')}>Support matrix</a></li>
+          <li><a href={href('options/')}>Options</a></li>
+          <li><a href={href('docs/')}>Docs</a></li>
+          <li><a href={REPO}>Source on GitHub</a></li>
+          <li><a href={`${REPO}/blob/main/LICENSE`}>GPL-3.0</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: -999px;
+    top: 8px;
+    z-index: 100;
+    background: var(--red);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 4px;
+  }
+  .skip:focus {
+    left: 8px;
+  }
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .top::after {
+    /* The red stripe along a 16-bit console's edge. */
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--red) 0 120px, transparent 120px);
+  }
+  .top-in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+    flex-wrap: wrap;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .logo :global(.logo-ic),
+  .foot-logo :global(.logo-ic) {
+    color: var(--red-hot);
+  }
+  .foot-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-word {
+    font-family: var(--display);
+    font-weight: 400;
+    font-style: italic;
+    font-size: 1.3rem;
+    letter-spacing: 0.06em;
+    color: var(--text);
+  }
+  .logo-word :global(b),
+  .logo-word b {
+    color: var(--red-hot);
+    font-weight: 400;
+  }
+  .logo-word.small {
+    font-size: 1.05rem;
+  }
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  nav a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 4px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  nav a:hover {
+    color: var(--text);
+    background: var(--surface);
+  }
+  nav .gh {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  nav a[aria-current='page'] {
+    color: var(--text);
+    box-shadow: inset 0 -2px 0 var(--red);
+  }
+  @media (max-width: 560px) {
+    .top-in {
+      padding-top: 10px;
+      padding-bottom: 6px;
+      min-height: 0;
+    }
+    nav a {
+      padding: 6px 8px;
+      font-size: 0.88rem;
+    }
+  }
+  .foot {
+    margin-top: 96px;
+    border-top: 1px solid var(--line);
+    background-color: var(--bg-deep);
+  }
+  .foot-in {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 24px;
+    padding-top: 40px;
+    padding-bottom: 48px;
+  }
+  .foot p {
+    color: var(--faint);
+    font-size: 0.85rem;
+    max-width: 46ch;
+    margin: 8px 0 0;
+  }
+  .foot ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 6px 32px;
+    font-size: 0.9rem;
+  }
+  .foot a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .foot a:hover {
+    color: var(--text);
+  }
+</style>

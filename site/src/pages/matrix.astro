@@ -1,0 +1,515 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/site';
+import { systems, games, controllers, graphicsCards, STATUS_LABEL, type Status } from '../lib/data';
+import Icon from '../components/Icon.astro';
+import { mdiGamepadSquare, mdiTrophy, mdiGamepadVariant, mdiExpansionCard } from '@mdi/js';
+
+const sys = systems();
+const results = games();
+const pads = controllers();
+const gpus = graphicsCards();
+
+const kinds = [
+  { key: 'all', label: 'All' },
+  { key: 'retroarch', label: 'RetroArch' },
+  { key: 'standalone', label: 'Standalone emulators' },
+  { key: 'pc', label: 'PC games' },
+  { key: 'app', label: 'Apps and extras' },
+];
+
+const order: Status[] = ['ok', 'catch', 'no', 'untested'];
+const counts = Object.fromEntries(order.map((s) => [s, results.filter((r) => r.status === s).length])) as Record<
+  Status,
+  number
+>;
+const platforms = [...new Set(results.map((r) => r.platform))].sort((a, b) => a.localeCompare(b));
+const gameCount = new Set(results.map((r) => r.game)).size;
+const compat = href('docs/compatibility/');
+
+const legend: Status[] = ['ok', 'catch', 'no', 'untested', 'na'];
+---
+
+<Base title="Support matrix" current="matrix" description="Every system FamiDrive plays, and how games, controllers and graphics cards have done on real boxes.">
+  <header class="page-head ribs">
+    <div class="wrap">
+      <p class="kicker">Support matrix</p>
+      <h1>What it plays, and what’s been proven.</h1>
+      <p class="lede">
+        Read straight from the repo: the README’s systems table, and the results recorded in
+        <a href={href('docs/compatibility/')}>Compatibility</a> and <a href={href('docs/controllers/')}>Controllers</a>.
+        A result means someone tried it on a real box.
+      </p>
+      <nav class="jump" aria-label="On this page">
+        <a href="#systems"><Icon path={mdiGamepadSquare} size={18} />Systems <span>{sys.length}</span></a>
+        <a href="#games"><Icon path={mdiTrophy} size={18} />Games <span>{gameCount}</span></a>
+        <a href="#controllers"><Icon path={mdiGamepadVariant} size={18} />Controllers <span>{pads.rows.length}</span></a>
+        <a href="#graphics"><Icon path={mdiExpansionCard} size={18} />Graphics cards <span>{gpus.rows.length}</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section id="systems" class="block" data-filter-root>
+      <div class="block-head">
+        <h2>Systems</h2>
+        <p>
+          RetroArch runs everything it does well, so those systems share one controller setup and one save folder. The
+          rest get the standalone emulator that’s best for them. Every console system can also play from a folder
+          already on the box instead of RomM.
+        </p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter systems">
+        {
+          kinds.map((k, i) => (
+            <button class="chip" type="button" data-kind={k.key} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {k.label}
+            </button>
+          ))
+        }
+        <button class="chip" type="button" data-sync aria-pressed="false">Saves sync</button>
+        <span class="count" data-count aria-live="polite"></span>
+      </div>
+      <div class="table-wrap" tabindex="0">
+        <table class="sys">
+          <thead>
+            <tr>
+              <th scope="col">System</th>
+              <th scope="col">Plays with</th>
+              <th scope="col">nixpkgs</th>
+              <th scope="col">Save sync</th>
+              <th scope="col">Where the games come from</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              sys.map((s) => (
+                <tr data-kind={s.kind} data-sync={s.synced ? '1' : '0'}>
+                  <th scope="row" set:html={s.name} />
+                  <td set:html={s.playsWith} />
+                  <td class="pkgs" set:html={s.nixpkgs} />
+                  <td>
+                    {s.synced ? (
+                      <span class="sync-cell">
+                        <span class="st st-ok" title="Saves sync">
+                          <span class="sr">Saves sync</span>
+                        </span>
+                        {s.saveSync !== '✅' && <span class="st-note" set:html={s.saveSync.replace('✅', '').trim()} />}
+                      </span>
+                    ) : (
+                      <span class="st st-na" title="Saves stay on the box">
+                        <span class="sr">Saves stay on the box</span>
+                      </span>
+                    )}
+                  </td>
+                  <td set:html={s.source} />
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        Systems need a BIOS from RomM where the real console had one; the firmware pull puts it where the core looks.
+        FamiDrive ships no games, BIOS, keys or firmware.
+      </p>
+    </section>
+
+    <section id="games" class="block" data-games-root>
+      <div class="block-head">
+        <h2>Games</h2>
+        <p>
+          {results.length} results for {gameCount} games, from the first and second boxes. Each links to its full notes.
+        </p>
+      </div>
+      <div class="tally">
+        {
+          order.map((s) => (
+            <button class="tally-i" type="button" data-status={s} aria-pressed="false">
+              <span class={`st st-${s}`} />
+              <span class="tally-n">{counts[s]}</span>
+              <span class="tally-l">{STATUS_LABEL[s]}</span>
+            </button>
+          ))
+        }
+      </div>
+      <div class="filters">
+        <label class="sr-only" for="game-q">Search games</label>
+        <input id="game-q" class="search" type="search" placeholder="Search games…" data-q autocomplete="off" />
+        <label class="sr-only" for="game-p">Platform</label>
+        <select id="game-p" class="search" data-platform>
+          <option value="">Every platform</option>
+          {platforms.map((p) => <option value={p}>{p}</option>)}
+        </select>
+        <span class="count" data-count aria-live="polite"></span>
+      </div>
+      <div class="table-wrap" tabindex="0">
+        <table class="games">
+          <thead>
+            <tr>
+              <th scope="col">Game</th>
+              <th scope="col">Platform</th>
+              <th scope="col">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              results.map((r) => (
+                <tr data-status={r.status} data-platform={r.platform} data-text={`${r.game} ${r.platform}`.toLowerCase()}>
+                  <th scope="row">
+                    <a href={`${compat}#${r.anchor}`}>{r.game}</a>
+                  </th>
+                  <td>
+                    <span class="plat">{r.platform}</span>
+                    {r.detail && <span class="plat-d" set:html={r.detail} />}
+                  </td>
+                  <td>
+                    <span class="result">
+                      <span class={`st st-${r.status}`} title={STATUS_LABEL[r.status]}>
+                        <span class="sr">{STATUS_LABEL[r.status]}</span>
+                      </span>
+                      <span set:html={r.verdict || STATUS_LABEL[r.status]} />
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="controllers" class="block">
+      <div class="block-head">
+        <h2>Controllers</h2>
+        <p>
+          How each pad did in each place it can be used. The goal: if a controller exists, within reason, it should
+          work on a FamiDrive box and feel welcome there.
+          <a href={href('docs/controllers/')}>Full notes per controller</a>.
+        </p>
+      </div>
+      <ul class="legend">
+        {
+          legend.map((s) => (
+            <li>
+              <span class={`st st-${s}`} />
+              {STATUS_LABEL[s]}
+            </li>
+          ))
+        }
+      </ul>
+      <div class="table-wrap" tabindex="0">
+        <table class="pads">
+          <thead>
+            <tr>{pads.head.map((h) => <th scope="col">{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {
+              pads.rows.map((r) => (
+                <tr>
+                  <th scope="row" set:html={r.name} />
+                  <td class="conn" set:html={r.connection} />
+                  {r.cells.map((c) => (
+                    <td set:html={c} />
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="graphics" class="block">
+      <div class="block-head">
+        <h2>Graphics cards</h2>
+        <p>Set with <code>famidrive.gpu</code>. AMD and Intel need nothing chosen; Nvidia has to be set.</p>
+      </div>
+      <div class="table-wrap" tabindex="0">
+        <table>
+          <thead>
+            <tr>{gpus.head.map((h) => <th scope="col">{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {
+              gpus.cells.map((r) => (
+                <tr>
+                  {r.map((c, i) => (i === 0 ? <th scope="row" set:html={c} /> : <td set:html={c} />))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  // Systems: one kind at a time, optionally only the ones whose saves sync.
+  const sysRoot = document.querySelector<HTMLElement>('[data-filter-root]');
+  if (sysRoot) {
+    const rows = [...sysRoot.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+    const kindBtns = [...sysRoot.querySelectorAll<HTMLButtonElement>('[data-kind]')];
+    const syncBtn = sysRoot.querySelector<HTMLButtonElement>('[data-sync]');
+    const count = sysRoot.querySelector<HTMLElement>('[data-count]');
+    let kind = 'all';
+    let sync = false;
+    const apply = (): void => {
+      let n = 0;
+      for (const r of rows) {
+        const show = (kind === 'all' || r.dataset.kind === kind) && (!sync || r.dataset.sync === '1');
+        r.hidden = !show;
+        if (show) n++;
+      }
+      if (count) count.textContent = `${n} of ${rows.length}`;
+    };
+    for (const b of kindBtns) {
+      b.addEventListener('click', () => {
+        kind = b.dataset.kind ?? 'all';
+        for (const o of kindBtns) o.setAttribute('aria-pressed', String(o === b));
+        apply();
+      });
+    }
+    syncBtn?.addEventListener('click', () => {
+      sync = !sync;
+      syncBtn.setAttribute('aria-pressed', String(sync));
+      apply();
+    });
+    apply();
+  }
+
+  // Games: text, platform and any number of statuses.
+  const gRoot = document.querySelector<HTMLElement>('[data-games-root]');
+  if (gRoot) {
+    const rows = [...gRoot.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+    const q = gRoot.querySelector<HTMLInputElement>('[data-q]');
+    const plat = gRoot.querySelector<HTMLSelectElement>('[data-platform]');
+    const count = gRoot.querySelector<HTMLElement>('[data-count]');
+    const statusBtns = [...gRoot.querySelectorAll<HTMLButtonElement>('[data-status]')];
+    const on = new Set<string>();
+    const apply = (): void => {
+      const text = (q?.value ?? '').trim().toLowerCase();
+      const p = plat?.value ?? '';
+      let n = 0;
+      for (const r of rows) {
+        const show =
+          (!text || (r.dataset.text ?? '').includes(text)) &&
+          (!p || r.dataset.platform === p) &&
+          (on.size === 0 || on.has(r.dataset.status ?? ''));
+        r.hidden = !show;
+        if (show) n++;
+      }
+      if (count) count.textContent = `${n} of ${rows.length}`;
+    };
+    for (const b of statusBtns) {
+      b.addEventListener('click', () => {
+        const s = b.dataset.status ?? '';
+        if (on.has(s)) on.delete(s);
+        else on.add(s);
+        b.setAttribute('aria-pressed', String(on.has(s)));
+        apply();
+      });
+    }
+    q?.addEventListener('input', apply);
+    plat?.addEventListener('change', apply);
+    apply();
+  }
+</script>
+
+<style>
+  .page-head {
+    background-color: var(--bg-deep);
+    border-bottom: 1px solid var(--line);
+    padding: clamp(40px, 6vw, 72px) 0 28px;
+  }
+  h1 {
+    font-size: clamp(2rem, 4.4vw, 3.1rem);
+    font-style: italic;
+    font-weight: 400;
+    margin: 12px 0 14px;
+    text-wrap: balance;
+  }
+  .lede {
+    color: var(--muted);
+    max-width: 66ch;
+    margin: 0;
+  }
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+  }
+  .jump a {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.9rem;
+  }
+  .jump a:hover {
+    border-color: var(--red);
+  }
+  .jump span {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--red-ink);
+  }
+  .block {
+    margin-top: 64px;
+  }
+  .block-head h2 {
+    font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .block-head h2::before {
+    content: '';
+    width: 4px;
+    height: 0.9em;
+    background: var(--red);
+    border-radius: 1px;
+  }
+  .block-head p {
+    color: var(--muted);
+    max-width: 75ch;
+    margin: 0;
+  }
+  .note {
+    color: var(--faint);
+    font-size: 0.85rem;
+  }
+  tbody th {
+    font-weight: 600;
+    color: var(--text);
+    min-width: 160px;
+  }
+  tbody th :global(a) {
+    color: var(--text);
+  }
+  tbody th :global(a:hover) {
+    color: var(--red-ink);
+  }
+  .sys td,
+  .sys th {
+    min-width: 140px;
+  }
+  .pkgs {
+    font-size: 0.82rem;
+  }
+  .pkgs :global(a) {
+    color: var(--muted);
+  }
+  .sync-cell {
+    display: inline-flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .tally {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .tally-i {
+    font: inherit;
+    text-align: left;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 12px;
+    align-items: center;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .tally-i:hover {
+    border-color: var(--faint);
+  }
+  .tally-i[aria-pressed='true'] {
+    border-color: var(--red);
+    box-shadow: inset 0 0 0 1px var(--red);
+  }
+  .tally-i .st {
+    grid-row: span 2;
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+  }
+  .tally-n {
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+  .tally-l {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .games th[scope='row'] {
+    min-width: 200px;
+  }
+  .plat {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .plat-d {
+    display: block;
+    color: var(--faint);
+    font-size: 0.8rem;
+    margin-top: 4px;
+  }
+  .result {
+    display: inline-flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .result .st {
+    vertical-align: middle;
+    position: relative;
+    top: 5px;
+  }
+  .pads td {
+    white-space: nowrap;
+  }
+  .pads td :global(.st-note) {
+    font-size: 0.8rem;
+  }
+  .pads th[scope='row'] {
+    position: sticky;
+    left: 0;
+    background: var(--surface);
+    z-index: 1;
+    box-shadow: 1px 0 0 var(--line-soft);
+  }
+  .conn {
+    color: var(--muted);
+    font-size: 0.82rem;
+    white-space: normal !important;
+    min-width: 150px;
+  }
+  @media (max-width: 700px) {
+    .tally {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
