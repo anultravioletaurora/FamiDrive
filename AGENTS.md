@@ -157,8 +157,10 @@ twice a year, soon after each one comes out. In one pull request:
 - [README.md](README.md) is the front page: what FamiDrive is, its
   status, a pointer to installing, and a **Docs** list linking every page in `docs/`.
 - `docs/` holds the rest, all Markdown, which the website also builds
-  from: [INSTALLATION.md](docs/INSTALLATION.md),
-  [COMPARISON.md](docs/COMPARISON.md), [USAGE.md](docs/USAGE.md) (generated, never edited by hand except to
+  from: [ARCHITECTURE.md](docs/ARCHITECTURE.md),
+  [INSTALLATION.md](docs/INSTALLATION.md),
+  [COMPARISON.md](docs/COMPARISON.md), [MODDING.md](docs/MODDING.md),
+  `Online-Play/` (one page per console), [USAGE.md](docs/USAGE.md) (generated, never edited by hand except to
   mirror an option's description exactly), [COMPATIBILITY.md](docs/COMPATIBILITY.md)
   and [CONTROLLERS.md](docs/CONTROLLERS.md). A new page goes in `docs/`
   and gets a line in the README's Docs list. Links between pages in

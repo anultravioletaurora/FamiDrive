@@ -48,6 +48,22 @@ doesn't restart the TV. Do the same for any new tool the session runs.
 Changing the session itself (session.nix, the picker, gamescope-fg)
 still restarts the TV. Warn the maintainer before they rebuild.
 
+## Changes to the boot
+
+A change to the kernel, its cmdline or the bootloader only takes effect
+after a reboot, and a bad one can leave the box unable to start. That
+covers `famidrive.boot.secureBoot` and `famidrive.antiCheat`, which
+swaps Limine for CachyOS's systemd-boot and adds a CA to the firmware's
+Secure Boot db. Before the maintainer reboots:
+
+- Warn them that the TV goes dark, and ask first if someone may be
+  playing.
+- Make sure the previous generation is still in the boot menu, so they
+  can pick it if the new one stops at "Load Kernel Modules" (2026-12-04,
+  the first box).
+- After the reboot, check `bootctl status` or `sbctl status`, and
+  `cat /proc/cmdline`.
+
 ## Over SSH
 
 - Use `ssh -o ConnectTimeout=10`. A bare SSH call can hang.

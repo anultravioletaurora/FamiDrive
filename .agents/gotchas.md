@@ -142,6 +142,14 @@ Found against RomM 5.3:
     the EA app) before the game. Their windows are tagged as the game by
     process ancestry, so they aren't hidden.
   - The game's own launcher is matched with `AppId=N( --|$)`.
+  - A game can leave its launcher's process tree. Found on the first
+    box 2026-12-04: Fortnite, through Heroic, umu and pressure-vessel,
+    lost its parent and was adopted by gamescope's reaper, outside the
+    launcher's session. Its window went unlabelled (the status screen
+    stayed over it) and Select + Start closed Heroic but not the game.
+    So each launch carries `FAMIDRIVE_LAUNCH` in its environment, which
+    Wine and the containers pass down, and gamescope-fg and
+    famidrive-quit both look for it (`famidrive-game.mark`).
 
 - **gamescope has two overlay layers, and shows one window on each.**
   The external overlay (`GAMESCOPE_EXTERNAL_OVERLAY`) is MangoHud's
@@ -406,6 +414,10 @@ knows where to look:
 - **The kernel has lockdown and module signing on**
   (`SECURITY_LOCKDOWN_LSM`, `MODULE_SIG`). 26.05's had neither, so
   Fortnite's anti-cheat (`lockdown=integrity`) couldn't run on it.
+  See [Anti-cheat](#anti-cheat) for what it took after that.
+
+## Anti-cheat
+
 - **Epic's anti-cheat checks who signed the boot, not just that it was
   signed.** It reads the TPM's event log for the certificates the
   firmware used, and keys sbctl made on the box aren't ones Epic trusts.
@@ -413,6 +425,16 @@ knows where to look:
   systemd-boot (from github:xddxdd/nix-cachyos-kernel's `eac/`), and
   nixpkgs' own kernel with its modules' certificates added (the first
   try, 2026-12-04) is gone.
+- **Under lockdown, an unsigned module stops the boot.** With nixpkgs'
+  kernel and no certificates in the image, every module was refused and
+  the first box stopped at "Load Kernel Modules" (2026-12-04). CachyOS's
+  kernel only loads what CachyOS signed, so an out-of-tree module
+  (xpadneo, xone) fails the build's assertion instead.
+- **Limine takes the kernel from the bootspec (boot.json),** not from
+  `$out/kernel`. Swapping only `$out/kernel` still booted the old image.
+- **EAC's checks are listed in the game itself:** the Linux messages in
+  `EasyAntiCheat/Localization/en_us.cfg`. Each missing one is an "Action
+  Required" window in front of the game, one at a time.
 
 ## Nix and CI
 

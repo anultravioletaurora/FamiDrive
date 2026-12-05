@@ -39,6 +39,9 @@ of games you own. See [Your games](#your-games).
 
 ## Docs
 
+The same pages, with the compatibility and controller results as
+searchable tables, are on [the website](https://anultravioletaurora.github.io/FamiDrive/).
+
 - [Architecture](docs/ARCHITECTURE.md): what the flake, the module and
   each package do, and how they hand off to each other from boot to a
   game on the TV
@@ -192,7 +195,7 @@ modules/famidrive/
   lib/seed.nix               seed / lockKeys helpers for configs the app also writes
 pkgs/
   es-de/                     ES-DE 3.5.0 AppImage (ES-DE left nixpkgs on 2025-10-23)
-  gamescope-fg/              sets STEAM_GAME on the game's window so gamescope focuses it
+  gamescope-fg/              sets STEAM_GAME on the game's window so gamescope focuses it; marks each launch (FAMIDRIVE_LAUNCH)
   famidrive-quit/            hold Select + Start on any controller to quit the game; Guide opens the menu
   famidrive-picker/          "Who's playing?", greetd's greeter on a box with more than one player
   famidrive-record/          Python: records gamescope's PipeWire stream and the sound into ~/Recordings
@@ -202,6 +205,7 @@ pkgs/
   lutris/                    a patch to nixpkgs' Lutris, for add-on installers under FamiDrive's Wine
   tcli/                      Thunderstore's CLI (unfinished)
   xenia-netplay/             placeholder until the Xenia fork is picked
+site/                        the website: Astro, built from this README and docs/ (see site/README.md)
 ```
 
 There are no hosts in this repo. Each box is its own small private flake

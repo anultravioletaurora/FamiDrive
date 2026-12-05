@@ -169,7 +169,12 @@ A few things worth calling out:
   down. `gamescope-fg` records the running game's process group (or, for
   a Steam game, its process tree, or a command to run for something that
   needs a polite close like Big Picture) in `$XDG_RUNTIME_DIR`, and
-  `famidrive-quit` is what actually signals it.
+  `famidrive-quit` is what actually signals it. Each launch also gets a
+  mark in its environment (`FAMIDRIVE_LAUNCH`, kept in
+  `famidrive-game.mark`), because a game started through Heroic, umu and
+  pressure-vessel can lose its parent and leave both the process group
+  and the tree. Any process carrying the mark is the game's, for focus
+  and for quitting.
 - **`famidrive-picker`** ([pkgs/famidrive-picker](../pkgs/famidrive-picker))
   only exists as greetd's greeter on boxes with more than one player (the
   guest counts). It's a separate gamescope session of its own ES-DE-styled
@@ -321,7 +326,8 @@ surgery as that player at session start or home-manager activation.
 | [online.nix](../modules/famidrive/online.nix) | — | `famidrive.online.enable` fills in every emulator's netplay settings from `endpoints.nix`; RPCN passwords are derived (PBKDF2) the same way RPCS3 itself does, from the player's sops secret |
 | [pc-saves.nix](../modules/famidrive/pc-saves.nix) | — | Syncthing for PC/GOG saves (the one save path RomM can't model yet), on the primary player's account, folder IDs prefixed with their RomM username |
 | [gpu.nix](../modules/famidrive/gpu.nix) | [famidrive-hardware](../pkgs/famidrive-hardware) | `famidrive.gpu` (`auto`/`amd`/`intel`/`nvidia`) picks drivers; a boot-time check warns when the setting doesn't match the hardware |
-| [boot.nix](../modules/famidrive/boot.nix) | — | Plymouth boot splash in place of console text |
+| [boot.nix](../modules/famidrive/boot.nix) | — | Plymouth boot splash in place of console text; Secure Boot through Limine with keys made on the box (`famidrive.boot.secureBoot`) |
+| [anticheat.nix](../modules/famidrive/anticheat.nix) | — | `famidrive.antiCheat`, for Fortnite's Easy Anti-Cheat: the box boots CachyOS's signed EAC kernel through CachyOS's signed systemd-boot instead of Limine, with CachyOS's CA added to the firmware's db, plus the kernel cmdline, Flatpak and nix-ld EAC's checks ask for. That kernel only loads modules CachyOS signed, so xpadneo is off. EAC's own service is installed once by an admin over SSH (`famidrive-anticheat-install`) |
 | [stores.nix](../modules/famidrive/stores.nix) | [famidrive-generators](../pkgs/famidrive-generators), [famidrive-battlenet](../pkgs/famidrive-battlenet) | `famidrive.stores`: Lutris or Heroic (or neither) for each PC store other than Steam; the Lutris system, and the stores Lutris shows as its services; a Battle.net game's launch sent again once Battle.net has signed in, and a Lutris entry for each game Battle.net installs (famidrive-battlenet) |
 | [settings.nix](../modules/famidrive/settings.nix) | — | The Settings and Controllers ES-DE systems: Jellyfin, Wi-Fi/Ethernet and Bluetooth pairing entries, each player's own, rewritten every session; and Steam Settings, Heroic and Lutris, each at the top of its store's system |
 | [endpoints.nix](../modules/famidrive/endpoints.nix) | — | Every server address (`romm`, `jellyfin`, `rpcn`, `edenRoomHost`, `xeniaWebServices`, ...) in one place, no defaults, so a host fails loudly at build time instead of silently pointing nowhere |
