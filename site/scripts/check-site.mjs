@@ -4,7 +4,7 @@
 // every #anchor names an element on that page. Docs link to each other
 // by heading, so a renamed heading in docs/ shows up here.
 //
-//   npm run build && npm run test
+//   bun run build && bun run test
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -51,7 +51,7 @@ function fileFor(urlPath) {
 }
 
 if (!fs.existsSync(DIST)) {
-  console.error('dist/ is missing: run `npm run build` first.');
+  console.error('dist/ is missing: run `bun run build` first.');
   process.exit(1);
 }
 

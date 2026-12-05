@@ -38,18 +38,20 @@ jobs:
         working-directory: site
     steps:
       - uses: actions/checkout@v5
+      # bun installs and runs the scripts; Astro itself runs on Node.
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: site/package-lock.json
-      - run: npm ci
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: site/package.json
+      - run: bun install --frozen-lockfile
       - name: Type check
-        run: npm run check
+        run: bun run check
       - name: Build
-        run: npm run build
+        run: bun run build
       - name: Check links and pages
-        run: npm test
+        run: bun run test
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:

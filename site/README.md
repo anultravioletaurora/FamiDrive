@@ -19,11 +19,11 @@ than quietly dropping rows.
 
 ```sh
 cd site
-npm ci
-npm run dev        # http://localhost:4321/FamiDrive/
-npm run check      # astro check: TypeScript, strict
-npm run build      # into dist/
-npm test           # every page there, every internal link and #anchor lands
+bun install
+bun run dev        # http://localhost:4321/FamiDrive/
+bun run check      # astro check: TypeScript, strict
+bun run build      # into dist/
+bun run test       # every page there, every internal link and #anchor lands
 ```
 
 The look: matte grey and cherry red, with the fonts of Art Book Next,

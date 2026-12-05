@@ -2,7 +2,7 @@ import path from 'node:path';
 import { REPO, href } from './site';
 
 // The repo's root: the site lives in site/, one level down. Builds run
-// from site/ (npm run build), so the working directory is the anchor.
+// from site/ (bun run build), so the working directory is the anchor.
 export const REPO_ROOT = path.resolve(process.cwd(), '..');
 
 /** The site's id for a file in docs/: "docs/Online-Play/PS3.md" -> "online-play/ps3". */
