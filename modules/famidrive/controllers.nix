@@ -224,7 +224,10 @@ in
 
   options.famidrive.controllers.xpadneo = mkOption {
     type = types.bool;
-    default = true;
+    # Off under famidrive.antiCheat: its kernel only loads modules CachyOS
+    # signed, and xpadneo isn't one (anticheat.nix).
+    default = !config.famidrive.antiCheat.enable;
+    defaultText = lib.literalMD "`true`, or `false` with `famidrive.antiCheat` on";
     description = ''
       Turn on xpadneo, the driver for Xbox One and Series controllers over
       Bluetooth, the Elite Series 2 included. It gives them the standard
@@ -235,6 +238,9 @@ in
       Harmless on a box without Bluetooth, and with the Xbox Wireless
       Adapter (`xboxWirelessAdapter`): that's a different driver for a
       different connection.
+
+      Off with `famidrive.antiCheat` on, and it can't be turned back on
+      there: that kernel only loads drivers CachyOS signed.
     '';
   };
 

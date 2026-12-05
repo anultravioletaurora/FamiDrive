@@ -39,8 +39,8 @@ SECTIONS = [
      "runs each one's games. Lutris's are in the Lutris system, Heroic's Epic games in the Epic "
      "system, and Heroic's GOG and Amazon games in Desktop."),
     ("Anti-cheat", ["famidrive.antiCheat"],
-     "What Easy Anti-Cheat v2 on Linux needs, for Fortnite: lockdown and the rest of its kernel "
-     "checks, on top of Secure Boot (`boot.secureBoot`)."),
+     "What Easy Anti-Cheat v2 on Linux needs, for Fortnite: CachyOS's signed kernel and boot "
+     "menu, lockdown and the rest of its checks, on top of Secure Boot (`boot.secureBoot`)."),
     ("Media", ["famidrive.media"], "Video apps in ES-DE's Media system."),
     ("Clone Hero", ["famidrive.cloneHero"], "Clone Hero, in the Desktop system."),
     ("YARG", ["famidrive.yarg"],

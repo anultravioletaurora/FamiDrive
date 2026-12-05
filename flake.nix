@@ -23,9 +23,18 @@
     };
 
     # The gamescope session is built from plain nixpkgs (base-os.md).
+
+    # CachyOS's kernel for Easy Anti-Cheat (famidrive.antiCheat), and its
+    # signed systemd-boot: CachyOS's own binary packages, unpacked, never
+    # rebuilt or re-signed. Only its eac/ files are used, on this flake's
+    # nixpkgs, so not as a flake (that would bring a nixpkgs of its own).
+    nix-cachyos-kernel = {
+      url = "github:xddxdd/nix-cachyos-kernel/release";
+      flake = false;
+    };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, sops-nix, ... }:
+  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, sops-nix, nix-cachyos-kernel, ... }:
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs {
@@ -72,6 +81,10 @@
             patches = (old.patches or [ ]) ++ [ ./pkgs/lutris/custom-wine-addons.patch ];
           });
         };
+
+        # linuxPackages-cachyos-eac, systemd-boot-cachyos-signed and
+        # cachyos-eac-signing-key (anticheat.nix).
+        cachyos-eac = final.callPackage "${nix-cachyos-kernel}/eac" { };
 
         es-de = final.callPackage ./pkgs/es-de { };
         tcli = final.callPackage ./pkgs/tcli { };

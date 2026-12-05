@@ -80,7 +80,10 @@ in
   };
 
   config = lib.mkMerge [
-    (lib.mkIf (cfg.enable && cfg.boot.secureBoot.enable) {
+    # With famidrive.antiCheat on, CachyOS's signed systemd-boot is the
+    # boot menu instead (anticheat.nix). The keys made here stay in
+    # /var/lib/sbctl and the firmware either way.
+    (lib.mkIf (cfg.enable && cfg.boot.secureBoot.enable && !cfg.antiCheat.enable) {
       boot.loader.limine = {
         enable = true;
         secureBoot = {
@@ -102,6 +105,9 @@ in
       # `sbctl status` and `sbctl verify`, to check the keys and what's
       # signed.
       environment.systemPackages = [ config.boot.loader.limine.secureBoot.sbctl ];
+    })
+    (lib.mkIf (cfg.enable && cfg.boot.secureBoot.enable && cfg.antiCheat.enable) {
+      environment.systemPackages = [ pkgs.sbctl ];
     })
     (lib.mkIf (cfg.enable && splash.enable) {
       boot.plymouth = {
