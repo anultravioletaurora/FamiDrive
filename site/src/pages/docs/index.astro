@@ -1,0 +1,103 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { href } from '../../lib/site';
+import { DOC_ORDER, DOC_BLURB, DOC_ICON, docTitle } from '../../lib/data';
+import Icon from '../../components/Icon.astro';
+
+const docs = (await getCollection('docs')).sort(
+  (a, b) => (DOC_ORDER.indexOf(a.id) + 1 || 99) - (DOC_ORDER.indexOf(b.id) + 1 || 99),
+);
+---
+
+<Base title="Docs" current="docs" description="Installing FamiDrive, how it's built, every option, and the results from real boxes.">
+  <header class="page-head ribs">
+    <div class="wrap">
+      <p class="kicker">Docs</p>
+      <h1>Everything written down.</h1>
+      <p class="lede">
+        These pages are the Markdown in the repo’s <code>docs/</code> folder, rebuilt here whenever it changes.
+      </p>
+    </div>
+  </header>
+  <div class="wrap">
+    <ol class="cards">
+      {
+        docs.map((d, i) => (
+          <li>
+            <a class="card" href={href(`docs/${d.id}/`)}>
+              <span class="n"><Icon path={DOC_ICON[d.id] ?? DOC_ICON.default} size={22} /><span>{String(i + 1).padStart(2, '0')}</span></span>
+              <span class="t">{docTitle(d.body, d.id)}</span>
+              <span class="b">{DOC_BLURB[d.id] ?? ''}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</Base>
+
+<style>
+  .page-head {
+    background-color: var(--bg-deep);
+    border-bottom: 1px solid var(--line);
+    padding: clamp(40px, 6vw, 72px) 0 32px;
+  }
+  h1 {
+    font-size: clamp(2rem, 4.4vw, 3.1rem);
+    font-style: italic;
+    font-weight: 400;
+    margin: 12px 0 14px;
+  }
+  .lede {
+    color: var(--muted);
+    margin: 0;
+  }
+  .cards {
+    list-style: none;
+    padding: 0;
+    margin: 40px 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    display: grid;
+    gap: 6px;
+    height: 100%;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-top: 2px solid var(--line);
+    border-radius: var(--radius);
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .card:hover {
+    border-top-color: var(--red);
+    transform: translateY(-2px);
+    color: var(--text);
+  }
+  .n {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--red-ink);
+    margin-bottom: 4px;
+  }
+  .n span {
+    color: var(--faint);
+  }
+  .t {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 1.2rem;
+  }
+  .b {
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+</style>

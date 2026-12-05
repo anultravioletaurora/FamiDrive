@@ -1,0 +1,387 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/site';
+import { options } from '../lib/data';
+
+const groups = options();
+const total = groups.reduce((n, g) => n + g.options.length, 0);
+const perPlayer = groups.reduce((n, g) => n + g.options.filter((o) => o.perPlayer).length, 0);
+const required = groups.reduce((n, g) => n + g.options.filter((o) => o.required).length, 0);
+const strip = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+---
+
+<Base title="Options" current="options" description={`All ${total} famidrive.* options a box can set, searchable, with types and defaults.`}>
+  <header class="page-head ribs">
+    <div class="wrap">
+      <p class="kicker">Options</p>
+      <h1>Every knob, in one table.</h1>
+      <p class="lede">
+        All {total} options a box’s <code>configuration.nix</code> can set under <code>famidrive.</code>, generated from
+        the option declarations themselves (<a href={href('docs/usage/')}>Usage</a>). Options without a default have to
+        be set when the feature that uses them is on.
+      </p>
+    </div>
+  </header>
+
+  <div class="wrap opt-grid" data-opts-root>
+    <nav class="groups" aria-label="Option groups">
+      <p class="groups-t">Groups</p>
+      <ul>
+        {
+          groups.map((g) => (
+            <li>
+              <a href={`#${g.id}`} data-group-link={g.id}>
+                {g.title}
+                <span>{g.options.length}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div>
+      <div class="filters sticky">
+        <label class="sr-only" for="opt-q">Search options</label>
+        <input
+          id="opt-q"
+          class="search"
+          type="search"
+          placeholder="Search names, types and descriptions…"
+          data-q
+          autocomplete="off"
+        />
+        <button class="chip" type="button" data-flag="player" aria-pressed="false">Per player ({perPlayer})</button>
+        <button class="chip" type="button" data-flag="required" aria-pressed="false">Required when used ({required})</button>
+        <span class="count" data-count aria-live="polite"></span>
+      </div>
+
+      {
+        groups.map((g) => (
+          <section class="group" id={g.id} data-group={g.id}>
+            <h2>{g.title}</h2>
+            {g.intro && <div class="intro" set:html={g.intro} />}
+            <div class="table-wrap">
+              <table class="opts">
+                <thead>
+                  <tr>
+                    <th scope="col">Option</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Default</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {g.options.map((o) => (
+                    <tr
+                      id={o.id}
+                      data-player={o.perPlayer ? '1' : '0'}
+                      data-required={o.required ? '1' : '0'}
+                      data-text={`${o.name} ${o.type} ${strip(o.description)}`.toLowerCase()}
+                    >
+                      <td class="o-main">
+                        <a class="o-name" href={`#${o.id}`}>
+                          <code>{o.name.replace(/^famidrive\./, '')}</code>
+                        </a>
+                        {o.perPlayer && <span class="tag">per player</span>}
+                        <div class="o-desc" set:html={o.description} />
+                        {o.example && (
+                          <details class="o-ex">
+                            <summary>Example</summary>
+                            <div set:html={o.example} />
+                          </details>
+                        )}
+                      </td>
+                      <td class="o-type">{o.type}</td>
+                      <td class="o-def">
+                        {o.required ? <span class="tag tag-req">required when used</span> : <Fragment set:html={o.default} />}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ))
+      }
+      <p class="empty" data-empty hidden>No option matches that.</p>
+    </div>
+  </div>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-opts-root]');
+  if (root) {
+    const rows = [...root.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+    const groups = [...root.querySelectorAll<HTMLElement>('[data-group]')];
+    const q = root.querySelector<HTMLInputElement>('[data-q]');
+    const count = root.querySelector<HTMLElement>('[data-count]');
+    const empty = root.querySelector<HTMLElement>('[data-empty]');
+    const flags = [...root.querySelectorAll<HTMLButtonElement>('[data-flag]')];
+    const on = new Set<string>();
+
+    const apply = (): void => {
+      const terms = (q?.value ?? '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let n = 0;
+      for (const r of rows) {
+        const text = r.dataset.text ?? '';
+        const show =
+          terms.every((t) => text.includes(t)) &&
+          (!on.has('player') || r.dataset.player === '1') &&
+          (!on.has('required') || r.dataset.required === '1');
+        r.hidden = !show;
+        if (show) n++;
+      }
+      for (const g of groups) {
+        const any = [...g.querySelectorAll<HTMLTableRowElement>('tbody tr')].some((r) => !r.hidden);
+        g.hidden = !any;
+        const link = root.querySelector<HTMLElement>(`[data-group-link="${g.dataset.group}"]`);
+        link?.classList.toggle('off', !any);
+      }
+      if (count) count.textContent = `${n} of ${rows.length}`;
+      if (empty) empty.hidden = n !== 0;
+    };
+
+    for (const b of flags) {
+      b.addEventListener('click', () => {
+        const f = b.dataset.flag ?? '';
+        if (on.has(f)) on.delete(f);
+        else on.add(f);
+        b.setAttribute('aria-pressed', String(on.has(f)));
+        apply();
+      });
+    }
+    q?.addEventListener('input', apply);
+    apply();
+  }
+</script>
+
+<style>
+  .page-head {
+    background-color: var(--bg-deep);
+    border-bottom: 1px solid var(--line);
+    padding: clamp(40px, 6vw, 72px) 0 32px;
+  }
+  h1 {
+    font-size: clamp(2rem, 4.4vw, 3.1rem);
+    font-style: italic;
+    font-weight: 400;
+    margin: 12px 0 14px;
+  }
+  .lede {
+    color: var(--muted);
+    max-width: 70ch;
+    margin: 0;
+  }
+  .opt-grid {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 36px;
+    padding-top: 24px;
+    align-items: start;
+  }
+  .groups {
+    position: sticky;
+    top: 88px;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    font-size: 0.88rem;
+  }
+  .groups-t {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--faint);
+    margin: 16px 0 8px;
+  }
+  .groups ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .groups a {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 10px;
+    border-left: 2px solid var(--line-soft);
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .groups a:hover {
+    color: var(--text);
+    border-left-color: var(--red);
+  }
+  .groups a span {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--faint);
+  }
+  .groups a.off {
+    opacity: 0.35;
+  }
+  .sticky {
+    position: sticky;
+    top: 65px;
+    z-index: 5;
+    background: var(--bg);
+    padding: 12px 0;
+    margin: 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .group {
+    margin-top: 36px;
+  }
+  .group h2 {
+    font-size: 1.5rem;
+    margin: 0 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .group h2::before {
+    content: '';
+    width: 4px;
+    height: 0.9em;
+    background: var(--red);
+  }
+  .intro {
+    color: var(--muted);
+    font-size: 0.93rem;
+    max-width: 80ch;
+  }
+  .intro :global(p) {
+    margin: 0.3em 0;
+  }
+  .opts {
+    table-layout: fixed;
+  }
+  .opts th:nth-child(1) {
+    width: 58%;
+  }
+  .opts th:nth-child(2) {
+    width: 20%;
+  }
+  .opts th:nth-child(3) {
+    width: 22%;
+  }
+  .opts tr:target td {
+    background: color-mix(in srgb, var(--red) 10%, var(--surface));
+  }
+  .o-name {
+    text-decoration: none;
+  }
+  .o-name code {
+    font-size: 0.88rem;
+    color: var(--text);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font-weight: 600;
+    word-break: break-word;
+  }
+  .o-name:hover code {
+    color: var(--red-ink);
+  }
+  .tag {
+    display: inline-block;
+    margin-left: 8px;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    vertical-align: 2px;
+  }
+  .tag-req {
+    margin: 0;
+    color: var(--gold);
+    border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+  }
+  .o-desc {
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 4px;
+  }
+  .o-desc :global(p) {
+    margin: 0.35em 0;
+  }
+  .o-desc :global(ul) {
+    margin: 0.3em 0;
+    padding-left: 1.2em;
+  }
+  .o-ex summary {
+    cursor: pointer;
+    color: var(--faint);
+    font-size: 0.8rem;
+  }
+  .o-type {
+    font-size: 0.82rem;
+    color: var(--muted);
+    word-break: break-word;
+  }
+  .o-def {
+    font-size: 0.82rem;
+    word-break: break-word;
+  }
+  .o-def :global(p) {
+    margin: 0;
+  }
+  .o-def :global(pre),
+  .o-ex :global(pre) {
+    margin: 4px 0;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+  }
+  .empty {
+    color: var(--muted);
+    padding: 40px 0;
+  }
+  @media (max-width: 900px) {
+    .opt-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .groups {
+      display: none;
+    }
+    .opts {
+      table-layout: auto;
+    }
+    .opts thead {
+      display: none;
+    }
+    .opts tr,
+    .opts td {
+      display: block;
+      width: 100% !important;
+    }
+    .opts td {
+      border-bottom: 0;
+      padding: 4px 12px;
+    }
+    .opts td.o-main {
+      padding-top: 12px;
+    }
+    .opts td.o-def {
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .o-type::before {
+      content: 'Type: ';
+      color: var(--faint);
+    }
+    .o-def::before {
+      content: 'Default: ';
+      color: var(--faint);
+      font-size: 0.82rem;
+    }
+    .o-def :global(p),
+    .o-def :global(pre) {
+      display: inline;
+    }
+  }
+</style>

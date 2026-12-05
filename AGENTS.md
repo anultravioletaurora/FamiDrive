@@ -156,13 +156,19 @@ twice a year, soon after each one comes out. In one pull request:
 
 - [README.md](README.md) is the front page: what FamiDrive is, its
   status, a pointer to installing, and a **Docs** list linking every page in `docs/`.
-- `docs/` holds the rest, all Markdown, so it can become a GitHub Pages
-  site later: [INSTALLATION.md](docs/INSTALLATION.md),
+- `docs/` holds the rest, all Markdown, which the website also builds
+  from: [INSTALLATION.md](docs/INSTALLATION.md),
   [COMPARISON.md](docs/COMPARISON.md), [USAGE.md](docs/USAGE.md) (generated, never edited by hand except to
   mirror an option's description exactly), [COMPATIBILITY.md](docs/COMPATIBILITY.md)
   and [CONTROLLERS.md](docs/CONTROLLERS.md). A new page goes in `docs/`
   and gets a line in the README's Docs list. Links between pages in
   `docs/` are relative; links to code use `../`.
+- **The website** ([site/](site/README.md)) is an Astro site on GitHub
+  Pages, built from the README and `docs/` with no copy of its own. Its
+  matrices parse the README's "What's in the box" table, USAGE.md,
+  CONTROLLERS.md's "At a glance" and COMPATIBILITY.md's
+  `**Lane: ✅ Verdict.**` lines, so keep those shapes; the Site workflow
+  fails when a parser finds nothing or a link or #anchor goes nowhere.
 - **Recording a result:** a dated bullet that says which box, what was
   tried and what happened, with ✅ 🟡 ❌ ❔ as each page defines them.
   Keep the old bullets when a status changes.

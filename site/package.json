@@ -1,0 +1,32 @@
+{
+  "name": "famidrive-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node scripts/check-site.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/mulish": "^5.3.0",
+    "@fontsource/changa-one": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@mdi/js": "^7.4.47",
+    "astro": "^7.4.14",
+    "github-slugger": "^2.0.0",
+    "marked": "^18.4.0",
+    "unist-util-visit": "^5.2.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/hast": "^3.0.5",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^26.6.11",
+    "typescript": "^6.0.3",
+    "vfile": "^6.0.3"
+  }
+}

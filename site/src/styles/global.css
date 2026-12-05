@@ -1,0 +1,364 @@
+/* The fonts of Art Book Next, the ES-DE theme FamiDrive ships: Mulish for
+   text and Changa One Italic for logos and system names. */
+@import '@fontsource-variable/mulish';
+@import '@fontsource/changa-one/400-italic.css';
+@import '@fontsource/jetbrains-mono/400.css';
+
+/* Matte console plastic and a cherry-red power light. */
+:root {
+  color-scheme: dark;
+  --bg: #1b1b1d;
+  --bg-deep: #141415;
+  --surface: #232326;
+  --surface-2: #2b2b2f;
+  --line: #36363b;
+  --line-soft: #2c2c30;
+  --text: #ecebe8;
+  --muted: #a6a39e;
+  --faint: #7d7a76;
+  --red: #c8102e;
+  --red-hot: #e8324f;
+  --red-ink: #ff6b7f;
+  --gold: #d9ae55;
+  --ok: #5cc98a;
+  --catch: #e3b341;
+  --no: #ef5a6f;
+  --untested: #8a8790;
+
+  --display: 'Changa One', 'Mulish Variable', system-ui, sans-serif;
+  --body: 'Mulish Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius: 6px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --max: 1200px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 84px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a {
+  color: var(--red-ink);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover {
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--red-hot);
+  outline-offset: 2px;
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--mono);
+  font-size: 0.875em;
+}
+
+:not(pre) > code {
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  background: var(--bg-deep) !important;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.sr,
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* The ribbed vents on top of a 16-bit console. */
+.ribs {
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.045) 0 2px,
+    transparent 2px 7px
+  );
+}
+
+.kicker {
+  font-family: var(--display);
+  font-weight: 400;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.78rem;
+  color: var(--red-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.kicker::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red-hot);
+  box-shadow: 0 0 10px var(--red-hot);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.92rem;
+  padding: 12px 20px;
+  border-radius: 4px;
+  text-decoration: none;
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--surface);
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+.btn:hover {
+  color: #fff;
+  border-color: var(--faint);
+  transform: translateY(-1px);
+}
+.btn-red {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+  box-shadow: 0 6px 24px -10px var(--red);
+}
+.btn-red:hover {
+  background: var(--red-hot);
+  border-color: var(--red-hot);
+}
+
+/* ---- tables ------------------------------------------------------------ */
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin: 1.25em 0;
+  background: var(--surface);
+}
+.table-wrap table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+}
+.table-wrap th,
+.table-wrap td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  vertical-align: top;
+}
+.table-wrap thead th {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  background: var(--surface-2);
+  position: sticky;
+  top: 0;
+}
+.table-wrap tbody th {
+  font-weight: 600;
+  color: var(--text);
+}
+.table-wrap a {
+  color: var(--text);
+  text-decoration-color: color-mix(in srgb, var(--red-hot) 70%, transparent);
+}
+.table-wrap a:hover {
+  color: var(--red-ink);
+}
+.table-wrap tr:last-child td,
+.table-wrap tr:last-child th {
+  border-bottom: 0;
+}
+.table-wrap tbody tr:hover td,
+.table-wrap tbody tr:hover th {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* ---- status chips ------------------------------------------------------ */
+
+.st {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  flex: none;
+  vertical-align: -5px;
+}
+.st::before {
+  font-family: var(--body);
+}
+.st-ok {
+  background: color-mix(in srgb, var(--ok) 18%, transparent);
+  color: var(--ok);
+}
+.st-ok::before {
+  content: '✓';
+}
+.st-catch {
+  background: color-mix(in srgb, var(--catch) 18%, transparent);
+  color: var(--catch);
+}
+.st-catch::before {
+  content: '~';
+}
+.st-no {
+  background: color-mix(in srgb, var(--no) 20%, transparent);
+  color: var(--no);
+}
+.st-no::before {
+  content: '✕';
+}
+.st-untested {
+  background: transparent;
+  border: 1px dashed var(--line);
+  color: var(--untested);
+}
+.st-untested::before {
+  content: '?';
+}
+.st-na {
+  color: var(--faint);
+}
+.st-na::before {
+  content: '—';
+}
+.st-note {
+  color: var(--muted);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend .st {
+  vertical-align: middle;
+}
+
+/* ---- filter bars ------------------------------------------------------- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 16px 0;
+}
+.chip {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+.chip:hover {
+  color: var(--text);
+  border-color: var(--faint);
+}
+.chip[aria-pressed='true'] {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+.search {
+  font: inherit;
+  font-size: 0.95rem;
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--bg-deep);
+  color: var(--text);
+}
+.search::placeholder {
+  color: var(--faint);
+}
+select.search {
+  flex: 0 1 220px;
+}
+.count {
+  color: var(--faint);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
