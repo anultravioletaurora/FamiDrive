@@ -317,14 +317,32 @@ Controller](#xbox-wireless-controller).
   driver take the pad's raw HID device. FamiDrive now turns that driver
   off everywhere (`SDL_JOYSTICK_HIDAPI_XBOX=0`, session.nix), so Xbox
   pads go through xpadneo or `xpad`. Not yet tried that way.
+- **2026-12-04, first box, without xpadneo** (CachyOS's EAC kernel for
+  [Fortnite](COMPATIBILITY.md#fortnite), which can't load it): ❌ then
+  ✅ in ES-DE. The kernel's `hid-microsoft` took it as `045e:0b22`, and
+  it connected but did nothing anywhere: its one input device has the
+  pad's buttons and sticks plus the keyboard keys of its chatpad's HID
+  collection, so udev called it a keyboard (`ID_INPUT_KEYBOARD`, no
+  `ID_INPUT_JOYSTICK`), the session got no access, and SDL skipped it.
+  With a udev rule marking it a joystick (on the fortnite-anticheat
+  branch, for every Xbox pad over Bluetooth when xpadneo is off), ES-DE
+  took it as "Xbox One Elite 2 Controller" (GUID
+  `050018dc5e040000220b000013050000`). Games, rumble and the paddles not
+  yet tried this way.
+- **Chatpad:** Xbox pads don't carry what's plugged into their
+  expansion port (the chatpad, a headset adapter) over Bluetooth;
+  Microsoft's own Bluetooth notes say so. Those need the Xbox Wireless
+  Adapter or a USB cable, through xone (`controllers.xboxWirelessAdapter`),
+  which can't load under CachyOS's EAC kernel either. Not tried.
 
 - **USB ID:** `045e:0b22` over Bluetooth LE (xpadneo: "uses_hogp 1").
   Under xpadneo the pad reports as `045e:028e`, the Xbox 360 pad's ID,
   on its input device and its hidraw device alike.
 - **Driver:** xpadneo (`hardware.xpadneo.enable` in the host config). It
   finds the Elite's paddle profiles ("mapping profiles detected").
-- **SDL name:** "Xbox 360 Controller" in ES-DE's log (GUID
-  `050018dc5e0400008e02000030110000`).
+- **SDL name:** "Xbox 360 Controller" in ES-DE's log under xpadneo (GUID
+  `050018dc5e0400008e02000030110000`); "Xbox One Elite 2 Controller"
+  under `hid-microsoft`.
 
 ## Xbox 360 controller, wired
 
