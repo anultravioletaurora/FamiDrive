@@ -27,6 +27,9 @@ writeShellApplication {
         sleep 0.5
       done
     fi
+    # No TV session anymore: graphical-session.target (session.nix) goes
+    # too, and the services bound to it (xdg-desktop-portal) with it.
+    systemctl --user stop famidrive-session.target > /dev/null 2>&1 || true
     systemctl --user start famidrive-steam-background.service > /dev/null 2>&1 || true
     if [ -n "''${XDG_SESSION_ID:-}" ]; then
       exec loginctl terminate-session "$XDG_SESSION_ID"

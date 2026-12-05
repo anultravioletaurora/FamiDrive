@@ -81,6 +81,17 @@ let
 
   famidriveSession = pkgs.writeShellScript "famidrive-session" ''
     ${sdlXboxOff}
+    # The TV session is a graphical session, as far as the player's systemd
+    # knows: services that need a display (xdg-desktop-portal: file
+    # pickers, Discord's screen share, links opened from apps) find
+    # gamescope's, and start. xdg-desktop-portal 1.22 (NixOS 26.11) refuses
+    # to start otherwise (Requisite=graphical-session.target). Found on the
+    # first box 2026-12-04: nothing ever reached that target, so the portal
+    # failed on every start. famidrive-end-session stops it again.
+    ${pkgs.systemd}/bin/systemctl --user import-environment DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE 2>/dev/null || true
+    ${pkgs.dbus}/bin/dbus-update-activation-environment DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE 2>/dev/null || true
+    ${pkgs.systemd}/bin/systemctl --user start famidrive-session.target \
+      || echo "famidrive-session: couldn't start famidrive-session.target" >&2
     ${lib.optionalString (perfUsers != [ ]) ''
       # MangoHud (gamescope --mangoapp, for players with the performance
       # overlay on). gamescope hands mangoapp a config that says
@@ -606,6 +617,17 @@ in
       // {
         greeter.extraGroups = lib.mkIf picker [ "video" "input" "render" ];
       };
+
+    # What the session above starts once gamescope is up: it pulls in
+    # graphical-session.target, which can't be started by hand. Every
+    # player has it, the guest too.
+    systemd.user.targets.famidrive-session = {
+      description = "The TV session (gamescope)";
+      bindsTo = [ "graphical-session.target" ];
+      wants = [ "graphical-session-pre.target" ];
+      after = [ "graphical-session-pre.target" ];
+      before = [ "graphical-session.target" ];
+    };
 
     famidrive.playerHome = { lib, famidrivePlayer, ... }:
       lib.mkIf (hasLane "steam" && !famidrivePlayer.isGuest) {

@@ -780,6 +780,10 @@ in
           && lib.hasInfix "service.subtitles.a4ksubtitles" c.famidrive.systems.media.command))
       (check "new players start at full volume"
         (c.services.pipewire.wireplumber.extraConfig.famidrive-volume."wireplumber.settings"."device.routes.default-sink-volume" == 1.0))
+      (check "the TV session is a graphical session, so xdg-desktop-portal can start"
+        (lib.elem "graphical-session.target" c.systemd.user.targets.famidrive-session.bindsTo
+          && lib.hasInfix "systemctl --user stop famidrive-session.target"
+            (builtins.readFile ../pkgs/famidrive-end-session/default.nix)))
       (check "players log in without a password from greetd"
         (pam.famidrive-player.enable && pam.famidrive-player.control == "sufficient"
           && pam.famidrive-player.order < pam.login.order))

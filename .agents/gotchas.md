@@ -399,6 +399,10 @@ knows where to look:
   goes before `rules.auth.login` instead.
 - **GStreamer 1.28 dropped gst-vaapi.** The `va` plugin
   (gst-plugins-bad) is the only VA-API encoder.
+- **xdg-desktop-portal 1.22 needs `graphical-session.target`**
+  (`Requisite=`). The TV session never reached it, so the portal failed
+  on every start, and a switch that tried to restart it exited 4. The
+  session now starts `famidrive-session.target`, which binds it.
 - **The kernel has lockdown and module signing on**
   (`SECURITY_LOCKDOWN_LSM`, `MODULE_SIG`). 26.05's had neither, so
   Fortnite's anti-cheat (`lockdown=integrity`) couldn't run on it.
