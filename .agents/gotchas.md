@@ -406,6 +406,13 @@ knows where to look:
 - **The kernel has lockdown and module signing on**
   (`SECURITY_LOCKDOWN_LSM`, `MODULE_SIG`). 26.05's had neither, so
   Fortnite's anti-cheat (`lockdown=integrity`) couldn't run on it.
+- **Epic's anti-cheat checks who signed the boot, not just that it was
+  signed.** It reads the TPM's event log for the certificates the
+  firmware used, and keys sbctl made on the box aren't ones Epic trusts.
+  So `famidrive.antiCheat` boots CachyOS's signed kernel and
+  systemd-boot (from github:xddxdd/nix-cachyos-kernel's `eac/`), and
+  nixpkgs' own kernel with its modules' certificates added (the first
+  try, 2026-12-04) is gone.
 
 ## Nix and CI
 

@@ -6,7 +6,10 @@ per-emulator hotkey setup. gamescope-fg starts each game in its own process
 group and writes that group's id to $XDG_RUNTIME_DIR/famidrive-game.pgid.
 A Steam game is started by the Steam client instead, so for those it writes
 the game's root process to famidrive-game.tree, and the whole tree under it
-is closed. Something that must be closed politely instead (Steam's Big
+is closed. A game another launcher starts (Heroic) can leave that tree
+when its processes lose their parent, so gamescope-fg also gives the
+launch a mark in its environment (famidrive-game.mark), and every process
+carrying it is closed too, with everything under it. Something that must be closed politely instead (Steam's Big
 Picture, which is the Steam client itself) leaves a command in
 famidrive-game.close, and that is run instead. This watches every gamepad (read-only, never grabbed, so the game still
 sees every press), and when Select + Start are held for HOLD seconds it
@@ -78,6 +81,7 @@ RUN = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/tmp/famidrive-{os.getuid()}")
 PGID_FILE = RUN / "famidrive-game.pgid"
 TREE_FILE = RUN / "famidrive-game.tree"
 CLOSE_FILE = RUN / "famidrive-game.close"
+MARK_FILE = RUN / "famidrive-game.mark"   # FAMIDRIVE_LAUNCH=..., in the launch's environment
 MENU_FILE = RUN / "famidrive-game.menu"   # the game's guideMenu, from its launch
 COMBO = {e.BTN_SELECT, e.BTN_START}
 # SDL_GameControllerDB's gamecontrollerdb.txt (set by the package).
@@ -384,23 +388,54 @@ def read_pid(path: Path) -> int | None:
         return None
 
 
-def tree(root: int) -> list[int]:
-    """root and every process under it, children before parents."""
+def tree(*roots: int, proc: Path = Path("/proc")) -> list[int]:
+    """The roots and every process under them, each once, children before
+    parents."""
+    parent: dict[int, int] = {}
     children: dict[int, list[int]] = {}
-    for d in Path("/proc").iterdir():
+    for d in proc.iterdir():
         if not d.name.isdigit():
             continue
         try:
             ppid = int((d / "stat").read_text().rsplit(")", 1)[1].split()[1])
         except (OSError, IndexError, ValueError):
             continue
+        parent[int(d.name)] = ppid
         children.setdefault(ppid, []).append(int(d.name))
-    out, todo = [], [root]
+    found: set[int] = set()
+    todo = list(roots)
     while todo:
         pid = todo.pop()
-        out.append(pid)
-        todo.extend(children.get(pid, []))
-    return out[::-1]
+        if pid not in found:
+            found.add(pid)
+            todo.extend(children.get(pid, []))
+
+    # Deepest first: one root can be under another.
+    def depth(pid: int) -> int:
+        n = 0
+        while pid in parent and n < 4096:
+            pid, n = parent[pid], n + 1
+        return n
+    return sorted(found, key=depth, reverse=True)
+
+
+def marked(mark: str, proc: Path = Path("/proc")) -> list[int]:
+    """Processes started with mark (NAME=value) in their environment. One
+    whose environment can't be read isn't listed, but it's still closed
+    with its parent's tree: found on the first box 2026-12-04, Fortnite's
+    render process can't be read (Easy Anti-Cheat), and its parent can."""
+    want = mark.encode()
+    out = []
+    for d in proc.iterdir():
+        if not d.name.isdigit():
+            continue
+        try:
+            env = (d / "environ").read_bytes()
+        except OSError:
+            continue
+        if want in env.split(b"\0"):
+            out.append(int(d.name))
+    return out
 
 
 def signal_all(targets: list[Target], sig: int) -> bool:
@@ -420,11 +455,17 @@ def game_targets() -> list[Target]:
     targets: list[Target] = []
     pgid = read_pid(PGID_FILE)
     root = read_pid(TREE_FILE)
+    try:
+        mark = MARK_FILE.read_text().strip()
+    except OSError:
+        mark = ""
     # A Steam game first: its launcher script is what the pgid file points at.
     # The tree is listed once, now: if the root exits first, its children
-    # are re-parented and could no longer be found under it.
-    if root:
-        targets += [("pid", pid) for pid in tree(root)]
+    # are re-parented and could no longer be found under it. The mark
+    # finds those that already were.
+    roots = ([root] if root else []) + (marked(mark) if mark else [])
+    if roots:
+        targets += [("pid", pid) for pid in tree(*roots)]
     if pgid:
         targets.append(("group", pgid))
     return targets

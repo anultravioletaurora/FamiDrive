@@ -224,7 +224,10 @@ in
 
   options.famidrive.controllers.xpadneo = mkOption {
     type = types.bool;
-    default = true;
+    # Off under famidrive.antiCheat: its kernel only loads modules CachyOS
+    # signed, and xpadneo isn't one (anticheat.nix).
+    default = !config.famidrive.antiCheat.enable;
+    defaultText = lib.literalMD "`true`, or `false` with `famidrive.antiCheat` on";
     description = ''
       Turn on xpadneo, the driver for Xbox One and Series controllers over
       Bluetooth, the Elite Series 2 included. It gives them the standard
@@ -235,6 +238,9 @@ in
       Harmless on a box without Bluetooth, and with the Xbox Wireless
       Adapter (`xboxWirelessAdapter`): that's a different driver for a
       different connection.
+
+      Off with `famidrive.antiCheat` on, and it can't be turned back on
+      there: that kernel only loads drivers CachyOS signed.
     '';
   };
 
@@ -323,7 +329,22 @@ in
       ++ lib.optional anyReal (pkgs.writeTextDir "lib/udev/rules.d/70-famidrive-wii-remotes.rules" ''
         SUBSYSTEM=="hidraw", KERNELS=="0005:057E:0306.*", TAG+="uaccess"
         SUBSYSTEM=="hidraw", KERNELS=="0005:057E:0330.*", TAG+="uaccess"
-      '');
+      '')
+      # Xbox pads over Bluetooth without xpadneo (famidrive.antiCheat turns
+      # it off), under the kernel's hid-microsoft: one input device with the
+      # pad's buttons and sticks and the keyboard keys of its chatpad's
+      # HID collection, which systemd's udev calls a keyboard, not a
+      # joystick. No uaccess then, and SDL skips it. Found on the first
+      # box 2026-12-04: an Elite Series 2 (0b22) connected and did nothing
+      # anywhere; with this, ES-DE took it as "Xbox One Elite 2
+      # Controller". The ids are SDL's for these pads over Bluetooth
+      # (usb_ids.h): One S (02e0, 02fd), Elite Series 2 (0b05, 0b22),
+      # Series X|S (0b13) and One S on newer firmware (0b20). Only 0b22
+      # has been tried.
+      ++ lib.optional (!config.hardware.xpadneo.enable) (pkgs.writeTextDir "lib/udev/rules.d/70-famidrive-xbox-bluetooth.rules"
+        (lib.concatMapStrings (p: ''
+          SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_BUS}=="bluetooth", ATTRS{id/vendor}=="045e", ATTRS{id/product}=="${p}", ENV{ID_INPUT_JOYSTICK}="1", ENV{ID_INPUT_KEYBOARD}="", ENV{ID_INPUT_KEY}="", TAG+="uaccess"
+        '') [ "02e0" "02fd" "0b05" "0b13" "0b20" "0b22" ]));
 
     # The Xbox Wireless Adapter: nixpkgs' module brings the driver, the
     # dongle's firmware (unfree, allowed in default.nix) and xpad-noone.

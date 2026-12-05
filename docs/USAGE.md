@@ -24,6 +24,7 @@ is on; every other option is optional.
 - [Controllers](#controllers)
 - [Steam](#steam)
 - [Other PC stores](#other-pc-stores)
+- [Anti-cheat](#anti-cheat)
 - [Media](#media)
 - [Clone Hero](#clone-hero)
 - [YARG](#yarg)
@@ -1264,8 +1265,11 @@ Harmless on a box without Bluetooth, and with the Xbox Wireless
 Adapter (`xboxWirelessAdapter`): that's a different driver for a
 different connection.
 
+Off with `famidrive.antiCheat` on, and it can't be turned back on
+there: that kernel only loads drivers CachyOS signed.
+
 - **Type:** boolean
-- **Default:** `true`
+- **Default:** `true`, or `false` with `famidrive.antiCheat` on
 
 ## Steam
 
@@ -1465,6 +1469,39 @@ or `null` for none. Only on a box whose `lanes` has `"stores"`.
 
 - **Type:** null or value "lutris" (singular enum)
 - **Default:** `"lutris"`
+
+## Anti-cheat
+
+What Easy Anti-Cheat v2 on Linux needs, for Fortnite: CachyOS's signed kernel and boot menu, lockdown and the rest of its checks, on top of Secure Boot (`boot.secureBoot`).
+
+### `famidrive.antiCheat.enable`
+
+Set the box up for Easy Anti-Cheat v2 on Linux, which Fortnite
+uses. The box then boots CachyOS's EAC kernel through CachyOS's
+signed systemd-boot, both as CachyOS ships them: EAC only
+accepts a boot signed with keys Epic trusts, and the box's own
+Secure Boot keys aren't. systemd-boot takes Limine's place as the
+boot menu, and still lists generations to roll back to.
+
+It needs Secure Boot (`famidrive.boot.secureBoot.enable`) set up
+first: rebuilding adds CachyOS's CA to the firmware's db with
+the box's own keys, beside them. It also turns on what else EAC
+checks for: kernel lockdown at "integrity", module signatures
+enforced, the BPF LSM, kexec loading off, the IOMMU translating
+(not passing through), Flatpak (EAC's installer gets out of the
+game's sandbox through it) and nix-ld (its service is a plain
+Linux program). Kernel modules from outside the kernel don't
+load, so xpadneo is off (Xbox pads over Bluetooth use the
+kernel's own driver) and the Xbox Wireless Adapter can't be used.
+Lockdown also blocks hibernation.
+
+EAC's service is installed once by hand, as root:
+`sudo famidrive-anticheat-install` over SSH, then launch Fortnite.
+The steps are in INSTALLATION.md, under "Fortnite".
+
+- **Type:** boolean
+- **Default:** `false`
+- **Example:** `true`
 
 ## Media
 

@@ -483,6 +483,48 @@ in
       (lib.any (p: lib.getName p == "sbctl") c.environment.systemPackages))
   ]);
 
+  # Fortnite's anti-cheat: CachyOS's signed kernel and boot menu, and the
+  # rest of what EAC checks for (anticheat.nix).
+  box-anticheat = expect "anticheat" {
+    famidrive = {
+      enable = true; romm.enable = false; players.alice = { }; guest.enable = true;
+      boot.secureBoot.enable = true;
+      antiCheat.enable = true;
+    };
+  } (c: [
+    (check "CachyOS's EAC kernel, unchanged"
+      (c.boot.kernelPackages.kernel.pname == "linux-cachyos-eac"
+        && c.boot.kernelPackages.kernel == pkgs.cachyos-eac.linuxPackages-cachyos-eac.kernel))
+    (check "EAC's kernel requirements on the kernel cmdline"
+      (lib.all (p: lib.elem p c.boot.kernelParams) [
+        "lockdown=integrity" "lsm=landlock,lockdown,yama,integrity,bpf" "module.sig_enforce=1"
+        "sysctl.kernel.kexec_load_disabled=1" "iommu.passthrough=0" "intel_iommu=on" ]))
+    (check "CachyOS's signed systemd-boot is the boot menu, not Limine"
+      (c.boot.loader.systemd-boot.enable && !c.boot.loader.limine.enable
+        && c.system.boot.loader.id == "systemd-boot"
+        && lib.hasInfix "systemd-boot-cachyos-signed" c.boot.loader.systemd-boot.extraInstallCommands))
+    (check "rebuilding adds CachyOS's CA to the db"
+      (lib.hasInfix "famidrive-anticheat-enroll" c.boot.loader.systemd-boot.extraInstallCommands
+        && lib.any (p: lib.getName p == "famidrive-anticheat-enroll") c.environment.systemPackages))
+    (check "no out-of-tree drivers: xpadneo is off"
+      (!c.famidrive.controllers.xpadneo && !c.hardware.xpadneo.enable && c.boot.extraModulePackages == [ ]))
+    (check "Xbox pads over Bluetooth are joysticks for the session under hid-microsoft"
+      (lib.any (p: builtins.pathExists "${p}/lib/udev/rules.d/70-famidrive-xbox-bluetooth.rules"
+          && lib.hasInfix ''ATTRS{id/product}=="0b22", ENV{ID_INPUT_JOYSTICK}="1"''
+            (builtins.readFile "${p}/lib/udev/rules.d/70-famidrive-xbox-bluetooth.rules"))
+        c.services.udev.packages))
+    (check "somewhere for EAC's installer to put its service"
+      (lib.elem "d /usr/lib/systemd/system 0755 root root -" c.systemd.tmpfiles.rules
+        && lib.elem "d /usr/lib/systemd/system/sockets.target.d 0755 root root -" c.systemd.tmpfiles.rules
+        && lib.elem "d /usr/local/bin 0755 root root -" c.systemd.tmpfiles.rules))
+    (check "Flatpak and a portal, for EAC to get out of the game's container"
+      (c.services.flatpak.enable && c.xdg.portal.enable && c.programs.nix-ld.enable))
+    (check "famidrive-anticheat-install, authorizing every player and the guest"
+      (let tool = lib.findFirst (p: lib.getName p == "famidrive-anticheat-install") null c.environment.systemPackages;
+           text = if tool == null then "" else builtins.unsafeDiscardStringContext (builtins.readFile "${tool}/bin/famidrive-anticheat-install");
+       in lib.hasInfix "prod-fn" text && lib.hasInfix "alice" text && lib.hasInfix "guest" text))
+  ]);
+
   # RetroAchievements for one player of two: their secret, their session
   # signing in, and the unlock watcher beside every RetroArch game.
   box-retroachievements = expect "retroachievements" {

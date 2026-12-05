@@ -141,6 +141,7 @@ in
     ./ryujinx.nix
     ./gpu.nix
     ./boot.nix
+    ./anticheat.nix
     ./overlays.nix
     ./retroachievements.nix
     ./nexusmods.nix

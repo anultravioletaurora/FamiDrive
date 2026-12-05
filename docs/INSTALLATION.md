@@ -12,7 +12,7 @@ A FamiDrive box is a private flake with two files of its own,
 
 Both use the same [Secrets](#secrets) and
 [RomM entries to add by hand](#romm-entries-to-add-by-hand), and
-[Secure Boot](#secure-boot) and [Updating](#updating) work the same way
+[Secure Boot](#secure-boot), [Fortnite](#fortnite) and [Updating](#updating) work the same way
 after. Every option, with what
 it does and its default, is in [USAGE.md](USAGE.md).
 
@@ -578,10 +578,97 @@ install makes new keys, so repeat these steps after one.
 To turn it off later, turn Secure Boot off in the firmware first, then
 set `famidrive.boot.secureBoot.enable = false` and rebuild.
 
-Epic hasn't said whether its anti-cheat accepts keys made on the box,
-or only the Microsoft-signed boot chain that its tested distros use.
+Fortnite needs more than this: Epic's anti-cheat doesn't accept keys
+made on the box. See [Fortnite](#fortnite).
 [#258](https://github.com/anultravioletaurora/FamiDrive/issues/258) has
 what's known so far.
+
+## Fortnite
+
+Fortnite's anti-cheat (Easy Anti-Cheat v2) checks the box before the
+game starts. It wants Secure Boot, kernel lockdown, kexec loading off and
+the IOMMU on, and it runs a service of its own on the box. Each thing it
+finds missing is an "Action Required" window in front of the game.
+
+Secure Boot with the box's own keys isn't enough: EAC only accepts a
+boot signed with keys Epic trusts. So with `famidrive.antiCheat` on, the
+box boots [CachyOS](https://cachyos.org/blog/2611-november-release/)'s
+EAC kernel through CachyOS's signed systemd-boot, both as CachyOS ships
+them, and CachyOS's CA goes into the firmware's Secure Boot db, beside
+the box's own keys and Microsoft's. systemd-boot replaces Limine as the
+boot menu, and still lists generations to roll back to. That kernel only
+loads drivers CachyOS signed, so xpadneo is off (Xbox pads over
+Bluetooth use the kernel's own driver) and the Xbox Wireless Adapter
+can't be used.
+
+Set up [Secure Boot](#secure-boot) first, and install Fortnite in Heroic
+(the Epic system). Then:
+
+1. **Check there's room on the EFI partition** (`df -h /boot`). The EAC
+   kernel is about 15 MB, and each generation adds an initrd of up to
+   80 MB with graphics loaded early. Limine's files stay on the
+   partition for now, as a way back. If it's tight, set
+   `boot.loader.systemd-boot.configurationLimit = 2;` for this first
+   rebuild.
+2. **Turn it on** next to Secure Boot, and rebuild with `boot`, not
+   `switch`. `--install-bootloader` puts systemd-boot on the EFI
+   partition, which Limine had until now:
+
+   ```nix
+   famidrive.boot.secureBoot.enable = true;
+   famidrive.antiCheat.enable = true;
+   ```
+
+   ```sh
+   sudo nixos-rebuild boot --install-bootloader --flake /etc/nixos#tv
+   ```
+
+   The rebuild also adds CachyOS's CA to the Secure Boot db, signed with
+   the box's own keys. Check that it's there before rebooting:
+
+   ```sh
+   sudo sbctl list-enrolled-keys | grep -i cachyos
+   ```
+
+   If it isn't, the rebuild said why. Fix that, then run
+   `sudo /nix/var/nix/profiles/system/sw/bin/famidrive-anticheat-enroll`.
+   Changing the db changes what the TPM measures, so a disk unlocked by
+   the TPM (LUKS, BitLocker on another drive) asks for its passphrase or
+   recovery key once.
+3. **Reboot.** The firmware should start systemd-boot ("Linux Boot
+   Manager"). If it starts Limine, pick Linux Boot Manager in the
+   firmware's boot menu, or put it first with `efibootmgr`. Check it:
+
+   ```sh
+   uname -r                             # ...-cachyos-eac
+   cat /sys/kernel/security/lockdown   # [integrity]
+   bootctl status | grep 'Secure Boot'  # enabled (user)
+   ```
+
+   If the firmware refuses systemd-boot with a "Secure Boot Violation",
+   CachyOS's CA didn't make it into the db: boot Limine from the
+   firmware's boot menu (its generations are still there), and go back
+   to step 2. Once the EAC kernel boots, `/boot/limine` can go.
+4. **Install EAC's service, once.** Its installer needs root, and asks
+   for a password the TV can't give, so you answer it over SSH. Run this,
+   then launch Fortnite on the TV and answer **Yes** when Easy Anti-Cheat
+   asks to install:
+
+   ```sh
+   sudo famidrive-anticheat-install
+   ```
+
+   The game downloads EAC's installer each launch; this waits for it,
+   runs it as root, and allows every player (and the guest) to use the
+   service. When FamiDrive adds a player later, run it again: with the
+   service already installed it only adds the new players.
+5. **Launch Fortnite again.**
+
+Turning `antiCheat` on also turns on Flatpak (EAC's installer uses it to
+get out of the game's container), nix-ld, and blocks hibernation
+(lockdown does). To turn it off, set `famidrive.antiCheat.enable =
+false` and rebuild with `--install-bootloader` again: Limine comes back.
+CachyOS's CA can stay in the db.
 
 ## Updating
 
