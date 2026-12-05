@@ -330,6 +330,8 @@ Controller](#xbox-wireless-controller).
   `050018dc5e040000220b000013050000`).
 - **2026-12-04, first box, without xpadneo, with that rule:** ✅ in
   Rocket League (Steam), rumble included. The paddles not yet tried.
+- **2026-12-05, first box, after a reboot:** ✅ in ES-DE with FamiDrive's
+  own rule (`70-famidrive-xbox-bluetooth.rules`, #265), the test rule gone.
 - **Chatpad:** Xbox pads don't carry what's plugged into their
   expansion port (the chatpad, a headset adapter) over Bluetooth;
   Microsoft's own Bluetooth notes say so. Those need the Xbox Wireless

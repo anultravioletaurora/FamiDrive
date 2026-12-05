@@ -460,7 +460,7 @@ creation. The controller worked right away.
 
 ### Fortnite
 
-**Epic, through Heroic: 🟡 Plays online, with `famidrive.antiCheat`.**
+**Epic, through Heroic: ✅ Works, with `famidrive.antiCheat`.**
 Its anti-cheat, Easy Anti-Cheat v2, checks
 the box before the game starts: Secure Boot, a TPM, lockdown, the IOMMU,
 and who signed the boot. It only trusts some keys, and keys made on the
@@ -477,8 +477,7 @@ issue is #258.
   with GE-Proton11-15 and a Manba One on its 2.4 GHz receiver. EAC's
   service ran with no errors. Its service was installed once over SSH
   (`famidrive-anticheat-install`).
-- **The same day, the catches,** fixed in #265 and not yet tried on a
-  box:
+- **The same day, the catches,** fixed in #265 (see 2026-12-05 below):
   - FamiDrive's status screen stayed over the game, which ran behind it.
     Fortnite's processes lose their parent on the way from Heroic and
     were never counted as the game's, so its window wasn't shown. The
@@ -488,6 +487,9 @@ issue is #258.
     again, the new copy was signed out a couple of minutes later ("Login
     Expired or Logged In Elsewhere"), when the old copy's sign-in was
     revoked. A reboot cleared it.
+- **2026-12-05, the first box, after a reboot on #265:** ✅ launched from
+  ES-DE, the game came up on the TV by itself, and Select + Start quit
+  back to ES-DE with nothing of Fortnite's left running.
 
 ### Gears 5
 
