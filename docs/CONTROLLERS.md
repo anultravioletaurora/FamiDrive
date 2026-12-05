@@ -45,7 +45,7 @@ The Steam results below are with Steam Input off unless they say so.
 | [Logitech gamepads](#logitech-gamepads) | USB (F310) / 2.4 GHz dongle (F710) | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ |
 | [Manba One](#manba-one) | 2.4 GHz receiver | ✅ | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ | ✅ |
 | [Xbox Wireless Controller](#xbox-wireless-controller) | Bluetooth | ✅ | ❔ | ❔ | ❔ | ❔ | ✅ | ❔ | ❔ |
-| [Xbox Elite Series 2](#xbox-elite-series-2) | Bluetooth | ✅ | ❔ | ❌ | ❔ | ❔ | ❌ | ❔ | ❔ |
+| [Xbox Elite Series 2](#xbox-elite-series-2) | Bluetooth | ✅ | ❔ | ❌ | ❔ | ❔ | ✅ without xpadneo | ✅ Rocket League | ❔ |
 | [Xbox 360 controller, wired](#xbox-360-controller-wired) | USB | ✅ | ❔ | ✅ | ❔ | ❔ | ❔ | ❔ | ✅ |
 | [Xbox One controller, wired](#xbox-one-controller-wired) | USB | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ |
 | [Original Xbox controller (Duke)](#original-xbox-controller-duke) | Xbox-to-USB cable | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ | ❔ |
@@ -327,8 +327,9 @@ Controller](#xbox-wireless-controller).
   With a udev rule marking it a joystick (on the fortnite-anticheat
   branch, for every Xbox pad over Bluetooth when xpadneo is off), ES-DE
   took it as "Xbox One Elite 2 Controller" (GUID
-  `050018dc5e040000220b000013050000`). Games, rumble and the paddles not
-  yet tried this way.
+  `050018dc5e040000220b000013050000`).
+- **2026-12-04, first box, without xpadneo, with that rule:** ✅ in
+  Rocket League (Steam), rumble included. The paddles not yet tried.
 - **Chatpad:** Xbox pads don't carry what's plugged into their
   expansion port (the chatpad, a headset adapter) over Bluetooth;
   Microsoft's own Bluetooth notes say so. Those need the Xbox Wireless
