@@ -508,6 +508,11 @@ in
         && lib.any (p: lib.getName p == "famidrive-anticheat-enroll") c.environment.systemPackages))
     (check "no out-of-tree drivers: xpadneo is off"
       (!c.famidrive.controllers.xpadneo && !c.hardware.xpadneo.enable && c.boot.extraModulePackages == [ ]))
+    (check "Xbox pads over Bluetooth are joysticks for the session under hid-microsoft"
+      (lib.any (p: builtins.pathExists "${p}/lib/udev/rules.d/70-famidrive-xbox-bluetooth.rules"
+          && lib.hasInfix ''ATTRS{id/product}=="0b22", ENV{ID_INPUT_JOYSTICK}="1"''
+            (builtins.readFile "${p}/lib/udev/rules.d/70-famidrive-xbox-bluetooth.rules"))
+        c.services.udev.packages))
     (check "somewhere for EAC's installer to put its service"
       (lib.elem "d /usr/lib/systemd/system 0755 root root -" c.systemd.tmpfiles.rules
         && lib.elem "d /usr/lib/systemd/system/sockets.target.d 0755 root root -" c.systemd.tmpfiles.rules
