@@ -857,6 +857,10 @@ in
       (check "Heroic gets the GE-Proton Steam has, as its default when it has none"
         (lib.hasInfix "GE-Proton-FamiDrive" c.home-manager.users.bob.home.activation.famidriveHeroicProton.data
           && lib.hasInfix "defaultSettings.wineVersion" c.home-manager.users.bob.home.activation.famidriveHeroicProton.data))
+      (check "legendary has room to download a big Epic patch"
+        (let d = c.home-manager.users.bob.home.activation.famidriveLegendaryMemory.data; in
+          lib.hasInfix "legendaryConfig/legendary/config.ini" d
+            && lib.hasInfix "Legendary" d && lib.hasInfix "max_memory" d && lib.hasInfix "4096" d))
       (check "by default Heroic runs only Epic, in the Epic system with Art Book Next's Epic art and Heroic's art and details"
         (c.famidrive.launchers.heroic == [ "epic" ]
           && c.famidrive.systems.epic.theme == "epic"
