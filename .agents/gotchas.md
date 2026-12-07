@@ -329,6 +329,12 @@ See [CONTROLLERS.md](../docs/CONTROLLERS.md) for per-controller results.
   `nile_config/nile/installed.json` under `~/.config/heroic`; titles are
   in `store_cache/<store>_library.json`. `heroic --no-gui
   "heroic://launch?appName=…&runner=…"` exits when the game does.
+- **An Epic update that fails right away** in Heroic: look in
+  `~/.local/state/Heroic/logs/games/<app>_legendary/update.log`, which
+  has legendary's traceback. Heroic shows nothing. Found on the first
+  box 2026-12-06: Fortnite's 44.00 patch hit legendary's 2048 MiB
+  `MemoryError`, now raised by `max_memory` (emulators.nix). legendary's
+  `--dry-run` doesn't stop `legendary update`, which downloads for real.
 - **JellyCon's server** is `server_address` in its settings.xml.
   Add-ons from outside Kodi's repository ask to be enabled once on
   Kodi's first start.

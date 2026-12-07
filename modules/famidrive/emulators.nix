@@ -836,6 +836,21 @@ in
         fi
       '');
 
+      # legendary (Heroic's Epic runner) caps its download cache at 2048
+      # MiB unless config.ini says otherwise (legendary/core.py,
+      # prepare_download), and Heroic has no setting for it. A big patch
+      # needs more, and legendary then quits with a MemoryError before
+      # downloading anything, so the update fails the same way every time.
+      # Found on the first box 2026-12-06: Fortnite 43.11 to 44.00 needed
+      # 2856 MiB. 4096 is shared memory, used only while a download runs.
+      home.activation.famidriveLegendaryMemory = lib.mkIf (heroicStores ? epic) (lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        ${seedLib.lockKeys {
+          format = "ini";
+          target = "$HOME/.config/heroic/legendaryConfig/legendary/config.ini";
+          keys.Legendary.max_memory = 4096;
+        }}
+      '');
+
       # Seeded/locked emulator settings. Only the keys this design depends
       # on are locked; everything else stays editable from each emulator's
       # own UI and survives rebuilds.
