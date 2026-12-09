@@ -20,7 +20,7 @@ than quietly dropping rows.
 ```sh
 cd site
 bun install
-bun run dev        # http://localhost:4321/FamiDrive/
+bun run dev        # http://localhost:4321/
 bun run check      # astro check: TypeScript, strict
 bun run build      # into dist/
 bun run test       # every page there, every internal link and #anchor lands
@@ -31,5 +31,8 @@ the ES-DE theme FamiDrive ships (Mulish, and Changa One for headings).
 Icons are [Material Design Icons](https://pictogrammers.com/library/mdi/)
 from `@mdi/js`, drawn at build time.
 
-The site is served at `/FamiDrive/`. For a custom domain, set
-`SITE_URL` and `BASE_PATH=/` in the workflow.
+The site is served at https://famidrive.dev/, set as the custom domain
+in the repo's Settings → Pages, with DNS on Cloudflare pointing at
+GitHub Pages (DNS only, not proxied, so GitHub can issue the
+certificate). To serve it under a path instead, set `SITE_URL` and
+`BASE_PATH` in the workflow.

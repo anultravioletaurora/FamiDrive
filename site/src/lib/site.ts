@@ -1,8 +1,9 @@
-// Where the site is served. GitHub Pages serves a project site at
-// https://<owner>.github.io/<repo>/, so the base is the repo's name. A
-// custom domain sets SITE_URL and BASE_PATH=/ in the Pages workflow.
-export const SITE = process.env.SITE_URL ?? 'https://anultravioletaurora.github.io';
-export const BASE = process.env.BASE_PATH ?? '/FamiDrive';
+// Where the site is served: its own domain, at the root. GitHub Pages
+// redirects the old https://anultravioletaurora.github.io/FamiDrive/
+// links here. SITE_URL and BASE_PATH override these, for serving it
+// under a path instead.
+export const SITE = process.env.SITE_URL ?? 'https://famidrive.dev';
+export const BASE = process.env.BASE_PATH ?? '/';
 export const REPO = 'https://github.com/anultravioletaurora/FamiDrive';
 
 /** A path inside the site, with the base in front and a trailing slash. */

@@ -40,7 +40,7 @@ of games you own. See [Your games](#your-games).
 ## Docs
 
 The same pages, with the compatibility and controller results as
-searchable tables, are on [the website](https://anultravioletaurora.github.io/FamiDrive/).
+searchable tables, are on [the website](https://famidrive.dev/).
 
 - [Architecture](docs/ARCHITECTURE.md): what the flake, the module and
   each package do, and how they hand off to each other from boot to a

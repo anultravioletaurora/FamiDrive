@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const DIST = path.resolve('dist');
-const BASE = (process.env.BASE_PATH ?? '/FamiDrive').replace(/\/$/, '') + '/';
+const BASE = (process.env.BASE_PATH ?? '/').replace(/\/$/, '') + '/';
 
 /** @param {string} dir @returns {string[]} */
 function htmlFiles(dir) {
