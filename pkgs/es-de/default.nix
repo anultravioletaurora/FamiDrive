@@ -14,8 +14,10 @@ appimageTools.wrapType2 rec {
   extraBwrapArgs = [ "--ro-bind-try /etc/famidrive /etc/famidrive" ];
 
   src = fetchurl {
-    # ES_DE_x64.AppImage from the v3.5.0 release (2026-09-30).
-    url = "https://gitlab.com/es-de/emulationstation-de/-/package_files/357718352/download";
+    # ES_DE_x64.AppImage from the v3.5.0 release (2026-09-30), from
+    # ES-DE's own package host: its GitLab package file went away
+    # (404, found in CI 2026-12-09). Same file, same hash.
+    url = "https://packages.es-de.org/release/${version}/ES-DE_x64.AppImage";
     name = "ES-DE_x64-${version}.AppImage";
     hash = "sha256-q8KZmhI4X4V3W9P5hvqJHHa2nfN5H3wS5MeDzzw2MPU=";
   };
