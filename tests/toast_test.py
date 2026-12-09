@@ -315,6 +315,41 @@ class GuideMenu(unittest.TestCase):
         menu.command("back", True)
         self.assertEqual(menu.items[menu.sel], "Quit game")
 
+    def test_power_off(self):
+        # Off unless the box gives a command for it (not on "Who's playing?").
+        menu = t.Menu()
+        menu.command("open", True)
+        self.assertNotIn("Power off", menu.items)
+        menu = t.Menu(recordings=True, power_off=True)
+        # Last, in a game and out of one; the menu still opens on Resume or Close.
+        menu.command("open", True)
+        self.assertEqual(menu.items, ["Start recording", "Resume", "Quit game", "Power off"])
+        self.assertEqual(menu.items[menu.sel], "Resume")
+        menu.command("open", False)
+        self.assertEqual((menu.items, menu.items[menu.sel]), (["Start recording", "Close", "Power off"], "Close"))
+        # A asks first, on Cancel; Cancel and B both come back to Power off.
+        menu.command("down", True)
+        self.assertEqual(menu.command("select", False), {"open": True})
+        self.assertEqual((menu.view, menu.asking, menu.items, menu.sel), ("confirm", "Power off", ["Cancel", "Power off"], 0))
+        menu.command("select", False)
+        self.assertEqual((menu.view, menu.items[menu.sel]), ("main", "Power off"))
+        menu.command("select", False)
+        menu.command("back", False)
+        self.assertEqual((menu.open, menu.view, menu.items[menu.sel]), (True, "main", "Power off"))
+        menu.command("select", False)
+        menu.command("down", False)
+        self.assertEqual(menu.command("select", False), {"open": False, "do": "power-off"})
+        # Quit game's question still comes back to Quit game, and still quits.
+        menu.command("open", True)
+        menu.command("down", True)
+        menu.command("select", True)
+        self.assertEqual((menu.asking, menu.items), ("Quit game", ["Cancel", "Quit"]))
+        menu.command("back", True)
+        self.assertEqual(menu.items[menu.sel], "Quit game")
+        menu.command("select", True)
+        menu.command("down", True)
+        self.assertEqual(menu.command("select", True), {"open": False, "do": "quit"})
+
     def test_manual(self):
         menu = t.Menu(recordings=True)
         # Only for a game with one, below Resume.
