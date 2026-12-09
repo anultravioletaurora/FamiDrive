@@ -181,7 +181,7 @@ preferences, API Keys), for an account with premium.
 
 ### `famidrive.players.<name>.nexusmods.games`
 
-Nexus Mods collections for their games: a Steam game by its app
+Nexus Mods collections and single mods for their games: a Steam game by its app
 id, a GOG game (in Heroic or Lutris) as `gog:<GOG id>`. A
 collection can be a Wabbajack list (New Vegas's NakeyJakey's,
 for one), built and installed the same way.
@@ -190,8 +190,8 @@ Downloaded in the background into their cache
 collection's checksum, then installed in the game's folder,
 with every file recorded and anything it replaced backed up.
 A rebuild that changes this starts over: a game taken out gets
-its mods removed, and one with other collections, revisions or
-choices gets the old install taken out and the new one put
+its mods removed, and one with other collections, revisions,
+mods or choices gets the old install taken out and the new one put
 in. See docs/MODDING.md.
 
 - **Type:** attribute set of (submodule)
@@ -320,6 +320,16 @@ The collection's id, the last part of its address on nexusmods.com.
 - **Default:** none; required when used
 - **Example:** `"iszwwe"`
 
+### `famidrive.players.<name>.nexusmods.games.<name>.domain`
+
+The game's name on Nexus Mods (nexusmods.com/<domain>/mods), for
+its `mods`. null: FamiDrive's own for the games it knows
+(Cyberpunk 2077, Star Wars Jedi: Fallen Order, Fallout: New Vegas).
+
+- **Type:** null or string
+- **Default:** `null`
+- **Example:** `"stardewvalley"`
+
 ### `famidrive.players.<name>.nexusmods.games.<name>.launchOptions`
 
 The game's launch options in Steam while it's modded, for this
@@ -330,6 +340,38 @@ when the game is taken out.
 - **Type:** null or string
 - **Default:** what loads the mods, for a game FamiDrive knows (lib/steam-games.nix), unless `steam.launchOptions` has the game
 - **Example:** `"WINEDLLOVERRIDES=\"winmm,version=n,b\" %command% --launcher-skip"`
+
+### `famidrive.players.<name>.nexusmods.games.<name>.mods`
+
+Single mods for this game, outside any collection, installed
+after its collections in this order: where one has the same file
+as a collection, the mod's wins. Placed by the game's own rules,
+as Vortex's extension for it would (only Cyberpunk 2077's and
+Star Wars Jedi: Fallen Order's so far), or by its installer
+(FOMOD), with `choices` by the mod's name.
+
+- **Type:** list of (submodule)
+- **Default:** `[ ]`
+- **Example:** `[ { id = 40335; file = 123456; } ]`
+
+### `famidrive.players.<name>.nexusmods.games.<name>.mods.*.file`
+
+Which of the mod's files, by its file id: the `file_id` in the
+address of its Manual download button on the Files tab. Pinned
+like a collection's revision: a mod's update is a new file, and
+FamiDrive uses one only once it's set here.
+
+- **Type:** positive integer, meaning >0
+- **Default:** none; required when used
+- **Example:** `123456`
+
+### `famidrive.players.<name>.nexusmods.games.<name>.mods.*.id`
+
+The mod's id, the number in its address (nexusmods.com/<game>/mods/<id>).
+
+- **Type:** positive integer, meaning >0
+- **Default:** none; required when used
+- **Example:** `40335`
 
 ### `famidrive.players.<name>.overlays.performance.enable`
 

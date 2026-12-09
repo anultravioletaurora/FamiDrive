@@ -43,8 +43,8 @@ let
     extras = lib.mapAttrs (_: toString) extras;
     games = lib.mapAttrs (_: g: {
       collections = lib.optional (g.collection != null) g.collection ++ g.collections;
-      inherit (g) choices;
-    }) (p.nexusmods.games or { });
+      inherit (g) choices mods;
+    } // lib.optionalAttrs (g.domain != null) { inherit (g) domain; }) (p.nexusmods.games or { });
   });
 
   collectionType = types.submodule {
@@ -77,6 +77,26 @@ let
     };
   };
 
+  modType = types.submodule {
+    options = {
+      id = mkOption {
+        type = types.ints.positive;
+        example = 40335;
+        description = "The mod's id, the number in its address (nexusmods.com/<game>/mods/<id>).";
+      };
+      file = mkOption {
+        type = types.ints.positive;
+        example = 123456;
+        description = ''
+          Which of the mod's files, by its file id: the `file_id` in the
+          address of its Manual download button on the Files tab. Pinned
+          like a collection's revision: a mod's update is a new file, and
+          FamiDrive uses one only once it's set here.
+        '';
+      };
+    };
+  };
+
   game = types.submodule ({ name, ... }: {
     options = {
       collections = mkOption {
@@ -98,6 +118,31 @@ let
         type = types.nullOr collectionType;
         default = null;
         description = "One collection for this game, put before `collections`.";
+      };
+      mods = mkOption {
+        type = types.listOf modType;
+        default = [ ];
+        example = lib.literalExpression ''
+          [ { id = 40335; file = 123456; } ]
+        '';
+        description = ''
+          Single mods for this game, outside any collection, installed
+          after its collections in this order: where one has the same file
+          as a collection, the mod's wins. Placed by the game's own rules,
+          as Vortex's extension for it would (only Cyberpunk 2077's and
+          Star Wars Jedi: Fallen Order's so far), or by its installer
+          (FOMOD), with `choices` by the mod's name.
+        '';
+      };
+      domain = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        example = "stardewvalley";
+        description = ''
+          The game's name on Nexus Mods (nexusmods.com/<domain>/mods), for
+          its `mods`. null: FamiDrive's own for the games it knows
+          (Cyberpunk 2077, Star Wars Jedi: Fallen Order, Fallout: New Vegas).
+        '';
       };
       choices = mkOption {
         type = types.attrsOf (types.listOf types.str);
@@ -150,7 +195,7 @@ in
             }
           '';
           description = ''
-            Nexus Mods collections for their games: a Steam game by its app
+            Nexus Mods collections and single mods for their games: a Steam game by its app
             id, a GOG game (in Heroic or Lutris) as `gog:<GOG id>`. A
             collection can be a Wabbajack list (New Vegas's NakeyJakey's,
             for one), built and installed the same way.
@@ -159,8 +204,8 @@ in
             collection's checksum, then installed in the game's folder,
             with every file recorded and anything it replaced backed up.
             A rebuild that changes this starts over: a game taken out gets
-            its mods removed, and one with other collections, revisions or
-            choices gets the old install taken out and the new one put
+            its mods removed, and one with other collections, revisions,
+            mods or choices gets the old install taken out and the new one put
             in. See docs/MODDING.md.
           '';
         };
