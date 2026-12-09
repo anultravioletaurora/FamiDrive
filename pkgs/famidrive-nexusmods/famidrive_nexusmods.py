@@ -50,7 +50,16 @@ SPEC (JSON, from Nix):
    "gog": "heroic" or "lutris" or null (famidrive.stores.gog: whose copy
           of a GOG game comes first, when both have it),
    "games": {"<Steam app id>" or "gog:<GOG id>": {"collections": [{"slug": "...", "revision": N}, ...],
+                                "mods": [{"id": N, "file": N}, ...],
+                                "domain": "<Nexus Mods game>" (only for a game not in DOMAINS),
                                 "choices": {"<mod name>": ["<option>", ...]}}}}
+
+A game's mods (single mods, outside any collection) go in after its
+collections, so where one has the same file as a collection, the mod's
+wins. Each is pinned by its file id, as a collection is by its revision:
+a file on Nexus Mods keeps its id and its contents, and an update is a
+new file. They're placed by the game's rules, like a collection's mods
+that have no exact places.
 """
 
 import hashlib
@@ -89,9 +98,16 @@ class CollectionRef(TypedDict):
     skip: NotRequired[list[int]]   # Nexus mod ids the player leaves out
 
 
+class ModRef(TypedDict):
+    id: int     # the mod, nexusmods.com/<game>/mods/<id>
+    file: int   # which of its files: the file_id in its download link
+
+
 class Game(TypedDict, total=False):
     collections: list[CollectionRef]
     collection: CollectionRef        # one, as older specs give it
+    mods: list[ModRef]               # single mods, after the collections
+    domain: str                      # Nexus Mods' name for the game, if DOMAINS hasn't it
     choices: dict[str, list[str]]    # a FOMOD mod's name -> the player's plugin picks
 
 
@@ -108,6 +124,7 @@ class Want(TypedDict):
     """What a game's mods should be: compared with what's installed."""
     collections: list[CollectionRef]
     choices: dict[str, list[str]]
+    mods: NotRequired[list[ModRef]]   # only when there are some
 
 
 # A collection's collection.json, written by its curator.
@@ -207,6 +224,23 @@ class GqlError(TypedDict, total=False):
 class GqlReply(TypedDict, total=False):
     data: GqlData
     errors: list[GqlError]
+
+
+class FileInfo(TypedDict, total=False):
+    """A mod file, from /v1/games/<game>/mods/<id>/files/<file>.json."""
+    name: str
+    file_name: str
+
+
+class ModInfo(TypedDict, total=False):
+    """A mod, from /v1/games/<game>/mods/<id>.json."""
+    name: str
+
+
+class SingleMod(TypedDict):
+    """What's kept in the cache about a single mod's file."""
+    name: str       # the mod's name on Nexus Mods
+    download: str   # its file's download name, which Vortex names folders by
 
 
 class DownloadLink(TypedDict):
@@ -365,6 +399,18 @@ class Nexus:
     def file_link(self, domain: str, mod: int, file: int) -> str:
         return self.link(f"/v1/games/{domain}/mods/{mod}/files/{file}/download_link.json")
 
+    def single_mod(self, domain: str, mod: int, file: int) -> SingleMod:
+        """A mod's name and its file's download name."""
+        r = self.s.get(f"{API}/v1/games/{domain}/mods/{mod}/files/{file}.json", timeout=60)
+        if r.status_code == 404:
+            raise RuntimeError(f"mod {mod} has no file {file} on Nexus Mods (or the mod is hidden)")
+        r.raise_for_status()
+        f: FileInfo = r.json()
+        r = self.s.get(f"{API}/v1/games/{domain}/mods/{mod}.json", timeout=60)
+        r.raise_for_status()
+        info: ModInfo = r.json()
+        return {"name": info.get("name") or f"Mod {mod}", "download": f.get("file_name") or ""}
+
     def download(self, url: str, dest: Path, md5: str | None = None) -> None:
         """To dest, through a .part file; checked against md5 when given."""
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -400,6 +446,44 @@ def mod_file(cache: Path, domain: str, source: NexusSource) -> Path:
     return Path(cache) / "files" / domain / f"{source['fileId']}-{source.get('md5') or 'nomd5'}"
 
 
+def single_file(cache: Path, domain: str, ref: ModRef) -> Path:
+    return Path(cache) / "mods" / domain / f"{ref['id']}-{ref['file']}.json"
+
+
+# Steam app ids and GOG ids -> Nexus Mods' names for the games, for a
+# game's single mods (a collection names its own game). A game not here
+# needs `domain` in the spec.
+DOMAINS = {"1091500": "cyberpunk2077", "gog:1423049311": "cyberpunk2077",
+           "1172380": "starwarsjedifallenorder", "22380": "newvegas", "gog:1454587428": "newvegas"}
+
+
+def domain_of(appid: str, game: Game) -> str:
+    domain = game.get("domain") or DOMAINS.get(appid)
+    if not domain:
+        raise RuntimeError(f"{appid}: which game this is on Nexus Mods isn't known; set its `domain`")
+    return domain
+
+
+def single_mods(cache: Path, appid: str, game: Game) -> list[tuple[CollectionMod, SingleMod | None]]:
+    """A game's single mods, as a collection would list them, each with
+    what's cached about it (None until it's been fetched)."""
+    refs = game.get("mods") or []
+    if not refs:
+        return []
+    domain = domain_of(appid, game)
+    out: list[tuple[CollectionMod, SingleMod | None]] = []
+    for ref in refs:
+        info: SingleMod | None
+        try:
+            info = json.loads(single_file(cache, domain, ref).read_text())
+        except (OSError, ValueError):
+            info = None
+        mod: CollectionMod = {"name": info["name"] if info else f"Mod {ref['id']}", "domainName": domain,
+                              "source": {"type": "nexus", "modId": ref["id"], "fileId": ref["file"]}}
+        out.append((mod, info))
+    return out
+
+
 def nexus_mods(collection: Collection, skip: Iterable[int] = ()) -> tuple[list[CollectionMod], list[CollectionMod]]:
     """The collection's mods that come from Nexus, and the others (a
     website or a file the player supplies), which can't be fetched.
@@ -419,7 +503,41 @@ def fetch_game(nx: Nexus, cache: Path, appid: str, game: Game) -> int:
     status = 0
     for c in collections_of(game):
         status |= fetch_collection(nx, cache, appid, c["slug"], c["revision"], c.get("skip") or ())
-    return status
+    return status | fetch_singles(nx, cache, appid, game)
+
+
+def fetch_singles(nx: Nexus, cache: Path, appid: str, game: Game) -> int:
+    """A game's single mods into the cache: each one's name and download
+    name, then its file. No checksum to check them against (Nexus Mods'
+    API gives none for a file); the file id pins them."""
+    todo = [(mod, info) for mod, info in single_mods(cache, appid, game)
+            if info is None or not mod_file(cache, mod["domainName"], mod["source"]).exists()]
+    failed: list[str] = []
+    for i, (mod, info) in enumerate(todo, 1):
+        src, domain = mod["source"], mod["domainName"]
+        ref: ModRef = {"id": src["modId"], "file": src["fileId"]}
+        try:
+            if info is None:
+                info = nx.single_mod(domain, ref["id"], ref["file"])
+                out = single_file(cache, domain, ref)
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(json.dumps(info))
+            toast("--kind", "progress", "--id", f"nexusmods-{appid}", "--progress", f"{i / len(todo):.3f}",
+                  "Downloading mods", f"{info['name']} ({i} of {len(todo)})")
+            nx.download(nx.file_link(domain, ref["id"], ref["file"]), mod_file(cache, domain, src))
+        except PermissionError as e:
+            log(str(e))
+            toast("--kind", "alert", "--id", f"nexusmods-{appid}", "Mods not downloaded", str(e))
+            return 1
+        except (requests.RequestException, RuntimeError, OSError) as e:
+            log(f"mod {ref['id']}: {e}")
+            failed.append(info["name"] if info else f"Mod {ref['id']}")
+    if todo:
+        done = len(todo) - len(failed)
+        toast("--kind", "alert" if failed else "success", "--id", f"nexusmods-{appid}", "--done",
+              "Mods downloaded" if not failed else "Some mods didn't download",
+              f"{done} of {len(todo)}" + (f", {len(failed)} failed: " + ", ".join(failed) if failed else ""))
+    return 1 if failed else 0
 
 
 def fetch_collection(nx: Nexus, cache: Path, appid: str, slug: str, revision: int, skip: Iterable[int] = ()) -> int:
@@ -850,7 +968,25 @@ def plan_game(cache: Path, appid: str, game: Game) -> Plan:
             plan["wabbajack"] = {"slug": c["slug"], "revision": c["revision"]}
         else:
             plan["mods"] += plan_collection(cache, c["slug"], c["revision"], game, c.get("skip") or ())
+    plan["mods"] += plan_singles(cache, appid, game)
     return plan
+
+
+def plan_singles(cache: Path, appid: str, game: Game) -> list[PlanMod]:
+    planned: list[PlanMod] = []
+    for mod, info in single_mods(cache, appid, game):
+        archive = mod_file(cache, mod["domainName"], mod["source"])
+        entry: PlanMod = {"name": mod["name"], "modId": mod["source"]["modId"],
+                          "fileId": mod["source"]["fileId"], "archive": str(archive)}
+        members = members_of(archive) if info and archive.exists() else None
+        if members is None:
+            entry["status"], entry["files"] = "missing", []
+        else:
+            status, placed = place(mod, members, info["download"] if info else None,
+                                   partial(read_member, archive), game.get("choices", {}).get(mod["name"]))
+            entry["status"], entry["files"] = status, [{"from": a, "to": b} for a, b in placed]
+        planned.append(entry)
+    return planned
 
 
 def plan_collection(cache: Path, slug: str, revision: int, game: Game, skip: Iterable[int] = ()) -> list[PlanMod]:
@@ -1399,7 +1535,13 @@ def want_of(game: Game) -> Want:
         if skip:
             ref["skip"] = sorted(skip)
         refs.append(ref)
-    return {"collections": refs, "choices": game.get("choices", {})}
+    want: Want = {"collections": refs, "choices": game.get("choices", {})}
+    # Like skip: only when there are some, so what's installed from
+    # before single mods existed still counts as what's wanted.
+    mods = game.get("mods")
+    if mods:
+        want["mods"] = [{"id": x["id"], "file": x["file"]} for x in mods]
+    return want
 
 
 def winners(plan: Plan) -> dict[str, int]:
@@ -1843,7 +1985,7 @@ def sync_game(nx: Nexus, cache: Path, appid: str, game: Game, wait: float = 60,
     if have:
         log(f"{appid}: taking out the mods installed before")
         uninstall(have)
-    names = ", ".join(c["slug"] for c in want["collections"])
+    names = ", ".join([c["slug"] for c in want["collections"]] + [f"mod {x['id']}" for x in want.get("mods", [])])
 
     def progress(n: int, total: int, name: str) -> None:
         toast("--kind", "progress", "--id", f"nexusmods-{appid}", "--progress", f"{n / total:.3f}",

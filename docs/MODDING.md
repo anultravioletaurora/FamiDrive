@@ -88,6 +88,42 @@ famidrive.players.alice.nexusmods.games."1091500" = {   # Cyberpunk 2077
   box's when the game is taken out. Other games are listed in
   [`lib/steam-games.nix`](../modules/famidrive/lib/steam-games.nix).
 
+### Single mods
+
+A mod that isn't in any of the game's collections goes in `mods`, by its
+mod id and the id of the file you want:
+
+```nix
+famidrive.players.alice.nexusmods.games."1091500" = {   # Cyberpunk 2077
+  collections = [ { slug = "rcuccp"; revision = 189; } ];
+  mods = [ { id = 40335; file = 123456; } ];
+};
+```
+
+- **The mod id** is the number in the mod's address,
+  `nexusmods.com/<game>/mods/<id>`.
+- **The file id** picks one of the mod's files and pins it, the way a
+  collection's revision does. On the mod's Files tab, the file's Manual
+  download button links to an address ending in `?tab=files&file_id=<id>`.
+  An update to the mod is a new file with a new id, so it's used only
+  once it's set here.
+- **They go in after the collections**, in the order listed. Where a mod
+  has the same file as a collection, the mod's wins.
+- **Placed by the game's rules**, the way Vortex's extension for it
+  places a mod (Cyberpunk 2077 and Star Wars Jedi: Fallen Order so far),
+  or by the mod's own installer (FOMOD), with `choices` by the mod's
+  name. A mod for a game with no rules yet is downloaded, but not
+  installed.
+- **Nexus Mods gives no checksum** for a single mod's file, so the file
+  isn't checked the way a collection's are. The file id pins it.
+- **Another game** needs its name on Nexus Mods, the part after
+  `nexusmods.com/` in its address: `domain = "stardewvalley";`. Cyberpunk
+  2077, Star Wars Jedi: Fallen Order and Fallout: New Vegas are known.
+- **Check what's in the collections first.** A framework (Cyber Engine
+  Tweaks, redscript, ArchiveXL) that a big collection already has doesn't
+  need adding, and adding a different version of it can break the
+  collection's mods.
+
 ### What a rebuild does
 
 Each player has a service, `famidrive-nexusmods-<player>`, that a rebuild
@@ -99,7 +135,8 @@ progress toast on the TV.
   player's cache (`~/.cache/famidrive/nexusmods`) and checked against the
   collection's checksum. Once all are there, they're installed in the
   game's folder.
-- **Mods changed** (another collection, a new revision, other choices):
+- **Mods changed** (another collection, a new revision, a mod added or
+  taken out, other choices):
   the old install comes out, then the new one goes in. Files already
   downloaded are kept, so going back is quick.
 - **Mods removed** (a game taken out, or all of a player's mods): that

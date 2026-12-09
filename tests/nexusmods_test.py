@@ -595,5 +595,84 @@ class NewVegas(unittest.TestCase):
         self.assertEqual(m.EMPTY_BSA[:4], b"BSA\0")
 
 
+class SingleMods(unittest.TestCase):
+    """Single mods, outside any collection: pinned by file id, fetched
+    with the player's key, placed by the game's rules, installed last."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.base = Path(self.tmp.name)
+        self.cache = self.base / "cache"
+        m.STATE = self.base / "state"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def zip(self, files):
+        buf = self.base / "a.zip"
+        with zipfile.ZipFile(buf, "w") as z:
+            for k, v in files.items():
+                z.writestr(k, v)
+        return buf.read_bytes()
+
+    class FakeNexus:
+        def __init__(self, data):
+            self.data, self.asked = data, []
+
+        def single_mod(self, domain, mod, file):
+            self.asked.append((domain, mod, file))
+            return {"name": "Better Scripts", "download": "Better Scripts-40335-1-2-1730000000.zip"}
+
+        def file_link(self, domain, mod, file):
+            return f"https://example.invalid/{domain}/{mod}/{file}"
+
+        def download(self, url, dest, md5=None):
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(self.data)
+
+    def test_part_of_what_is_wanted_only_when_set(self):
+        game = {"collections": [{"slug": "rcuccp", "revision": 189}], "mods": []}
+        self.assertNotIn("mods", m.want_of(game))
+        game["mods"] = [{"id": 40335, "file": 123}]
+        self.assertEqual(m.want_of(game)["mods"], [{"id": 40335, "file": 123}])
+
+    def test_a_game_nexus_mods_doesnt_know_needs_its_domain(self):
+        with self.assertRaises(RuntimeError):
+            m.single_mods(self.cache, "400", {"mods": [{"id": 1, "file": 2}]})
+        mod, info = m.single_mods(self.cache, "400", {"mods": [{"id": 1, "file": 2}], "domain": "portal"})[0]
+        self.assertEqual((mod["domainName"], info), ("portal", None))
+
+    def test_fetched_once_then_planned_by_the_games_rules_after_the_collections(self):
+        game = {"mods": [{"id": 40335, "file": 123}]}
+        nx = self.FakeNexus(self.zip({"better.reds": "x", "readme.txt": "r"}))
+        self.assertEqual(m.fetch_singles(nx, self.cache, "1091500", game), 0)
+        self.assertEqual(m.fetch_singles(nx, self.cache, "1091500", game), 0)
+        self.assertEqual(nx.asked, [("cyberpunk2077", 40335, 123)])   # kept: not asked again
+        plan = m.plan_game(self.cache, "1091500", game)
+        self.assertEqual(len(plan["mods"]), 1)
+        mod = plan["mods"][0]
+        self.assertEqual((mod["name"], mod["status"], mod["modId"], mod["fileId"]),
+                         ("Better Scripts", "rules", 40335, 123))
+        # A loose script goes in a folder named for the download, as Vortex does.
+        self.assertEqual(mod["files"], [{"from": "better.reds", "to": "r6/scripts/Better Scripts/better.reds"}])
+
+    def test_missing_until_fetched(self):
+        plan = m.plan_game(self.cache, "1091500", {"mods": [{"id": 40335, "file": 123}]})
+        self.assertEqual(plan["mods"][0]["status"], "missing")
+
+    def test_its_file_wins_over_a_collections(self):
+        root = self.base / "game"
+        root.mkdir()
+        a, b = self.base / "c.zip", self.base / "s.zip"
+        for path, text in ((a, "collection"), (b, "single")):
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("x.archive", text)
+        to = [{"from": "x.archive", "to": "archive/pc/mod/x.archive"}]
+        plan = {"mods": [{"name": "From a collection", "archive": str(a), "files": to},
+                         {"name": "Single", "archive": str(b), "files": to}]}
+        m.install(plan, root, "1091500", {})
+        self.assertEqual((root / "archive/pc/mod/x.archive").read_text(), "single")
+
+
 if __name__ == "__main__":
     unittest.main()

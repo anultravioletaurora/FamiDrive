@@ -258,7 +258,12 @@ in
       players.alice.nexusmods.games."1091500" = {
         collection = { slug = "iszwwe"; revision = 481; };
         collections = [ { slug = "g0tcm4"; revision = 42; } ];
+        mods = [ { id = 40335; file = 123456; } ];
         choices."WTNC Config" = [ "Cyberpunk THING" ];
+      };
+      players.alice.nexusmods.games."400" = {
+        mods = [ { id = 1; file = 2; } ];
+        domain = "portal";
       };
       players.bob = { };
     };
@@ -289,6 +294,11 @@ in
             c.systemd.services.famidrive-nexusmods-alice.serviceConfig.ExecStart)))); in
         map (x: x.slug) spec.games."1091500".collections == [ "iszwwe" "g0tcm4" ]
           && spec.games."1091500".choices."WTNC Config" == [ "Cyberpunk THING" ]))
+    (check "single mods are handed over pinned by file, with the game's domain only where it's set"
+      (let spec = builtins.fromJSON (builtins.unsafeDiscardStringContext (builtins.readFile (lib.last (lib.splitString " "
+            c.systemd.services.famidrive-nexusmods-alice.serviceConfig.ExecStart)))); in
+        spec.games."1091500".mods == [ { id = 40335; file = 123456; } ]
+          && !(spec.games."1091500" ? domain) && spec.games."400".domain == "portal"))
     (check "a known game's mods load for the player who mods it, launcher skipped; the other player keeps the box's"
       (c.famidrive.steam.playerLaunchOptions.alice."1091500"
           == ''WINEDLLOVERRIDES="winmm,version=n,b" %command% --launcher-skip''
