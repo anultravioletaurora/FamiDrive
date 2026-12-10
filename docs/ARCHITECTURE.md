@@ -8,6 +8,8 @@ and the [Glossary](GLOSSARY.md) for the terms used here.
 
 ![A FamiDrive console: the host's flake builds the NixOS system; the console boots through greetd and "Who's playing?" into a player's session, where gamescope shows ES-DE and a game on top; RomM fills the shared library and keeps every save](images/architecture.svg)
 
+![A FamiDrive console: the host's flake builds the NixOS system; the console boots through greetd and "Who's playing?" into a player's session, where gamescope shows ES-DE and a game on top; RomM fills the shared library and keeps every save](images/architecture.svg)
+
 ## The flake
 
 [flake.nix](../flake.nix) pins one nixpkgs (`nixos-26.11`) that every console
