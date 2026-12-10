@@ -21,7 +21,7 @@ let
   cfg = config.famidrive;
 
   # SDL leaves out instrument adapters (controllers.instruments), which it
-  # otherwise counts as game controllers. Found on the first box
+  # otherwise counts as game controllers. Found on the first console
   # 2026-10-09: SuperTux gave player 1 the first controller, which was the
   # guitar adapter, and the 8BitDo did nothing.
   ignoreInstruments = "SDL_GAMECONTROLLER_IGNORE_DEVICES=${cfg.controllers.sdlIgnoreDevices}";

@@ -2,7 +2,7 @@
 famidrive-prism fullscreen INSTANCE_DIR
 
 Brings Prism Launcher instances in line with famidrive.minecraft. Runs at
-activation, as the box's user. Only what the flake declares is touched:
+activation, as the console's user. Only what the flake declares is touched:
 
 - prismlauncher.cfg: the launcher-wide keys in "launcher".
 - each instance's instance.cfg: name, Java, memory, server to join.
@@ -16,13 +16,13 @@ activation, as the box's user. Only what the flake declares is touched:
 
 Instances that aren't declared are left alone, worlds included. Each
 player gets only the instances declared for them (`players`). One that
-FamiDrive made (.famidrive-instance, or a name declared on the box,
+FamiDrive made (.famidrive-instance, or a name declared on the console,
 "declared") but that's no longer this player's is moved to
 famidrive-removed/, worlds and all, never deleted.
 
 "fullscreen" runs at every Minecraft launch, for any instance, declared
 or not: it sets fullscreen:true in the instance's options.txt. On a TV
-box every instance should start fullscreen; windowed, gamescope stretches
+console every instance should start fullscreen; windowed, gamescope stretches
 a small window to the TV at a low resolution.
 """
 
@@ -246,7 +246,7 @@ def main() -> None:
     if instances.is_dir():
         for d in instances.iterdir():
             # By name too: instances made before the mark existed have none.
-            # Found on the first box 2026-10-06: the second player kept the
+            # Found on the first console 2026-10-06: the second player kept the
             # first player's instance.
             ours = (d / MARK).exists() or d.name in spec.get("declared", [])
             if ours and d.name not in spec["instances"]:

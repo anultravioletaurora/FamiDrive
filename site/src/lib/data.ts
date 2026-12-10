@@ -303,7 +303,7 @@ export function graphicsCards(): Table & { cells: string[][] } {
     cells: t.rows.map((r) =>
       r.map((c, i) =>
         i === r.length - 1
-          ? statusCell(c.replace(/\(#test-boxes\)/g, `(${href('docs/compatibility/')}#test-boxes)`), 'docs/COMPATIBILITY.md')
+          ? statusCell(c.replace(/\(#test-consoles\)/g, `(${href('docs/compatibility/')}#test-consoles)`), 'docs/COMPATIBILITY.md')
           : inline(c, 'docs/COMPATIBILITY.md'),
       ),
     ),
@@ -327,8 +327,8 @@ export const DOC_ORDER = [
 export const DOC_BLURB: Record<string, string> = {
   installation: 'A fresh NixOS install or moving an existing one over, secrets, and updating.',
   architecture: 'What the flake, the module and each package do, from boot to a game on the TV.',
-  usage: 'Every famidrive.* option a box can set.',
-  compatibility: 'Game-by-game results from real boxes.',
+  usage: 'Every famidrive.* option a console can set.',
+  compatibility: 'Game-by-game results from real consoles.',
   controllers: "Each pad's results and notes.",
   modding: 'Nexus Mods collections, Thunderstore, and texture packs and mods for emulators.',
   'online-play/ps3': 'RPCN accounts, disc keys, and how a PS3 game gets online.',

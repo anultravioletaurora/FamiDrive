@@ -2,7 +2,7 @@
 # ES-DE's Media system. Same path as every game: famidrive-launch ->
 # gamescope-fg, quit -> ES-DE.
 #
-#   - Kodi (media.kodi): the box's own media folders (an external drive)
+#   - Kodi (media.kodi): the console's own media folders (an external drive)
 #     in its library, Jellyfin through the JellyCon add-on, and any other
 #     add-on from nixpkgs' kodiPackages
 #   - Jellyfin MPV Shim (media.jellyfin): Jellyfin's own 10-foot browser,
@@ -25,12 +25,12 @@ let
   # "next episode in 10 seconds" prompt at the end of an episode.
   kodiAddons = p: lib.unique ([ p.jellycon p.joystick p.inputstream-adaptive p.upnext ] ++ kodi.addons p);
 
-  # The box's Jellyfin, filled into JellyCon before Kodi first starts, so
+  # The console's Jellyfin, filled into JellyCon before Kodi first starts, so
   # signing in is just Quick Connect.
   jellyfinUrl = if options.famidrive.endpoints.jellyfin.isDefined then cfg.endpoints.jellyfin else null;
 
   # Kodi's power menu says "Exit" for leaving Kodi, which on a FamiDrive
-  # box goes back to the home screen. Estuary's power menu is the only
+  # console goes back to the home screen. Estuary's power menu is the only
   # place that string (#13012) is used.
   kodiPackage = (pkgs.kodi.withPackages kodiAddons).overrideAttrs (old: {
     postBuild = old.postBuild + ''
@@ -46,7 +46,7 @@ let
 
   # Button maps for the pads FamiDrive knows (controllers.nix), which
   # Kodi's joystick add-on ships none for, so it ignored them. Found on
-  # the first box 2026-10-06. Kodi's "linux" driver (joydev) numbers
+  # the first console 2026-10-06. Kodi's "linux" driver (joydev) numbers
   # buttons and axes in kernel order; on xpad pads (the 8BitDo on its
   # dongle) that's the Xbox 360 pad's layout, which Kodi does ship.
   xpadLayout = ''
@@ -98,14 +98,14 @@ let
     # An Xbox controller over Bluetooth through xpadneo: the same buttons
     # and first eight axes as xpad, plus a ninth (xpadneo's profile
     # switch, ABS_PROFILE) that Kodi doesn't need. Read off the first
-    # box 2026-10-06.
+    # console 2026-10-06.
     (buttonmap { name = "Xbox Wireless Controller"; buttons = 11; axes = 9; layout = xpadLayout; })
   ];
 
   kodiSpec = builtins.toJSON {
     inherit (kodi) sources;
     # To switch on: Kodi can leave add-ons it didn't install itself off.
-    # VERIFY on the first box.
+    # VERIFY on the first console.
     addons = map (a: a.namespace) (lib.filter (a: a ? namespace) (kodiAddons pkgs.kodiPackages));
     addonSettings = lib.optionalAttrs (jellyfinUrl != null) {
       "plugin.video.jellycon".server_address = jellyfinUrl;
@@ -125,7 +125,7 @@ in
           path = mkOption {
             type = types.str;
             example = "/media/movies";
-            description = "A folder on this box, usually on an external drive the host mounts.";
+            description = "A folder on this console, usually on an external drive the host mounts.";
           };
           content = mkOption {
             type = types.enum [ "movies" "tvshows" ];
@@ -139,13 +139,13 @@ in
         "TV Shows" = { path = "/media/tv"; content = "tvshows"; };
       };
       description = ''
-        This box's own media folders, in every player's Kodi library:
+        This console's own media folders, in every player's Kodi library:
         named sources, set to their content with Kodi's TMDB scrapers,
         and scanned each time Kodi starts, so new files turn up on their
         own. A folder that isn't there (an unplugged drive) is skipped.
 
         Mount the drive in the host's config, readable by every player,
-        and with `nofail` so the box still boots without it:
+        and with `nofail` so the console still boots without it:
 
             fileSystems."/media" = {
               device = "/dev/disk/by-label/media";
@@ -178,7 +178,7 @@ in
       default =
         if options.famidrive.endpoints.jellyfin.isDefined then cfg.endpoints.jellyfin else null;
       description = ''
-        Public Jellyfin hostname, the same from every box on or off the LAN.
+        Public Jellyfin hostname, the same from every console on or off the LAN.
         Pre-filled into the shim's sign-in form (a small patch in the flake
         overlay), so first launch is just "Use Quick Connect" and a code. The
         shim keeps its own login token afterwards; nothing secret is here.
@@ -245,7 +245,7 @@ in
       '' + lib.optionalString jellyfin.enable ''
         touch "$media/Jellyfin.jellyfin"
         # The shim rewrites conf.json from its own settings screen: lock
-        # the few keys a TV box depends on, leave the rest editable. Key
+        # the few keys a TV console depends on, leave the rest editable. Key
         # names from 3.1.0's conf.py.
         ${seedLib.lockKeys {
           format = "json";

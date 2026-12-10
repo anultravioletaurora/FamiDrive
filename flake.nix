@@ -65,7 +65,7 @@
         # Heroic and what it runs games with, likewise (as of 2026-10-10:
         # Heroic 2.22.3 vs 2.22.1, GE-Proton11-7 vs 11-1, umu-launcher 1.4.4
         # vs 1.4.0, whose runtime download failed its checksum twice on the
-        # first box). proton-ge-bin is Steam's too (programs.steam).
+        # first console). proton-ge-bin is Steam's too (programs.steam).
         heroic = unstable.heroic;
         proton-ge-bin = unstable.proton-ge-bin;
         umu-launcher = unstable.umu-launcher;
@@ -74,7 +74,7 @@
         # (lutris/util/wine/proton.py, 0.5.23). nixpkgs' Lutris doesn't
         # bring it. The patch lets add-on installers (Black Ops Cold War
         # on top of Battle.net) run with the "custom" Wine stores.nix
-        # sets; found on the first box 2026-10-14.
+        # sets; found on the first console 2026-10-14.
         lutris = prev.lutris.override {
           extraPkgs = _: [ final.umu-launcher ];
           lutris-unwrapped = prev.lutris-unwrapped.overridePythonAttrs (old: {
@@ -118,7 +118,7 @@
 
         # libmpv with SDL2 gamepad input compiled in. nixpkgs builds mpv
         # with sdl2Support = false, and without it the shim's gamepad
-        # setting silently does nothing (media.md "On the box").
+        # setting silently does nothing (media.md "On the console").
         mpv-gamepad = unstable.mpv-unwrapped.override { sdl2Support = true; };
 
         # Jellyfin MPV Shim 3.1.0, built on unstable (the release has 2.9,
@@ -149,7 +149,7 @@
             # still a plain bool. Keep the pyproject renames.
             #
             # The sign-in form starts with an empty Server URL. FamiDrive
-            # fills it from FAMIDRIVE_JELLYFIN_SERVER (media.nix), so a new box
+            # fills it from FAMIDRIVE_JELLYFIN_SERVER (media.nix), so a new console
             # only needs "Use Quick Connect" and a code. Both places the form
             # is reset: app.py (first run) and auth.py (every Add Server).
             postPatch = ''
@@ -170,7 +170,7 @@
           mpv-gamepad jellyfin-mpv-shim;
       };
 
-      # `nix flake check`: unit tests, example boxes, and every package
+      # `nix flake check`: unit tests, example consoles, and every package
       # built (tests/default.nix). Run on each pull request.
       # tcli is a placeholder (no source yet) until Valheim's mod profiles
       # need it, so it's left out.
@@ -178,10 +178,10 @@
         // nixpkgs.lib.mapAttrs' (name: p: nixpkgs.lib.nameValuePair "pkg-${name}" p)
           (removeAttrs self.packages.${system} [ "tcli" ]);
 
-      # What a box imports. Brings everything the famidrive module needs
+      # What a console imports. Brings everything the famidrive module needs
       # (the overlay, home-manager, sops-nix), so a host only adds its own
       # file. Hosts live in their own private flake, not in this repo:
-      # they hold the box's hardware, server addresses and secrets.
+      # they hold the console's hardware, server addresses and secrets.
       nixosModules.default = {
         imports = [
           home-manager.nixosModules.home-manager
@@ -194,15 +194,21 @@
       # Just the module, for a host that brings its own home-manager and sops-nix.
       nixosModules.famidrive = import ./modules/famidrive;
 
-      # A whole box from one host module, on this flake's own nixpkgs, so every
-      # box built from the same revision gets the same emulator builds.
+      # A whole console from one host module, on this flake's own nixpkgs, so every
+      # console built from the same revision gets the same emulator builds.
       # That's a hard requirement for lockstep netplay (roms.md "Online
       # play"), not just tidiness.
       #
-      #   nixosConfigurations.tv = famidrive.lib.mkBox ./configuration.nix;
-      lib.mkBox = hostModule: nixpkgs.lib.nixosSystem {
+      #   nixosConfigurations.tv = famidrive.lib.mkConsole ./configuration.nix;
+      lib.mkConsole = hostModule: nixpkgs.lib.nixosSystem {
         inherit system;
         modules = [ self.nixosModules.default hostModule ];
       };
+
+      # The old name, from when FamiDrive called its machines consoles. Kept so
+      # a host flake written before the rename still builds.
+      lib.mkBox = hostModule:
+        nixpkgs.lib.warn "famidrive.lib.mkBox is now famidrive.lib.mkConsole; mkBox will be removed."
+          (self.lib.mkConsole hostModule);
     };
 }

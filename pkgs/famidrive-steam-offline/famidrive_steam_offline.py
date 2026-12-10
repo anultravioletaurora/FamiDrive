@@ -10,7 +10,7 @@ The labels are the store's categories ("Single-player", "Online Co-op"),
 which Steam keeps for every game it knows in appcache/appinfo.vdf. Offline
 here means Single-player and none of the multiplayer ones. Not just "no
 online ones": couch-only games look the same as Jackbox, which runs a
-server the players' phones join (read on the first box 2026-10-14).
+server the players' phones join (read on the first console 2026-10-14).
 
 appinfo.vdf is binary: a header, then one record per app, each a binary
 KeyValues tree. Versions 28 and 29 (Steam's since 2024) are read; 29 keeps

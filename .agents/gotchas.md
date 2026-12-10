@@ -27,7 +27,7 @@ Found against RomM 5.3:
   - Uploads pass `autocleanup=true&autocleanup_limit=N`. RomM prunes per
     user, ROM and slot.
   - Conflict copies go to their own slot, once per version
-    (`conflict_pushed`). Without that, the box uploaded a copy every 15
+    (`conflict_pushed`). Without that, the console uploaded a copy every 15
     minutes.
 - **Renames:** a renamed ROM gets a new key in `saves.json`. `my_state`
   carries the old key's sync history over. Without it, the next push is
@@ -58,7 +58,7 @@ Found against RomM 5.3:
   `{hi:016X}{lo:016X}`.
 - **The active profile** is `current_user` in Eden's settings.
 - **New profiles:** FamiDrive derives a new profile's ID from the RomM
-  owner, so the same player gets the same ID on every box.
+  owner, so the same player gets the same ID on every console.
 - **Device saves:** some games keep their save on the console, not in a
   profile (Animal Crossing's island, part of Mario Kart 8's), under the
   all-zero user. They sync as they are.
@@ -143,7 +143,7 @@ Found against RomM 5.3:
     process ancestry, so they aren't hidden.
   - The game's own launcher is matched with `AppId=N( --|$)`.
   - A game can leave its launcher's process tree. Found on the first
-    box 2026-12-04: Fortnite, through Heroic, umu and pressure-vessel,
+    console 2026-12-04: Fortnite, through Heroic, umu and pressure-vessel,
     lost its parent and was adopted by gamescope's reaper, outside the
     launcher's session. Its window went unlabelled (the status screen
     stayed over it) and Select + Start closed Heroic but not the game.
@@ -236,7 +236,7 @@ Found against RomM 5.3:
   unsupported version 0`, and `content_log.txt` shows `removed depots`.
   To fix it, remove `appmanifest_4183110.acf` and
   `common/SteamLinuxRuntime_4` with Steam closed, and Steam reinstalls
-  it. Found on the first box 2026-10-13 (#209, #212).
+  it. Found on the first console 2026-10-13 (#209, #212).
 - **GTA V on Steam is two apps:** Legacy (271590) and Enhanced (3240220),
   each with its own install folder.
 
@@ -271,11 +271,11 @@ Found against RomM 5.3:
   did nothing in any of the latter until SDL's Xbox driver was turned
   off (`SDL_JOYSTICK_HIDAPI_XBOX=0`, session.nix). Compare the two with
   the same pad before suspecting the game.
-- **Toasts once stayed on screen, faded,** on the second box after a
+- **Toasts once stayed on screen, faded,** on the second console after a
   pad was unplugged and plugged back in mid-game, until a reboot. They
   were on a capture card's picture but not in gamescope's screenshot.
   Not reproduced since. If it happens again, read the toast window's
-  pixels (box-testing.md) before anyone restarts.
+  pixels (console-testing.md) before anyone restarts.
 
 See [CONTROLLERS.md](../docs/CONTROLLERS.md) for per-controller results.
 
@@ -332,7 +332,7 @@ See [CONTROLLERS.md](../docs/CONTROLLERS.md) for per-controller results.
 - **An Epic update that fails right away** in Heroic: look in
   `~/.local/state/Heroic/logs/games/<app>_legendary/update.log`, which
   has legendary's traceback. Heroic shows nothing. Found on the first
-  box 2026-12-06: Fortnite's 44.00 patch hit legendary's 2048 MiB
+  console 2026-12-06: Fortnite's 44.00 patch hit legendary's 2048 MiB
   `MemoryError`, now raised by `max_memory` (emulators.nix). legendary's
   `--dry-run` doesn't stop `legendary update`, which downloads for real.
 - **JellyCon's server** is `server_address` in its settings.xml.
@@ -344,7 +344,7 @@ See [CONTROLLERS.md](../docs/CONTROLLERS.md) for per-controller results.
 - **Lutris itself is a `buildFHSEnv` package** (its own bubblewrap
   sandbox, `lutris-<version>-fhsenv`), and so is nixpkgs'
   `umu-launcher` (`umu-launcher-<version>-bwrap`, a separate, nested
-  sandbox). Found on the first box 2026-10-14, installing Battle.net
+  sandbox). Found on the first console 2026-10-14, installing Battle.net
   through Lutris: `custom_wine_path` pointed at `umu-launcher`'s own
   `bin/umu-run`, whose shebang is nixpkgs-unstable's bash (pinned for
   umu-launcher/Heroic/GE-Proton in flake.nix's overlay). That bash
@@ -364,7 +364,7 @@ See [CONTROLLERS.md](../docs/CONTROLLERS.md) for per-controller results.
 - **A failed install's output is gone once its window closes.** Lutris
   0.5.22 keeps a command's output only in the install window (or with
   `lutris -d`), not in `~/.cache/lutris/lutris.log`. Found on the first
-  box 2026-10-15: New Vegas's GOG setup quit with "Command exited with
+  console 2026-10-15: New Vegas's GOG setup quit with "Command exited with
   code 256" within 3 seconds of Lutris making its prefix, with no Inno
   Setup log in the prefix's Temp (so before the setup itself ran). Run
   by hand, with the same Proton, in and out of Lutris's sandbox, the
@@ -379,7 +379,7 @@ See [CONTROLLERS.md](../docs/CONTROLLERS.md) for per-controller results.
 - **Bethesda's launcher overwrites `My Games/FalloutNV/Fallout.ini`**
   with the game's `Fallout_default.ini` (read-only) when it finds no
   `FalloutPrefs.ini`, which throws away a mod list's settings. Found on
-  the first box 2026-10-15, running it to see what it records for the
+  the first console 2026-10-15, running it to see what it records for the
   graphics card. Set `Fallout.ini` aside first, or rebuild it with
   `nv_inis` (famidrive-nexusmods) afterwards.
 - **A game that keeps restarting is starting its launcher**, which is
@@ -389,9 +389,9 @@ See [CONTROLLERS.md](../docs/CONTROLLERS.md) for per-controller results.
   name (`sD3DDevice`, Vulkan's device name). `nvse.log`'s time changes
   with every start.
 
-## The box
+## The console
 
-- **A full system disk:** Steam's download queue filled the first box's
+- **A full system disk:** Steam's download queue filled the first console's
   root disk twice (#90). Watch `df` before blaming anything else: a full
   disk showed up as an empty save (which went to RomM, now refused,
   #85), a black Heroic window and a paused Steam queue.
@@ -426,14 +426,14 @@ knows where to look:
 
 - **Epic's anti-cheat checks who signed the boot, not just that it was
   signed.** It reads the TPM's event log for the certificates the
-  firmware used, and keys sbctl made on the box aren't ones Epic trusts.
+  firmware used, and keys sbctl made on the console aren't ones Epic trusts.
   So `famidrive.antiCheat` boots CachyOS's signed kernel and
   systemd-boot (from github:xddxdd/nix-cachyos-kernel's `eac/`), and
   nixpkgs' own kernel with its modules' certificates added (the first
   try, 2026-12-04) is gone.
 - **Under lockdown, an unsigned module stops the boot.** With nixpkgs'
   kernel and no certificates in the image, every module was refused and
-  the first box stopped at "Load Kernel Modules" (2026-12-04). CachyOS's
+  the first console stopped at "Load Kernel Modules" (2026-12-04). CachyOS's
   kernel only loads what CachyOS signed, so an out-of-tree module
   (xpadneo, xone) fails the build's assertion instead.
 - **Limine takes the kernel from the bootspec (boot.json),** not from
@@ -456,14 +456,14 @@ knows where to look:
 - **Defining one attribute twice:** set `systemd.services` and similar
   attributes once per module, or combine the pieces with `lib.mkMerge`.
   `//` is shallow: `{ services.a = …; } // { services.b = …; }` drops `a`.
-- **Example boxes are only evaluated,** so shell that fails ShellCheck
-  only at build time used to pass CI. `box-family-launch` runs ShellCheck
+- **Example consoles are only evaluated,** so shell that fails ShellCheck
+  only at build time used to pass CI. `console-family-launch` runs ShellCheck
   over every system's hooks and command. A `case` on a constant word is
   SC2194.
 - **USAGE.md is generated:** regenerate it after any option change, and
   after rebasing a PR over another that changed options (merges can
   leave it stale). Write the build output to a temp file and check it's
   non-empty before copying, or a failed build empties USAGE.md.
-- **Testing a branch on the box** without merging:
+- **Testing a branch on the console** without merging:
   `nixos-rebuild switch --flake /etc/nixos#<host> --override-input
   famidrive github:<owner>/FamiDrive/<branch>`.

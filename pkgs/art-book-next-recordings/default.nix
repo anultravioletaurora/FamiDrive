@@ -27,7 +27,7 @@ let
     <theme>
         <variables>
             <systemName>Recordings</systemName>
-            <systemDescription>Videos recorded on this box from the Guide menu: Start recording, then Stop recording when done. Each is named by when it started.</systemDescription>
+            <systemDescription>Videos recorded on this console from the Guide menu: Start recording, then Stop recording when done. Each is named by when it started.</systemDescription>
             <systemManufacturer>FamiDrive</systemManufacturer>
             <systemReleaseYear />
             <systemReleaseDate />

@@ -1,13 +1,13 @@
 # Installation
 
-A FamiDrive box is a private flake with two files of its own,
+A FamiDrive console is a private flake with two files of its own,
 `flake.nix` and `configuration.nix`, plus the
 `hardware-configuration.nix` NixOS made. It usually lives in
 `/etc/nixos`. There are two ways to get there:
 
 - [Fresh NixOS install](#fresh-nixos-install): a PC with no operating
   system yet, or one running something FamiDrive will replace
-- [Existing NixOS install](#existing-nixos-install): a NixOS box you
+- [Existing NixOS install](#existing-nixos-install): a NixOS console you
   already have, moved over to FamiDrive
 
 Both use the same [Secrets](#secrets) and
@@ -16,7 +16,7 @@ Both use the same [Secrets](#secrets) and
 after. Every option, with what
 it does and its default, is in [USAGE.md](USAGE.md).
 
-`lib.mkBox` builds on FamiDrive's own pinned nixpkgs, so every box built
+`lib.mkConsole` builds on FamiDrive's own pinned nixpkgs, so every console built
 from the same FamiDrive revision runs the same emulator builds, which
 netplay needs.
 
@@ -32,7 +32,7 @@ NixOS, but isn't covered here.
 - a 64-bit PC (x86_64) with an AMD or Intel graphics card. Nvidia should
   work, but it's untested ([#77](https://github.com/anultravioletaurora/FamiDrive/issues/77)).
 - a USB stick of 4 GB or more
-- a keyboard for the install (only for the install: the box is played
+- a keyboard for the install (only for the install: the console is played
   with controllers after)
 - an internet connection, wired if you can
 - optionally, a second disk for the game library, and another computer to
@@ -63,9 +63,9 @@ NixOS, but isn't covered here.
    - **Users:** create the first player's account, with the name you'll
      use for them in FamiDrive (`alice` below), and a password. The TV
      never asks for it, but SSH and `sudo` do.
-   - **Computer name:** what the box is called on your network, and the
+   - **Computer name:** what the console is called on your network, and the
      name its config is built under (`tv` below).
-   - **Partitions:** erase the disk. Leave encryption off: a box that asks
+   - **Partitions:** erase the disk. Leave encryption off: a console that asks
      for a password at every boot has no keyboard to type it on.
 
    Reboot when it's done, and take the USB stick out.
@@ -76,12 +76,12 @@ NixOS, but isn't covered here.
    nmcli device wifi connect "<network>" password "<password>"
    ```
 
-   To SSH in from another computer, find the box's address:
+   To SSH in from another computer, find the console's address:
 
    ```sh
    ip a
    ```
-5. **Make `/etc/nixos` a FamiDrive box.** The installer left
+5. **Make `/etc/nixos` a FamiDrive console.** The installer left
    `configuration.nix` and `hardware-configuration.nix` there. Add a
    `flake.nix` beside them, with `nixosConfigurations.tv` named after the
    computer name:
@@ -92,7 +92,7 @@ NixOS, but isn't covered here.
      inputs.famidrive.url = "github:anultravioletaurora/FamiDrive";
 
      outputs = { famidrive, ... }: {
-       nixosConfigurations.tv = famidrive.lib.mkBox ./configuration.nix;
+       nixosConfigurations.tv = famidrive.lib.mkConsole ./configuration.nix;
      };
    }
    ```
@@ -107,7 +107,7 @@ NixOS, but isn't covered here.
      players.alice = { };          # the account the installer made
      lanes = [ "roms" "steam" ];
      romm.enable = false;          # or true, with the steps below
-     localRoms.gc = "/srv/roms/gamecube";   # games already on the box, by system
+     localRoms.gc = "/srv/roms/gamecube";   # games already on the console, by system
    };
    ```
 
@@ -115,18 +115,18 @@ NixOS, but isn't covered here.
    [Players](../README.md#players) covers more than one player and the
    guest.
    - **Without a RomM server:** keep `romm.enable = false`. No secrets
-     are needed. Games come from folders on the box (`localRoms`);
+     are needed. Games come from folders on the console (`localRoms`);
      plugging in a drive and having it just work is
      [#99](https://github.com/anultravioletaurora/FamiDrive/issues/99).
    - **With RomM:** set `romm.enable = true` and `endpoints.romm`, and
-     give the box its age key and each player's token. Make the key:
+     give the console its age key and each player's token. Make the key:
 
      ```sh
      sudo mkdir -p /var/lib/sops-nix
      sudo nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#age -c age-keygen -o /var/lib/sops-nix/key.txt
      ```
 
-     The command prints the box's public key (`age1…`). Put it in
+     The command prints the console's public key (`age1…`). Put it in
      `/etc/nixos/.sops.yaml` (with yours, if you'll edit secrets from
      another computer):
 
@@ -205,7 +205,7 @@ NixOS, but isn't covered here.
      password, press Select on it, choose "Edit this game's metadata",
      type the password as its **Sort name** with ES-DE's on-screen
      keyboard, Save, then launch it. The password is wiped from ES-DE's
-     list after joining, and the box remembers the network.
+     list after joining, and the console remembers the network.
      Settings → Ethernet shows the wired port: cable, address, speed and
      hardware address. The lists are as they were when ES-DE started.
    - **Steam:** sign in under Steam → Steam Settings, the first entry
@@ -233,11 +233,11 @@ NixOS, but isn't covered here.
 
 ## Existing NixOS install
 
-This is the path the first box takes: an existing NixOS gaming box whose
+This is the path the first console takes: an existing NixOS gaming PC whose
 ROM drive is wiped and refilled from RomM, with old saves imported into
 RomM along the way.
 
-1. **Back up saves** off the box: Dolphin's `GC/` and `Wii/`, Eden's
+1. **Back up saves** off the console: Dolphin's `GC/` and `Wii/`, Eden's
    `nand/user/save`, Prism's instances, Steam's `userdata`, and
    `/etc/nixos`. For `/etc/nixos`, for example:
 
@@ -251,7 +251,7 @@ RomM along the way.
    nixos-rebuild list-generations
    ```
 2. **Write the host files.** Add a `flake.nix` to `/etc/nixos`, with
-   `nixosConfigurations.tv` named after the box:
+   `nixosConfigurations.tv` named after the console:
 
    ```nix
    # flake.nix
@@ -259,7 +259,7 @@ RomM along the way.
      inputs.famidrive.url = "github:anultravioletaurora/FamiDrive";
 
      outputs = { famidrive, ... }: {
-       nixosConfigurations.tv = famidrive.lib.mkBox ./configuration.nix;
+       nixosConfigurations.tv = famidrive.lib.mkConsole ./configuration.nix;
      };
    }
    ```
@@ -299,7 +299,7 @@ RomM along the way.
    the player if their RomM username isn't the account's name (see
    [Players](../README.md#players)). Every option is in
    [USAGE.md](USAGE.md).
-3. **Give the box its RomM token.** Make an age key on the box:
+3. **Give the console its RomM token.** Make an age key on the console:
 
    ```sh
    sudo mkdir -p /var/lib/sops-nix
@@ -335,7 +335,7 @@ RomM along the way.
      options = [ "nofail" ];
    };
    ```
-5. **Build on the box itself.** If the host flake is a git repo, flakes
+5. **Build on the console itself.** If the host flake is a git repo, flakes
    only see files git tracks, so add them first:
 
    ```sh
@@ -348,7 +348,7 @@ RomM along the way.
    nixos-rebuild build --flake /etc/nixos#tv --extra-experimental-features 'nix-command flakes'
    ```
 
-   Nothing on the box changes yet. Fix things until it builds.
+   Nothing on the console changes yet. Fix things until it builds.
 6. **Try it without committing,** over SSH:
 
    ```sh
@@ -413,9 +413,9 @@ RomM along the way.
 Server addresses aren't secret and go in `configuration.nix`. Logins for
 Jellyfin, Steam and the PC stores (in Heroic and Lutris) happen once in
 each app, on the TV. The only secrets are in the host's `secrets.yaml`,
-encrypted with [sops](https://github.com/getsops/sops) to the box's
+encrypted with [sops](https://github.com/getsops/sops) to the console's
 [age](https://github.com/FiloSottile/age) key plus yours, and read on the
-box by [sops-nix](https://github.com/Mic92/sops-nix). Each player's are
+console by [sops-nix](https://github.com/Mic92/sops-nix). Each player's are
 together under their name:
 
 ```yaml
@@ -435,7 +435,7 @@ bob:
   `assets.read`, `assets.write`, `devices.read`, `devices.write`. A token
   made before 2026-10-19 may lack `collections.write`: favorites from
   RomM still come in, but stars added on the TV don't go up. Add `roms.write` to
-  let a box write game IDs it worked out back to RomM (optional; skipped
+  let a console write game IDs it worked out back to RomM (optional; skipped
   quietly without it).
 - `retroachievements`: the player's RetroAchievements password, for
   players with `retroAchievements.username` set.
@@ -451,21 +451,21 @@ Before 2026-10-10 these were top-level keys (`romm-token-alice`,
 `retroachievements-alice`, `rpcn-password-alice`). Move each under its
 player, with the new name, before rebuilding with a newer FamiDrive.
 
-A box with `famidrive.romm.enable = false` needs no secrets and no sops
+A console with `famidrive.romm.enable = false` needs no secrets and no sops
 setup at all.
 
 ## File sharing
 
-Each player's home folder is on the network over SMB, unless the box
+Each player's home folder is on the network over SMB, unless the console
 sets `famidrive.smb.enable = false`. It's how to change the menu's music
 (`ES-DE/music`, played from the player's next session on) or copy
-recordings off (`Recordings`) from another computer. On a Mac the box
+recordings off (`Recordings`) from another computer. On a Mac the console
 is under Network in Finder's sidebar, by its hostname; on Windows it's
 under Network.
 
 Sign in as the player's Linux account. Samba can't check a Linux
 password, so each player needs an SMB password as well. Set it once on
-the box:
+the console:
 
 ```sh
 sudo smbpasswd -a alice
@@ -483,10 +483,10 @@ The guest can't sign in.
 
 ## RomM entries to add by hand
 
-RomM keeps saves only for games in its library, and some apps on the box
+RomM keeps saves only for games in its library, and some apps on the console
 aren't ROMs. To sync their saves, add one entry for each in RomM's web
 UI, once for the whole RomM server, with "Add Physical Game" (no file
-needed) and exactly this name. Any platform works; the box doesn't
+needed) and exactly this name. Any platform works; the console doesn't
 download physical entries, so an app's entry can sit with the console it
 belongs to:
 
@@ -496,7 +496,7 @@ belongs to:
 | `yarg.enable` | `YARG` (`yarg.romm.entry`) | each player's scores and profiles |
 | `miis.wii.enable` | `Mii Channel` (`miis.wii.romm.entry`), on the Wii platform | each player's Wii Miis |
 
-Without its entry, an app still works, and its saves stay on the box.
+Without its entry, an app still works, and its saves stay on the console.
 
 ## Secure Boot
 
@@ -505,7 +505,7 @@ Fortnite's anti-cheat needs Secure Boot
 Nothing else in FamiDrive does, so it's off unless a host turns it on.
 With it on, the boot menu is Limine instead of systemd-boot. It still
 lists generations to roll back to. Limine is signed with keys that sbctl
-makes on the box. Do this once FamiDrive already boots:
+makes on the console. Do this once FamiDrive already boots:
 
 1. **Turn it on** in `configuration.nix`. The `boot.loader.systemd-boot`
    line can stay: FamiDrive turns it off.
@@ -528,7 +528,7 @@ makes on the box. Do this once FamiDrive already boots:
    Once Limine boots, remove `/boot/EFI/nixos`, then remove the
    `maxGenerations` line.
 
-   Found on the first box 2026-12-03: 250 MB free on a 511 MB partition,
+   Found on the first console 2026-12-03: 250 MB free on a 511 MB partition,
    with three kernels taking 262 MB.
 4. **Rebuild.** It makes the keys in `/var/lib/sbctl`, enrolls them
    alongside Microsoft's and the firmware's own (graphics cards and other
@@ -546,7 +546,7 @@ makes on the box. Do this once FamiDrive already boots:
    (the firmware wasn't in Setup Mode during the rebuild). Fix that,
    then enroll by hand: `sudo sbctl enroll-keys -m -f`.
 
-   Found on the first box 2026-12-03 (AMI firmware): Setup Mode still
+   Found on the first console 2026-12-03 (AMI firmware): Setup Mode still
    read enabled right after enrolling, and disabled after a reboot.
 5. **Turn Secure Boot on** in the firmware, and boot. Don't let the
    firmware put its factory keys back while you do: say no to anything
@@ -555,7 +555,7 @@ makes on the box. Do this once FamiDrive already boots:
    mode" ("Other OS" means off); despite the name, it enforces whatever
    keys are enrolled, yours included.
 
-   Found on the first box 2026-12-03 (ASUS): after switching OS Type,
+   Found on the first console 2026-12-03 (ASUS): after switching OS Type,
    the firmware had its factory keys back in place of the ones sbctl
    enrolled, and refused Limine with a "Secure Boot Violation". If that
    happens, set OS Type back to "Other OS", clear the keys again (step
@@ -572,30 +572,30 @@ makes on the box. Do this once FamiDrive already boots:
    It should say `enabled (user)`. Pick an older generation in the boot
    menu once, to make sure rolling back still boots.
 
-The keys stay on the box: don't copy `/var/lib/sbctl` off it. A fresh
+The keys stay on the console: don't copy `/var/lib/sbctl` off it. A fresh
 install makes new keys, so repeat these steps after one.
 
 To turn it off later, turn Secure Boot off in the firmware first, then
 set `famidrive.boot.secureBoot.enable = false` and rebuild.
 
 Fortnite needs more than this: Epic's anti-cheat doesn't accept keys
-made on the box. See [Fortnite](#fortnite).
+made on the console. See [Fortnite](#fortnite).
 [#258](https://github.com/anultravioletaurora/FamiDrive/issues/258) has
 what's known so far.
 
 ## Fortnite
 
-Fortnite's anti-cheat (Easy Anti-Cheat v2) checks the box before the
+Fortnite's anti-cheat (Easy Anti-Cheat v2) checks the console before the
 game starts. It wants Secure Boot, kernel lockdown, kexec loading off and
-the IOMMU on, and it runs a service of its own on the box. Each thing it
+the IOMMU on, and it runs a service of its own on the console. Each thing it
 finds missing is an "Action Required" window in front of the game.
 
-Secure Boot with the box's own keys isn't enough: EAC only accepts a
+Secure Boot with the console's own keys isn't enough: EAC only accepts a
 boot signed with keys Epic trusts. So with `famidrive.antiCheat` on, the
-box boots [CachyOS](https://cachyos.org/blog/2611-november-release/)'s
+console boots [CachyOS](https://cachyos.org/blog/2611-november-release/)'s
 EAC kernel through CachyOS's signed systemd-boot, both as CachyOS ships
 them, and CachyOS's CA goes into the firmware's Secure Boot db, beside
-the box's own keys and Microsoft's. systemd-boot replaces Limine as the
+the console's own keys and Microsoft's. systemd-boot replaces Limine as the
 boot menu, and still lists generations to roll back to. That kernel only
 loads drivers CachyOS signed, so xpadneo is off (Xbox pads over
 Bluetooth use the kernel's own driver) and the Xbox Wireless Adapter
@@ -624,7 +624,7 @@ Set up [Secure Boot](#secure-boot) first, and install Fortnite in Heroic
    ```
 
    The rebuild also adds CachyOS's CA to the Secure Boot db, signed with
-   the box's own keys. Check that it's there before rebooting:
+   the console's own keys. Check that it's there before rebooting:
 
    ```sh
    sudo sbctl list-enrolled-keys | grep -i cachyos
@@ -672,7 +672,7 @@ CachyOS's CA can stay in the db.
 
 ## Updating
 
-Updating later is the same for every box:
+Updating later is the same for every console:
 
 ```sh
 cd /etc/nixos && sudo nix flake update famidrive && sudo nixos-rebuild switch --flake /etc/nixos#tv
@@ -683,9 +683,9 @@ If an update misbehaves, pick the previous generation in the boot menu.
 ### A new NixOS release
 
 FamiDrive moves to each new NixOS release a few days after it comes
-out, twice a year. The box moves with it on the next update; there's
+out, twice a year. The console moves with it on the next update; there's
 nothing to download. Keep `system.stateVersion` as it is: it records the
-release the box was first installed with, not the one it runs.
+release the console was first installed with, not the one it runs.
 
 Your own config might set options that the new release renamed or
 removed. A renamed option only prints a warning during the rebuild, and

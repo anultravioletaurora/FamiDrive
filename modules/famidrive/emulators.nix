@@ -8,7 +8,7 @@ let
   cfg = config.famidrive;
   hasLane = l: lib.elem l cfg.lanes;
 
-  # The stores Heroic runs on this box (stores.nix): each one's entries'
+  # The stores Heroic runs on this console (stores.nix): each one's entries'
   # extension -> Heroic's runner for that store.
   heroicStores = lib.filterAttrs (s: _: lib.elem s cfg.launchers.heroic)
     { gog = "gog"; epic = "legendary"; amazon = "nile"; };
@@ -144,7 +144,7 @@ let
   ra = { coreName, saves ? true }: {
     # The game's real path, not ES-DE's link to it: a .cue names its .bin
     # next to itself, and the core looks beside whatever path it's given.
-    # Found on the first box 2026-10-07: every PlayStation game in a
+    # Found on the first console 2026-10-07: every PlayStation game in a
     # folder (Pepsiman/Pepsiman.cue, .bin) failed to find its .bin.
     #
     # Logged (--verbose) to a file each launch, which famidrive-cheevos
@@ -206,7 +206,7 @@ let
         type = types.str;
         description = "The emulator's command line. `$ROM` is replaced with the game's path.";
       };
-      # Found on the first box 2026-10-06: Clone Hero's score push and
+      # Found on the first console 2026-10-06: Clone Hero's score push and
       # bindings save were in its command, and a quit skipped them.
       before = mkOption {
         type = types.lines;
@@ -268,7 +268,7 @@ let
         default = "pc";
         description = "ES-DE's platform for it, which picks its scraper.";
       };
-      # Found on the first box 2026-10-05: Steam and Media showed the "pc"
+      # Found on the first console 2026-10-05: Steam and Media showed the "pc"
       # theme's IBM PC logo.
       theme = mkOption {
         type = types.nullOr types.str;
@@ -348,7 +348,7 @@ in
       sys="$HOME/.config/retroarch/system"
       mkdir -p "$sys"
       # Links to files the library no longer has go, so a core can make
-      # its own folder there again. Found on the first box 2026-10-07:
+      # its own folder there again. Found on the first console 2026-10-07:
       # Mupen64plus pointed at a library folder gone after a firmware
       # pull, the N64 core couldn't write its game database there, and
       # Mario Party 3 got the wrong save type and wouldn't start.
@@ -365,7 +365,7 @@ in
       done
       # SwanStation (PlayStation) looks for its BIOS by one name per
       # region, scph5501.bin for the US, and nothing else. Found on the
-      # first box 2026-10-07: RomM's BIOS was SCPH1001.BIN, the original
+      # first console 2026-10-07: RomM's BIOS was SCPH1001.BIN, the original
       # US one, and every game failed to start. Any BIOS of the region,
       # whatever its name or case, is linked under the expected name.
       for want in "scph5501.bin:scph5501 scph7001 scph7501 scph1001 scph101 scph9001" \
@@ -400,7 +400,7 @@ in
           # NANDBOOTINFO is how one title hands off to another and back
           # (a game opening the Mii Channel). A leftover one tells the title
           # it was launched for a hand-off, and it returns at once. Found on
-          # the first box 2026-10-08: one from 2024 sent the Mii Channel to
+          # the first console 2026-10-08: one from 2024 sent the Mii Channel to
           # the Wii Menu 50 ms after every start.
           command = ''
             case "$ROM" in
@@ -447,7 +447,7 @@ in
           extensions = [ ".nsp" ".xci" ];
           # Revised 2026-10-05: Eden, not Ryubing (roms.md). Its Qt UI runs
           # on XWayland under gamescope (QT_QPA_PLATFORM=xcb).
-          # Eden only knows -f (main_window.cpp). Found on the first box 2026-10-05:
+          # Eden only knows -f (main_window.cpp). Found on the first console 2026-10-05:
           # --fullscreen was taken as a game path and ignored, so gamescope
           # stretched the normal window, menu bar and status bar included.
           # In single-window mode, -f hides both.
@@ -632,7 +632,7 @@ in
         # Arcade: FinalBurn Neo. Its romsets must match the FBNeo version
         # (romsets named for it, a "FBNeo" set). Neo Geo games need
         # neogeo.zip next to them in the same folder. NVRAM and hiscores
-        # stay on the box (not mapped).
+        # stay on the console (not mapped).
         arcade = ra { coreName = "fbneo"; saves = false; } // {
           fullname = "Arcade"; rommPlatform = "arcade"; platform = "arcade";
           extensions = [ ".zip" ".7z" ];
@@ -706,7 +706,7 @@ in
           # server: only games Steam marks single-player only freeze
           # (famidrive-steam-offline), and the host's offlineGames;
           # onlineGames never do. By name, from PATH: a fix to the tool
-          # then doesn't restart the TV (box-testing.md).
+          # then doesn't restart the TV (console-testing.md).
           guideMenu = "block";
           before =
             let
@@ -767,7 +767,7 @@ in
       })
     ];
 
-    # Minecraft's instances are Desktop entries (Found on the first box
+    # Minecraft's instances are Desktop entries (Found on the first console
     # 2026-10-06: as a system of their own they showed as a second Ports,
     # with the same art). Every instance starts fullscreen, whoever made
     # it (pkgs/famidrive-prism).
@@ -775,7 +775,7 @@ in
     # SDL_JOYSTICK_HIDAPI=0: Controlify's SDL reads pads through the
     # kernel's input devices, not their raw HID ones. FamiDrive's menu
     # (Guide) takes the input devices from the game while it's open; it
-    # can't take the raw ones. Found on the first box 2026-10-13: with a
+    # can't take the raw ones. Found on the first console 2026-10-13: with a
     # DualShock 4, Minecraft kept moving under the menu.
     famidrive.desktop = lib.mkMerge [
       (lib.mkIf (hasLane "minecraft") {
@@ -815,7 +815,7 @@ in
 
       # Heroic's Proton: the GE-Proton Steam gets (proton-ge-bin, above),
       # linked where Heroic finds its own Protons, and its default for new
-      # games when it has no working default. Found on the first box
+      # games when it has no working default. Found on the first console
       # 2026-10-10: with none, Heroic gave Fallout: New Vegas the only
       # Proton it could see, a GE-Proton7-50 from 2022, whose Wine lacks
       # MSVCP140_ATOMIC_WAIT.dll, and the game's JohnnyGuitar plugin
@@ -841,7 +841,7 @@ in
       # prepare_download), and Heroic has no setting for it. A big patch
       # needs more, and legendary then quits with a MemoryError before
       # downloading anything, so the update fails the same way every time.
-      # Found on the first box 2026-12-06: Fortnite 43.11 to 44.00 needed
+      # Found on the first console 2026-12-06: Fortnite 43.11 to 44.00 needed
       # 2856 MiB. 4096 is shared memory, used only while a download runs.
       home.activation.famidriveLegendaryMemory = lib.mkIf (heroicStores ? epic) (lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${seedLib.lockKeys {
@@ -858,14 +858,14 @@ in
         ${lib.optionalString (cfg.systems ? wiiu) (seedLib.seed {
           # Cemu shows its getting-started wizard whenever settings.xml is
           # missing (CemuApp.cpp, isFirstStart), and nobody can click
-          # through it on the TV. Found on the first box 2026-10-07. A
+          # through it on the TV. Found on the first console 2026-10-07. A
           # minimal one before its first start skips it; Cemu then makes
           # its MLC folders itself (InitializeExistingMLCOrFail) and
           # fills in the rest of the file.
           #
           # No game paths: FamiDrive starts each game itself (-g), and a game
           # path makes Cemu scan every disc in it at start for its own game
-          # list. Found on the first box 2026-10-07: the scan crashed Cemu
+          # list. Found on the first console 2026-10-07: the scan crashed Cemu
           # (CafeTitleList::ScanGamePath, TitleInfo::Mount) before Smash for
           # Wii U could start. The first seed had the library's Wii U
           # folder there; it's taken out of files that still have it.
@@ -921,7 +921,7 @@ in
             # Every save straight in saves/, where the RomM agent's
             # retroarch-srm layout looks (<game>.srm). RetroArch's own
             # default puts each core's in a folder of its own. Found on the
-            # first box 2026-10-07: Mario Party 3's save was in
+            # first console 2026-10-07: Mario Party 3's save was in
             # saves/Mupen64Plus-Next/, so it had never synced.
             sort_savefiles_enable = "false";
             video_fullscreen = "true";

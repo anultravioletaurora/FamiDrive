@@ -4,7 +4,7 @@
 #
 # The primary player's (famidrive.primaryPlayer): Syncthing runs as one
 # account. Folder IDs are prefixed with their RomM username, so two
-# people's boxes can never pair the same folder.
+# people's consoles can never pair the same folder.
 { config, lib, ... }:
 
 let

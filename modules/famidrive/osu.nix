@@ -4,7 +4,7 @@
 #
 # osu! is played with a mouse, a pen tablet or a touchscreen, plus a
 # keyboard (or a tablet's buttons) to tap. It has no controller navigation,
-# so a box needs those plugged in to play it.
+# so a console needs those plugged in to play it.
 #
 # Tablets: lazer has OpenTabletDriver built in, which reads tablets through
 # their hidraw devices. Those are root-only by default, so the player at

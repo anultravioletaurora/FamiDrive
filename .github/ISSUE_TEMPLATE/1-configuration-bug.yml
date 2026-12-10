@@ -1,5 +1,5 @@
 name: Configuration bug
-description: The flake doesn't build, an option does the wrong thing, or a rebuild leaves the box in a bad state.
+description: The flake doesn't build, an option does the wrong thing, or a rebuild leaves the console in a bad state.
 title: "[Config] "
 labels: ["bug", "configuration"]
 body:

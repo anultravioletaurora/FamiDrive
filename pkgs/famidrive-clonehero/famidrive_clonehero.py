@@ -1,8 +1,8 @@
 """famidrive-clonehero songs SPEC_JSON | player SPEC_JSON | played SPEC_JSON
 
-Clone Hero on a FamiDrive box (modules/famidrive/clonehero.nix).
+Clone Hero on a FamiDrive console (modules/famidrive/clonehero.nix).
 
-songs: the box's song library, as the famidrive-library account. Each
+songs: the console's song library, as the famidrive-library account. Each
   chart listed in famidrive.cloneHero.songs (a name and its Chorus Encore
   md5) is downloaded from Encore as a .sng file, the single-file format
   Clone Hero 1.1 plays. A changed md5 downloads again; with onlyListed,
@@ -12,13 +12,13 @@ songs: the box's song library, as the famidrive-library account. Each
 player: each time Clone Hero starts. Every FamiDrive player and
   a few guests get a Clone Hero profile (existing ones are never changed),
   and when the shared library has changed since this player last played,
-  Clone Hero's song cache is cleared so it rescans. The box's controller
+  Clone Hero's song cache is cleared so it rescans. The console's controller
   bindings (below) replace the player's own. Spec: {"profiles": [names],
   "stamps": [library stamp files or song folders], "bindings": file or
   null}.
 
 played: after Clone Hero exits. The player's controller bindings become
-  the box's: they belong to the guitars plugged into this box, not to a
+  the console's: they belong to the guitars plugged into this console, not to a
   person, so whoever binds a guitar binds it for everyone. Same spec.
 
 Bindings are Rewired's entries (RewiredSaveData…) in Unity's prefs file:
@@ -61,7 +61,7 @@ PREFS = UNITY / "prefs"
 BINDING = re.compile(r'^\s*<pref name="RewiredSaveData[^"]*"')
 
 # A new profile's settings: Clone Hero's own defaults, as a profile it
-# wrote on the first box (1.1).
+# wrote on the first console (1.1).
 PROFILE = {
     "dynamics_threshold": "100", "midi_device_id": "-1",
     "color_profile_name": "DefaultColors", "highway_name": "default",
@@ -157,7 +157,7 @@ def library_stamp(stamps: list[str]) -> str:
     """What the shared song folders look like now. A stamp file (the
     managed library's) by its contents; a folder (songs added by hand) by
     what's directly in it and when each changed, so a song copied in,
-    removed or replaced is noticed. Found on the first box 2026-10-06:
+    removed or replaced is noticed. Found on the first console 2026-10-06:
     songs moved into the hand-added folder never showed for the second
     player, whose song cache predated them."""
     parts = []
@@ -188,7 +188,7 @@ def prefs_lines() -> list[str]:
 
 
 def take_box_bindings(path: str) -> None:
-    """The box's bindings into this player's prefs, in place of theirs.
+    """The console's bindings into this player's prefs, in place of theirs.
     With none saved yet, the player's own are left alone."""
     try:
         box = bindings(Path(path).read_text().splitlines(keepends=True))
@@ -221,7 +221,7 @@ def cmd_played(spec: PlayerSpec) -> None:
     # Written in place: the folder is the library's, the file the group's.
     with open(path, "w") as f:
         f.write("".join(mine))
-    log("controller bindings saved for everyone on this box")
+    log("controller bindings saved for everyone on this console")
 
 
 def cmd_player(spec: PlayerSpec) -> None:
@@ -231,7 +231,7 @@ def cmd_player(spec: PlayerSpec) -> None:
         take_box_bindings(box_bindings)
     # Rescan when the shared library changed since this player last
     # played: Clone Hero only looks for new songs when told to, or when
-    # its cache is gone. Found on the first box 2026-10-06: 1.1 keeps the
+    # its cache is gone. Found on the first console 2026-10-06: 1.1 keeps the
     # cache with its Unity data, not in ~/.clonehero.
     state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "famidrive"
     seen = state / "clonehero-library"

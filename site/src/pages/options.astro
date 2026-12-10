@@ -10,13 +10,13 @@ const required = groups.reduce((n, g) => n + g.options.filter((o) => o.required)
 const strip = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
 ---
 
-<Base title="Options" current="options" description={`All ${total} famidrive.* options a box can set, searchable, with types and defaults.`}>
+<Base title="Options" current="options" description={`All ${total} famidrive.* options a console can set, searchable, with types and defaults.`}>
   <header class="page-head ribs">
     <div class="wrap">
       <p class="kicker">Options</p>
       <h1>Every knob, in one table.</h1>
       <p class="lede">
-        All {total} options a box’s <code>configuration.nix</code> can set under <code>famidrive.</code>, generated from
+        All {total} options a console’s <code>configuration.nix</code> can set under <code>famidrive.</code>, generated from
         the option declarations themselves (<a href={href('docs/usage/')}>Usage</a>). Options without a default have to
         be set when the feature that uses them is on.
       </p>

@@ -2,7 +2,7 @@
 # shared module of your own) and every feature that needs one reads it here.
 #
 # Deliberately no defaults: these are your servers, not this repo's. An
-# option is only read when the feature using it is on, so a box with RomM,
+# option is only read when the feature using it is on, so a console with RomM,
 # Jellyfin and online play all off evaluates without any of them set, and
 # turning a feature on without its address fails loudly at build time
 # instead of quietly pointing somewhere wrong.
@@ -16,13 +16,13 @@ in
     romm = mkOption {
       type = types.str;
       example = "https://romm.example.com";
-      description = "RomM base URL, over HTTPS (behind a reverse proxy) so boxes off the LAN can reach it.";
+      description = "RomM base URL, over HTTPS (behind a reverse proxy) so consoles off the LAN can reach it.";
     };
 
     jellyfin = mkOption {
       type = types.str;
       example = "https://jellyfin.example.com";
-      description = "Jellyfin's public URL, the same from every box on or off the LAN.";
+      description = "Jellyfin's public URL, the same from every console on or off the LAN.";
     };
 
     # Online-play backends (roms.md "Online play"), one service each.
@@ -32,7 +32,7 @@ in
     # because they need real client source addresses.
     # The one default here: RPCN is RPCS3's own service, not a server of
     # yours, and its public server is where the other players are. A
-    # self-hosted RPCN only has your own boxes on it.
+    # self-hosted RPCN only has your own consoles on it.
     rpcn = mkOption {
       type = types.str;
       default = "np.rpcs3.net";

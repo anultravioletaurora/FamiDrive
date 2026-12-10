@@ -1,5 +1,5 @@
 # YARG (Yet Another Rhythm Game), in ES-DE's Desktop system, next to Clone
-# Hero. It reads the same chart formats, so it plays the box's Clone Hero
+# Hero. It reads the same chart formats, so it plays the console's Clone Hero
 # library (clonehero.nix): the same songs for every player, listed once
 # in `cloneHero.songs`, whether or not Clone Hero itself is on. Profiles,
 # scores and settings are each player's; scores and profiles sync with
@@ -8,7 +8,7 @@
 # YARG 0.14 (nixpkgs) keeps everything in
 # ~/.config/unity3d/YARC/YARG/release/: settings.json, profiles/
 # (profiles.json, bindings.json), scores/ (scores.db, replays/). Seen on
-# the first box 2026-10-07, running it once in a scratch home. A
+# the first console 2026-10-07, running it once in a scratch home. A
 # settings.json holding only SongFolders loads, and YARG scans them.
 { config, lib, pkgs, ... }:
 
@@ -22,8 +22,8 @@ let
 
   sync = cfg.romm.enable && y.romm.entry != null;
 
-  # Scores and profiles: what a player would miss on another box.
-  # Bindings stay on this box (they belong to its instruments), and so do
+  # Scores and profiles: what a player would miss on another console.
+  # Bindings stay on this console (they belong to its instruments), and so do
   # replays, which grow with every song played.
   saveLayout = {
     kind = "files";
@@ -38,7 +38,7 @@ in
   options.famidrive.yarg = {
     enable = mkEnableOption ''
       YARG (Yet Another Rhythm Game), in ES-DE's Desktop system: guitar,
-      bass, drums, keys and vocals, with the box's Clone Hero songs
+      bass, drums, keys and vocals, with the console's Clone Hero songs
       (`cloneHero.songs`)'';
 
     romm.entry = mkOption {
@@ -48,7 +48,7 @@ in
         The RomM entry each player's YARG scores and profiles are saved
         under, by name. RomM keeps saves only for games in its library, so
         add one by hand, with "Add Physical Game" (no file needed), as for
-        Clone Hero. null keeps scores on this box only.
+        Clone Hero. null keeps scores on this console only.
       '';
     };
   };
@@ -57,7 +57,7 @@ in
 
     # YARG reads guitars and drums through hidraw (its HIDrogen backend),
     # which is root-only by default; Clone Hero reads the joystick
-    # interface, which players can. Found on the first box 2026-10-07: a
+    # interface, which players can. Found on the first console 2026-10-07: a
     # Wii Les Paul on a Raphnet adapter worked in Clone Hero, and YARG
     # logged "HIDrogen ... Error getting descriptor (EACCES)". The player
     # at the TV (uaccess) gets the hidraw devices of rhythm-game hardware
@@ -115,7 +115,7 @@ in
         ${seedLib.lockKeys {
           format = "json";
           target = "$HOME/${data}/settings.json";
-          # The box's songs, then hand-added ones, then the player's own.
+          # The console's songs, then hand-added ones, then the player's own.
           keys.".SongFolders" = [
             "${songs}/songs"
             "${songs}/local"

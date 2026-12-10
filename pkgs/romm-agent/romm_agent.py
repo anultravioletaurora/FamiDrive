@@ -1,4 +1,4 @@
-"""romm-agent: the box's only link to RomM.
+"""romm-agent: the console's only link to RomM.
 
 The library, shared by every player (run as famidrive-library):
     romm-agent pull                    mirror the library (or one collection), write gamelists
@@ -293,7 +293,7 @@ SWITCH_ID = re.compile(r"0100[0-9A-F]{12}")
 GAMELISTS = DATA / "gamelists"  # the library's; each player's ES-DE gets a copy
 # Shared, written by `pull` only: local ROM path -> {id, system, title_id}
 INDEX = DATA / "index.json"
-# Each player's own, in their home: this box as their RomM device, and
+# Each player's own, in their home: this console as their RomM device, and
 # what they've pushed of each ROM's save (learned save paths, last hash).
 STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "romm-agent"
 DEVICE = STATE / "device.json"
@@ -303,7 +303,7 @@ SNAPSHOT = STATE / "save-snapshot.json"  # pre-launch mtimes for learn-by-diff
 # Eden (Switch). Profiles live in a binary profiles.dat: a 0x10 header,
 # then 8 users of 0xC8 bytes each (16-byte ID, the ID again, 8-byte
 # creation time, 32-byte nickname, 0x80 bytes of extra data). Seen on a
-# real Eden 0.2.1 box. A user's saves are in a folder named by their ID's
+# real Eden 0.2.1 console. A user's saves are in a folder named by their ID's
 # two 64-bit halves, high half first. Settings' current_user picks which
 # user games run as.
 EDEN = Path.home() / ".local/share/eden"
@@ -315,17 +315,17 @@ EDEN_SD = EDEN / "sdmc"
 RYUJINX = Path.home() / ".config/Ryujinx"
 EDEN_USER = 0xC8
 # In save archives, Eden's profile folder is written as this, and becomes
-# the box's own profile when unpacked: the same player's profile can have
-# a different ID on each box.
+# the console's own profile when unpacked: the same player's profile can have
+# a different ID on each console.
 PROFILE_SLOT = "@profile"
 # Device saves: a game's save that belongs to the console, not a profile
 # (Animal Crossing: New Horizons keeps its island there, Mario Kart 8
 # Deluxe part of its data). Eden keeps them under an all-zero user ID.
-# Found on the first box 2026-10-06.
+# Found on the first console 2026-10-06.
 EDEN_DEVICE = "0" * 32
 
 # Every FamiDrive save lives in this RomM slot. The sync API pairs saves on
-# (rom_id, slot), so a stable name keeps one box's pushes and another's
+# (rom_id, slot), so a stable name keeps one console's pushes and another's
 # pulls talking about the same save.
 SLOT = "famidrive"
 PAGE = 500
@@ -367,7 +367,7 @@ def get(s: requests.Session, path: str, params: Params | None = None) -> request
 
 
 def system_for(rom: Rom) -> str | None:
-    """RomM platform -> this box's system. RomM has a display slug and a
+    """RomM platform -> this console's system. RomM has a display slug and a
     folder slug (psx is `ps` vs `psx`, for one); either may match."""
     slugs = {rom.get("platform_fs_slug"), rom.get("platform_slug")}
     for name, sysdef in CFG["systems"].items():
@@ -386,7 +386,7 @@ def sha1(path: Path) -> str:
 
 ARCHIVES = {".zip", ".7z", ".rar"}
 # path -> [size, mtime_ns, sha1] of files already checked. Found on the
-# first box 2026-10-06: every pull re-read the whole library (121 GB) to
+# first console 2026-10-06: every pull re-read the whole library (121 GB) to
 # hash files it had checked the pull before.
 HASHES = DATA / "hashes.json"
 
@@ -449,7 +449,7 @@ def download(s: requests.Session, path: str, dest: Path, expected_sha1: str | No
     if dest.suffix.lower() in ARCHIVES:
         # RomM hashes what's inside an archive (so a zipped ROM matches its
         # known checksums), not the archive itself: only the size can be
-        # checked. Found on the first box 2026-10-06, with a texture pack.
+        # checked. Found on the first console 2026-10-06, with a texture pack.
         expected_sha1 = None
     if dest.exists():
         if expected_sha1 and known_sha1(dest) == expected_sha1:
@@ -493,12 +493,12 @@ def download(s: requests.Session, path: str, dest: Path, expected_sha1: str | No
 
 
 class Device(TypedDict):
-    """This box as a RomM device (device.json, as RomM registered it)."""
+    """This console as a RomM device (device.json, as RomM registered it)."""
     device_id: str
 
 
 def device_id(s: requests.Session) -> str:
-    """Register this box as one of the owner's RomM devices, once."""
+    """Register this console as one of the owner's RomM devices, once."""
     if DEVICE.exists():
         known: Device = json.loads(DEVICE.read_text())
         return known["device_id"]
@@ -610,7 +610,7 @@ def fetch_with_content(s: requests.Session, rom: Rom, system: str, categories: l
                  f.get("sha1_hash") or None, f.get("file_size_bytes"), params={"file_ids": f["id"]})
     # An update RomM has replaced (or a DLC it dropped) goes, so the
     # library doesn't keep every version. Only game files: the folder also
-    # holds famidrive-skip-folders' noload.txt. Found on the first box
+    # holds famidrive-skip-folders' noload.txt. Found on the first console
     # 2026-10-07: every pull deleted it, the folder changed, and Eden,
     # which watches the library, rescanned it in the middle of a game and
     # crashed.
@@ -638,12 +638,12 @@ def fetch_rom(s: requests.Session, rom: Rom, system: str) -> Path:
         # A single file kept in a folder of its own: RomM's fs_name is the
         # folder's ("Mario Party 7", fs_extension empty), the file's is in
         # `files` ("Mario Party 7.iso"). RomM's fs_extension, not the name:
-        # "Super Smash Bros. Melee" looks like it ends in ". Melee". Found on the first box 2026-10-06: without the
+        # "Super Smash Bros. Melee" looks like it ends in ". Melee". Found on the first console 2026-10-06: without the
         # extension, ES-DE didn't list the game.
         files = rom.get("files") or []
         if not files and not rom.get("fs_extension") and rom.get("has_nested_single_file"):
             # RomM's ROM list sends `files` empty; the ROM's own page has
-            # them. Found on the first box 2026-10-06.
+            # them. Found on the first console 2026-10-06.
             files = rom_files(s, rom)
         exts = extensions(system)
         if not rom.get("fs_extension") and len(files) > 1 and exts \
@@ -651,7 +651,7 @@ def fetch_rom(s: requests.Session, rom: Rom, system: str) -> Path:
             # A folder with no game in it: a mod's files on their own. The
             # whole folder came down as a zip under the game's name, which
             # ES-DE can't list, and again every pull, since a zip's size is
-            # never RomM's. Found on the first box 2026-10-13: Animal
+            # never RomM's. Found on the first console 2026-10-13: Animal
             # Crossing: City Folk Deluxe, a Riivolution mod for the disc.
             raise RuntimeError("RomM has no game file for it (no file ES-DE lists for this system)")
         main = main_file(rom, files) if not rom.get("fs_extension") else None
@@ -665,7 +665,7 @@ def fetch_rom(s: requests.Session, rom: Rom, system: str) -> Path:
             if len(files) > 1:
                 # The folder holds more than the game (a texture pack, a
                 # hack): RomM serves the whole folder as a zip unless asked
-                # for one file. Found on the first box 2026-10-06: Animal
+                # for one file. Found on the first console 2026-10-06: Animal
                 # Crossing's zip never matched the game's hash.
                 path = EP_ROM_CONTENT.format(id=rom["id"], file_name=main["file_name"])
                 params = {"file_ids": main["id"]}
@@ -697,7 +697,7 @@ def launch_file(folder: Path, system: str) -> Path | None:
     """The file in a multi-file ROM's folder the emulator opens: the
     largest one at its top level with one of the system's extensions.
     Not RomM's .m3u, which lists every file, extras and all. Found on the
-    first box 2026-10-06: GameCube folders held the game, a hack/ folder
+    first console 2026-10-06: GameCube folders held the game, a hack/ folder
     with a modded copy, and a stray ._.DS_Store, all in the .m3u."""
     exts = extensions(system) - {".m3u"}
     files = [p for p in folder.iterdir()
@@ -728,7 +728,7 @@ def launchable(dest: Path, system: str) -> Path:
 
 def romm_title_id(system: str, tid: str | None) -> str | None:
     """RomM's title_id, in the form the save layouts use. Found on the
-    first box 2026-10-06: RomM gave GameCube IDs as hex ("474D5045" for
+    first console 2026-10-06: RomM gave GameCube IDs as hex ("474D5045" for
     GMPE), and only the first four characters."""
     if tid and system in ("gc", "wii") and re.fullmatch(r"(?:[0-9A-Fa-f]{2}){4,6}", tid):
         try:
@@ -745,18 +745,18 @@ def switch_game_id(tid: str | None) -> bool:
 
 
 def title_id(system: str, rom: Rom, prev: IndexEntry | None, path: Path) -> str | None:
-    """RomM's ID (rule 2), else what this box had, else read from the ROM.
+    """RomM's ID (rule 2), else what this console had, else read from the ROM.
     GameCube and Wii saves are named by the full six-character ID (game
     and maker), so a shorter one from RomM is completed from the disc."""
     tid = romm_title_id(system, rom.get("title_id"))
     had = romm_title_id(system, prev.get("title_id") if prev else None)
     if system == "switch":
         # Only a game's own ID (0100…000-style) names its save folder.
-        # Found on the first box 2026-10-06: RomM had 0105661981816000.
+        # Found on the first console 2026-10-06: RomM had 0105661981816000.
         tid = tid if switch_game_id(tid) else None
         had = had if switch_game_id(had) else None
     if system in ("gc", "wii") and (not tid or len(tid) != 6):
-        # What this box worked out before counts only if it's complete:
+        # What this console worked out before counts only if it's complete:
         # an earlier pull may have kept RomM's hex as it was.
         return (had if had and len(had) == 6 else None) or derive_id(system, path) or tid
     return tid or had or derive_id(system, path)
@@ -797,7 +797,7 @@ def fetch_media(s: requests.Session, rom: Rom, system: str, rel: Path) -> None:
     """Cover and screenshot for one game, where ES-DE looks for them:
     MEDIA/<system>/covers/<game>.png, <game> being its file's path in the
     system folder without the extension. Fetched again only when RomM's
-    entry changed. Found on the first box 2026-10-06: RomM listed
+    entry changed. Found on the first console 2026-10-06: RomM listed
     covers it had no file for (404), so its cover link is the fallback."""
     state: dict[str, Fetched] = json.loads(MEDIA_STATE.read_text()) if MEDIA_STATE.exists() else {}
     key = str(rom["id"])
@@ -820,7 +820,7 @@ def fetch_media(s: requests.Session, rom: Rom, system: str, rel: Path) -> None:
 def manual_file(s: requests.Session, rom: Rom) -> RomFile | None:
     """The PDF in a game's manual/ folder in RomM (RomM's "manual" file
     category), or None. Only a game kept in a folder can have one, so
-    only those cost a request. Found on the first box 2026-10-20: Mario
+    only those cost a request. Found on the first console 2026-10-20: Mario
     Party 4's manual/ also held a leftover .nfs file, filed as a manual
     too, so only PDFs count. More than one (a manual per language): the
     first by name."""
@@ -1048,7 +1048,7 @@ def link_switch_mods() -> None:
     file: ARCropolis and the like write their own files beside them. A
     mod built on Skyline plugins (romfs/skyline/plugins, as HewDraw Remix
     is) is left out: Eden, like yuzu before it, can't run them, and the
-    game crashes as it starts. Found on the first box 2026-10-07: Smash
+    game crashes as it starts. Found on the first console 2026-10-07: Smash
     Ultimate with HDR hit a fatal error 4 s in.
 
     Ryujinx, for the games run there (switch.ryujinx.games): every mod,
@@ -1148,7 +1148,7 @@ def cmd_pull() -> None:
     for rom in library(s):
         system = system_for(rom)
         if system is None:
-            continue  # a platform this box doesn't run (PC, iOS, ...)
+            continue  # a platform this console doesn't run (PC, iOS, ...)
         if rom.get("is_physical"):
             # Added with RomM's "Add Physical Game": no file to fetch. Such
             # entries hold apps' saves (Clone Hero, the Mii Channel's Miis).
@@ -1204,7 +1204,7 @@ def cmd_pull() -> None:
 
 
 def teach_romm(s: requests.Session, rom_id: int, tid: str) -> None:
-    """Write an ID this box worked out back to RomM, so no other box has to.
+    """Write an ID this console worked out back to RomM, so no other console has to.
     Needs the token to carry roms.write; quietly skipped without it."""
     try:
         s.put(API + EP_ROM_IDENTITY.format(id=rom_id), json={"title_id": tid}, timeout=60)
@@ -1335,7 +1335,7 @@ def cemu_key_line(line: str) -> str:
     """A keys.txt line as Cemu takes it: a key (32 hex digits, maybe a
     # comment after), a # comment, or nothing. Any other text, such as a
     title and a row of dashes above the keys, becomes a comment: Cemu
-    stops at it ("error in keys.txt at line 1", seen on the first box
+    stops at it ("error in keys.txt at line 1", seen on the first console
     2026-10-07, with a byte-order mark and a header on top)."""
     line = line.lstrip("\ufeff").strip()
     if not line or line.startswith("#") or CEMU_KEY.match(line):
@@ -1445,7 +1445,7 @@ INSTALLERS: dict[str, Callable[[Path], None]] = {
     "wii": install_wii_nand,
     # PS3: disc keys only. RPCS3 installs firmware only through its window, which
     # asks "Install?" first and says "Success" after, and both wait for a
-    # click. Found on the first box 2026-10-06: run at each session start,
+    # click. Found on the first console 2026-10-06: run at each session start,
     # under ES-DE, the window never showed and RPCS3 waited forever, a new
     # one every session; offscreen it installed nothing. Until there's a
     # way without the window (#48), install it once from RPCS3 itself.
@@ -1502,7 +1502,7 @@ def cmd_firmware_install() -> None:
         files = sorted(p for p in target.glob("*") if p.is_file()) if target.is_dir() else []
         if not files:
             continue
-        # INSTALLERS_VERSION: a fixed installer runs again on boxes that
+        # INSTALLERS_VERSION: a fixed installer runs again on consoles that
         # already installed with the old one.
         stamp = json.dumps([INSTALLERS_VERSION, [[p.name, p.stat().st_size, int(p.stat().st_mtime)] for p in files]])
         marker = STATE / f"firmware-{system}.json"
@@ -1537,7 +1537,7 @@ def cmd_gamelists() -> None:
 # A player's favorites are their RomM favorites collection, the one RomM's
 # web page fills when they star a game: found by is_favorite, not by name
 # (#97). Matched to ES-DE by RomM id -> the index's path -> the game list's
-# <path> in that system's folder. Checked on the first box 2026-10-07.
+# <path> in that system's folder. Checked on the first console 2026-10-07.
 
 FAVORITES = STATE / "favorites.json"   # RomM ids both sides last agreed on
 # Short: the full sync runs at session start, before ES-DE comes up.
@@ -1626,7 +1626,7 @@ def cmd_favorites(*flags: str) -> None:
     the reconcile timer runs it while ES-DE may be open. The full sync runs
     at session start, after `gamelists`, before ES-DE reads them.
 
-    Games RomM has that this box doesn't (another box's platforms, a
+    Games RomM has that this console doesn't (another console's platforms, a
     collection this one doesn't mirror) are left as they are in RomM."""
     push_only = "--push" in flags
     games, local = my_favorites()
@@ -1703,7 +1703,7 @@ def game_name(key: str, entry: Entry) -> str:
     """The game's name from RomM, or its file's without the tags. An app's
     is its title: the name ES-DE shows it by ("Mii Channel", "Clone
     Hero"), so a toast calls it what the player sees. Found on the first
-    box 2026-10-08: the Miis' toast said app:wii-miis."""
+    console 2026-10-08: the Miis' toast said app:wii-miis."""
     if key.startswith("app:"):
         name = key[4:]
         app = CFG.get("apps", {}).get(name)
@@ -1819,7 +1819,7 @@ def pfs0_names(path: Path) -> list[str]:
 def switch_title_id(game: Path) -> str | None:
     """A Switch game's title ID from its NSP: a ticket is named after its
     rights ID, which starts with the title ID. RomM's Switch file names
-    don't carry it (found on the first box 2026-10-06). An XCI has no
+    don't carry it (found on the first console 2026-10-06). An XCI has no
     tickets; then its update's (update/*.nsp, title ID + 0x800) gives the
     game's."""
     def from_tickets(path: Path, update: bool = False) -> str | None:
@@ -1926,12 +1926,12 @@ def pfs_entries(f: IO[bytes], offset: int, magic: bytes, entry_size: int) -> lis
 def switch_title_id_from_ncas(game: Path, key: bytes) -> str | None:
     """A Switch game's title ID from its NCAs' headers, for an NSP or XCI
     without tickets (a cartridge dump). The base game's is the commonest
-    one ending in 000. Found on the first box 2026-10-06: 17 of 67 games
+    one ending in 000. Found on the first console 2026-10-06: 17 of 67 games
     had no ticket to read it from."""
     ids = []
     with open(game, "rb") as f:
         # By what's in the file, not its name: Mario Tennis Aces in the
-        # first box's RomM is an XCI named .nsp.
+        # first console's RomM is an XCI named .nsp.
         f.seek(0x100)
         if f.read(4) == b"HEAD":
             f.seek(0x130)
@@ -1967,7 +1967,7 @@ def derive_id(system: str, rom_path: Path | str) -> str | None:
             return sfo_title_id(sfo) if sfo else None
         if system == "switch":
             # Scene-style names carry it: "Game [01006BB00C6F0000][v0].nsp".
-            # 62 of the TV box's 114 Switch files do.
+            # 62 of the TV console's 114 Switch files do.
             m = SWITCH_TID.search(Path(rom_path).name)
             if m:
                 return m.group(1).upper()
@@ -2065,7 +2065,7 @@ def cmd_avatar(path: str) -> None:
     Fetched at each session start; a picture removed in RomM goes here too.
     RomM accounts made through an OIDC sign-in (Keycloak) have no picture
     until one is uploaded on RomM's profile page: RomM doesn't copy the
-    sign-in's picture (both boxes' players, 2026-10-09)."""
+    sign-in's picture (both consoles' players, 2026-10-09)."""
     folder = Path(path)
     user = getpass.getuser()
     s = session()
@@ -2125,7 +2125,7 @@ def cmd_eden_gamedir() -> None:
 def cmd_eden_profile() -> None:
     """Before this player's Eden first starts: give it one user, named
     after the player, with an ID derived from their RomM username, so a
-    new box comes up with the same profile ID as the player's others.
+    new console comes up with the same profile ID as the player's others.
     An Eden that already has profiles is left alone."""
     if EDEN_PROFILES.exists():
         return
@@ -2139,7 +2139,7 @@ def cmd_eden_profile() -> None:
 
 
 def to_archive(lay: SaveLayout, rel: str) -> str:
-    """A save path as it's stored in RomM: no box-specific profile ID."""
+    """A save path as it's stored in RomM: no console-specific profile ID."""
     profile = lay.get("profile")
     if lay["kind"] == "eden-title-id" and profile:
         first, sep, rest = rel.partition("/")
@@ -2149,12 +2149,12 @@ def to_archive(lay: SaveLayout, rel: str) -> str:
 
 
 def from_archive(lay: SaveLayout, rel: str) -> str:
-    """A save path from RomM, put under this box's own profile. Also
+    """A save path from RomM, put under this console's own profile. Also
     takes archives that name a profile ID outright."""
     if lay["kind"] == "eden-title-id":
         first, sep, rest = rel.partition("/")
         if first == EDEN_DEVICE:
-            return rel   # the console's, the same on every box
+            return rel   # the emulated console's own, the same everywhere
         if first == PROFILE_SLOT or re.fullmatch(r"[0-9A-Fa-f]{32}", first):
             profile = lay.get("profile")
             if not profile:
@@ -2183,7 +2183,7 @@ def cmd_eden_save(tid: str) -> None:
     from the one place."""
     systems = eden_systems()
     if not systems:
-        sys.exit("no Eden system on this box")
+        sys.exit("no Eden system on this console")
     _, root, lay = layout(systems[0])
     print(root / (lay.get("profile") or "") / tid.upper())
 
@@ -2215,7 +2215,7 @@ def save_paths(system: str, entry: Entry, rom_path: str) -> list[str] | None:
         found = [p.name for p in root.glob(f"{tid}*")]
     elif kind == "eden-title-id" and tid and lay.get("profile"):
         # Revised 2026-10-05 (Eden, not Ryubing): one folder per game, named by
-        # title ID, under the profile's folder. Seen on a real Eden 0.2.1 box.
+        # title ID, under the profile's folder. Seen on a real Eden 0.2.1 console.
         # Plus the game's device save, if it has one.
         found = [f"{lay['profile']}/{tid.upper()}", f"{EDEN_DEVICE}/{tid.upper()}"]
     elif kind == "xenia-content" and tid:
@@ -2244,7 +2244,7 @@ def learn_by_diff(root: Path, before: dict[str, float], depth: int = 1) -> list[
 def files_hash(root: Path, rels: Iterable[str], lay: SaveLayout) -> str:
     """Hash of the save's actual contents, so an unchanged save is never
     re-uploaded (a tar.gz's own bytes change with every pack). Paths go
-    in as they're archived, so the same save hashes the same on every box."""
+    in as they're archived, so the same save hashes the same on every console."""
     h = hashlib.sha256()
     for rel in sorted(rels):
         p = root / rel
@@ -2301,7 +2301,7 @@ def unpack(blob: bytes, root: Path, lay: SaveLayout) -> Manifest:
 
 def same_time(a: str | None, b: str | None) -> bool:
     """RomM gives the same moment in UTC after an upload and in the
-    server's zone when listing. Found on the first box 2026-10-06:
+    server's zone when listing. Found on the first console 2026-10-06:
     compared as text, every push looked like a conflict."""
     if not a or not b:
         return a == b
@@ -2312,7 +2312,7 @@ def same_time(a: str | None, b: str | None) -> bool:
 
 
 def unpushed(system: str, entry: Entry, root: Path, lay: SaveLayout, key: str) -> bool:
-    """Whether this box has a save for the ROM that RomM doesn't: one
+    """Whether this console has a save for the ROM that RomM doesn't: one
     that changed since it was last pushed or pulled."""
     rels = save_paths(system, entry, key)
     if not rels:
@@ -2323,7 +2323,7 @@ def unpushed(system: str, entry: Entry, root: Path, lay: SaveLayout, key: str) -
 def my_state(saves: dict[str, SaveState], key: str, rom_id: int) -> SaveState:
     """This player's save state for a ROM, following it across a rename
     of its file: by RomM id, or for state from before ids were kept, by
-    the name without the extension added since. Found on the first box
+    the name without the extension added since. Found on the first console
     2026-10-06: renamed games looked never synced, and their saves went
     up as conflicts."""
     mine = saves.setdefault(key, {})
@@ -2404,7 +2404,7 @@ def cmd_save_pull(system: str, rom_path: str) -> None:
     kind, root, lay = layout(system)
     STATE.mkdir(parents=True, exist_ok=True)
     # For rule 3 at push time; fixed files need no learning. Found on the
-    # first box 2026-10-06: Clone Hero's root is the home folder, and
+    # first console 2026-10-06: Clone Hero's root is the home folder, and
     # snapshotting all of it (Steam, songs) took 24 s before every launch.
     learns = kind != "files"
     if learns:
@@ -2417,7 +2417,7 @@ def cmd_save_pull(system: str, rom_path: str) -> None:
     if not newest:
         return
     if same_time(newest["updated_at"], entry.get("server_updated_at")):
-        return   # RomM's is the one this box already has
+        return   # RomM's is the one this console already has
     if unpushed(system, entry, root, lay, key):
         # Never overwrite a save RomM hasn't got. The push after the game
         # sends it up (beside RomM's, if RomM's changed meanwhile).
@@ -2432,7 +2432,7 @@ def cmd_save_pull(system: str, rom_path: str) -> None:
         print(f"save {newest['id']} isn't a FamiDrive archive, left alone", file=sys.stderr)
         return
 
-    # The manifest can teach this box an ID it couldn't work out itself.
+    # The manifest can teach this console an ID it couldn't work out itself.
     saves = load_saves()
     e = my_state(saves, key, entry["id"])
     e["id"] = entry["id"]
@@ -2477,7 +2477,7 @@ def cmd_save_push(system: str, rom_path: str, learn: bool = True) -> None:
     if not rels:
         return  # nothing saved yet, or nothing we can attribute
     if save_is_empty(root, rels):
-        # Found on the first box 2026-10-07: with the disk full,
+        # Found on the first console 2026-10-07: with the disk full,
         # RetroArch made Pepsiman.srm and couldn't write to it, and the
         # empty file went up as the save, ahead of the real one after.
         print(f"{rom_path}: save is empty, not uploaded", file=sys.stderr)
@@ -2492,9 +2492,9 @@ def cmd_save_push(system: str, rom_path: str, learn: bool = True) -> None:
     slot = SLOT
     newest = server_save(s, dev, entry["id"])
     if newest and not same_time(newest["updated_at"], entry.get("server_updated_at")):
-        # Another box pushed since this one last pulled. Keep both; never
+        # Another console pushed since this one last pulled. Keep both; never
         # silently overwrite. The copy here goes up beside it for a human,
-        # once per version of it: found on the first box 2026-10-06, the
+        # once per version of it: found on the first console 2026-10-06, the
         # 15-minute reconcile uploaded the same conflict copy every time.
         if mine.get("conflict_pushed") == digest:
             return
@@ -2523,7 +2523,7 @@ def cmd_save_push(system: str, rom_path: str, learn: bool = True) -> None:
     else:
         mine["conflict_pushed"] = digest
         toast("--kind", "alert", "Save kept beside a newer one",
-              f"{game_name(key, entry)}: another box saved since this one last loaded. RomM has both.")
+              f"{game_name(key, entry)}: another console saved since this one last loaded. RomM has both.")
     store_saves(saves)
 
 
@@ -2565,7 +2565,7 @@ def main() -> None:
     if cmd in SAVE_COMMANDS:
         # One save sync at a time per player: the 15-minute reconcile and
         # the push after a game can start in the same second. Found on the
-        # first box 2026-10-06: both uploaded the same save, and one read
+        # first console 2026-10-06: both uploaded the same save, and one read
         # saves.json while the other was writing it. Favorites too: the
         # timer's push and the session's sync share favorites.json.
         STATE.mkdir(parents=True, exist_ok=True)

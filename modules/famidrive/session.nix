@@ -1,7 +1,7 @@
 # Boot straight into ES-DE inside gamescope, with no display manager UI and no DE.
 # Steam is one entry on the menu, not the shell (base-os.md).
 #
-# With more than one player (famidrive.players, the guest counts), the box
+# With more than one player (famidrive.players, the guest counts), the console
 # starts on "Who's playing?" instead (pkgs/famidrive-picker, as greetd's
 # greeter), and quitting ES-DE (its Quit menu) comes back to it.
 { config, lib, pkgs, ... }:
@@ -17,7 +17,7 @@ let
     (lib.filterAttrs (appid: _: !steamGames.setIn cfg.steam.launchOptions appid) steamGames.plain);
 
   # famidrive-steam-config's settings, with a player's own launch options
-  # (by app id) over the box's. A box entry by the same game's name is
+  # (by app id) over the console's. An entry of the console's by the same game's name is
   # dropped, or both would reach the tool and the name's would win.
   steamSettings = own: lib.escapeShellArg (builtins.toJSON {
     inherit (cfg.steam) steamInput steamInputGames;
@@ -34,7 +34,7 @@ let
   });
   hasLane = l: lib.elem l cfg.lanes;
 
-  # True once this player has signed in to Steam on this box: Steam makes
+  # True once this player has signed in to Steam on this console: Steam makes
   # userdata/<account>/config/localconfig.vdf at the first sign-in, and
   # that's where famidrive-steam-config turns Guide off.
   steamSignedIn = pkgs.writeShellScript "famidrive-steam-signed-in" ''
@@ -72,7 +72,7 @@ let
   # Xbox pads through the kernel's driver (xpad, xpadneo), not SDL's own
   # Xbox HID driver, in "Who's playing?" and in everything a session
   # starts: Steam and its games, the emulators, famidrive-pads. Found on
-  # the first box 2026-10-22: an Elite Series 2 on Bluetooth (xpadneo,
+  # the first console 2026-10-22: an Elite Series 2 on Bluetooth (xpadneo,
   # which gives it the Xbox 360 pad's 045e:028e) did nothing in the
   # picker, Rocket League, Cyberpunk 2077, Black Ops Cold War, Fallout:
   # New Vegas or Melee, while ES-DE and Minecraft, which run with SDL's
@@ -86,7 +86,7 @@ let
     # pickers, Discord's screen share, links opened from apps) find
     # gamescope's, and start. xdg-desktop-portal 1.22 (NixOS 26.11) refuses
     # to start otherwise (Requisite=graphical-session.target). Found on the
-    # first box 2026-12-04: nothing ever reached that target, so the portal
+    # first console 2026-12-04: nothing ever reached that target, so the portal
     # failed on every start. famidrive-end-session stops it again.
     ${pkgs.systemd}/bin/systemctl --user import-environment DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE 2>/dev/null || true
     ${pkgs.dbus}/bin/dbus-update-activation-environment DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE 2>/dev/null || true
@@ -122,7 +122,7 @@ let
       done
       # Proton pins, Steam Input, launch options and Guide, written while Steam
       # isn't running (pkgs/famidrive-steam-config). A player's own launch
-      # options (their mods') go over the box's.
+      # options (their mods') go over the console's.
       case "$(id -un)" in
       ${lib.concatStrings (lib.mapAttrsToList (user: own: ''
         ${user}) steam_settings=${steamSettings own} ;;
@@ -143,7 +143,7 @@ let
       # Only once this player has signed in to Steam, though: before that
       # there's no localconfig.vdf to turn "Guide Button Focuses Steam"
       # off in, and a Steam with nobody signed in still hears the pads.
-      # Found on the second box 2026-10-14: Guide opened FamiDrive's menu,
+      # Found on the second console 2026-10-14: Guide opened FamiDrive's menu,
       # then Big Picture came up over it. Signing in goes through Steam
       # Settings (gamescope-fg starts Steam for it), and the next session
       # has the file.
@@ -160,7 +160,7 @@ let
       # reads them, then firmware into this player's emulators. By name,
       # from the system's PATH, not its store path: an agent fix then
       # doesn't count as a new session, and a switch doesn't restart the
-      # TV for it. Found on the first box 2026-10-06.
+      # TV for it. Found on the first console 2026-10-06.
       if [ -e "/etc/famidrive/romm/$(id -un).json" ]; then
         romm-agent gamelists || echo "famidrive-session: couldn't copy game lists" >&2
         # Their favorites, both ways with RomM's, while ES-DE isn't up to
@@ -171,13 +171,13 @@ let
           romm-agent avatar ${avatarDir} || echo "famidrive-session: couldn't fetch the RomM picture" >&2
         ''}
         ${lib.optionalString (cfg.systems ? switch) ''
-          # Before Eden ever starts: this player's profile, the same ID on each of their boxes.
+          # Before Eden ever starts: this player's profile, the same ID on each of their consoles.
           romm-agent eden-profile || echo "famidrive-session: couldn't set up the Eden profile" >&2
         ''}
         romm-agent firmware-install &
       fi
       # The library's Dolphin texture packs and Switch mods, for every
-      # player and the guest: they belong to the box, like the ROMs.
+      # player and the guest: they belong to the console, like the ROMs.
       ROMM_AGENT_CONFIG=/etc/famidrive/romm/library.json romm-agent textures \
         || echo "famidrive-session: couldn't link texture packs" >&2
       ${lib.optionalString (cfg.systems ? switch) ''
@@ -187,7 +187,7 @@ let
       ''}
     ''}
     ${lib.optionalString picker ''
-      # A fresh start for this player's audio. Found on the first box
+      # A fresh start for this player's audio. Found on the first console
       # 2026-10-06: after switching players, WirePlumber tried to open the
       # HDMI output while logind was still handing the TV over, gave up,
       # and left only "Dummy Output" (no sound) for the whole session.
@@ -222,7 +222,7 @@ let
     #
     # SDL_JOYSTICK_HIDAPI=0: ES-DE reads the pads through the kernel's
     # input devices, which the Guide menu grabs while it's open, not
-    # their raw HID ones, which it can't. Found on the first box
+    # their raw HID ones, which it can't. Found on the first console
     # 2026-10-17: with a DualShock 4 (ES-DE had its hidraw device open),
     # the d-pad moved between systems under the menu. famidrive-launch
     # puts the player's own setting back for the game, from
@@ -231,7 +231,7 @@ let
     SDL_JOYSTICK_HIDAPI=0 ${pkgs.gamescope-fg}/bin/gamescope-fg --frontend ${pkgs.es-de}/bin/es-de --no-splash || true
     # ES-DE closed: Quit ES-DE in its Quit menu (or Power off / Reboot,
     # which it has already asked for, or a crash). End the session cleanly:
-    # "Who's playing?" comes back, or on a one-player box, ES-DE.
+    # "Who's playing?" comes back, or on a one-player console, ES-DE.
     exec ${pkgs.famidrive-end-session}/bin/famidrive-end-session
   '';
 
@@ -249,7 +249,7 @@ let
   gamescopeCmd = lib.concatStringsSep " " ([
     # The programs.gamescope.capSysNice wrapper: with CAP_SYS_NICE,
     # gamescope composites on the GPU's high-priority queue, ahead of the
-    # game. Without it, found on the first box 2026-10-16: while
+    # game. Without it, found on the first console 2026-10-16: while
     # recording, gamescope copies every frame for the recording and waits
     # for the copy, and with Rocket League keeping the GPU busy that wait
     # behind the game cost frames on the TV and in the recording.
@@ -262,7 +262,7 @@ let
     # The wrapper's CAP_SYS_NICE is inherited by everything gamescope
     # starts, and bubblewrap (ES-DE's AppImage sandbox, Steam's FHS
     # sandbox) refuses to run with capabilities: "bwrap: Unexpected
-    # capabilities but not setuid" (first box, 2026-10-05). So the session
+    # capabilities but not setuid" (first console, 2026-10-05). So the session
     # starts without it.
     "${pkgs.util-linux}/bin/setpriv" "--inh-caps=-all" "--ambient-caps=-all" "--"
     "${famidriveSession}"
@@ -467,7 +467,7 @@ in
     type = types.bool;
     default = false;
     description = ''
-      Whether this box's TV does HDR. On: gamescope outputs HDR and Proton
+      Whether this console's TV does HDR. On: gamescope outputs HDR and Proton
       games are told they may use it. Off (the default): plain SDR, nothing
       to go wrong on a TV that doesn't support it.
     '';
@@ -480,7 +480,7 @@ in
       Variable refresh rate (FreeSync / HDMI VRR): the TV follows the
       game's frame rate. Smoother when a game dips below the refresh rate,
       but many TVs pulse in brightness when the frame rate is low or
-      uneven. Found on the first box 2026-10-05: Jackbox Party Pack 6
+      uneven. Found on the first console 2026-10-05: Jackbox Party Pack 6
       pulsed on the TV with it on. Off by default, like `hdr`: turn it on
       for a TV that handles it well.
     '';
@@ -496,7 +496,7 @@ in
       large on a 4K TV and one and a half times on a 1080p one. The
       pointer only shows when something needs it, such as the controller
       as a mouse over a game's setup window. A TV across the room needs
-      it larger than a desktop monitor does. Found on the first box
+      it larger than a desktop monitor does. Found on the first console
       2026-10-10: at its own size, the pointer was tiny on a 4K TV.
       `null` leaves it at the size programs ask for.
     '';
@@ -574,7 +574,7 @@ in
     };
 
     # Picking a player is the whole login: no password, the same as the
-    # one-player box's autologin. Only for greetd (the TV), only for
+    # one-player console's autologin. Only for greetd (the TV), only for
     # players (group famidrive), and checked before the password prompt.
     # Since 26.11 greetd's auth is a single substack of login's (where
     # pam_unix is), so this goes just before that.
@@ -648,7 +648,7 @@ in
             # starts it again when the session they sign in from ends.
             ExecCondition = toString steamSignedIn;
             # The same Steam settings the session writes, before this Steam
-            # starts too. Found on the first box 2026-10-13: another
+            # starts too. Found on the first console 2026-10-13: another
             # player's background Steam still had "Guide Button Focuses
             # Steam" on, heard Guide on the TV's pads (players are in the
             # input group) and played its sounds under FamiDrive's menu.
@@ -660,7 +660,7 @@ in
             # Asks Steam to quit, then waits for it: systemd sends SIGTERM
             # to whatever's left the moment ExecStop returns. By full path,
             # since systemd looks a command up in its own PATH, not
-            # Environment's. Found on the first box 2026-10-12: a bare
+            # Environment's. Found on the first console 2026-10-12: a bare
             # `steam` failed (203/EXEC), so Steam was killed mid-work
             # each time a player was picked, and the session's own Steam
             # that started a second later ignored every -applaunch.
@@ -685,7 +685,7 @@ in
       pulse.enable = true;
       # Full volume for a player's first time on an output, so the TV's
       # own remote is the volume control. WirePlumber's default is 40%.
-      # Found on the first box 2026-10-06: a new player's sound was much
+      # Found on the first console 2026-10-06: a new player's sound was much
       # quieter than the existing account's. Volumes changed later are
       # kept per player, as before.
       wireplumber.extraConfig.famidrive-volume."wireplumber.settings" = {

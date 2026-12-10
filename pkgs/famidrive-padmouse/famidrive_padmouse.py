@@ -3,7 +3,7 @@
 gamescope-fg runs this while Steam waits on a prompt over a launch (a
 game's EULA, a cloud save conflict, a CD key). Those are Steam client
 windows, made for a mouse: no controller navigation, and no keyboard focus
-to Tab through. Found on the first box 2026-10-07: GTA V Enhanced's EULA
+to Tab through. Found on the first console 2026-10-07: GTA V Enhanced's EULA
 could only be accepted with a mouse.
 
 While it runs, every connected pad also drives a virtual mouse and

@@ -2,7 +2,7 @@
 
     python3 usage_doc.py OPTIONS_JSON > docs/USAGE.md
 
-OPTIONS_JSON is what tests/default.nix writes from a box's options (name,
+OPTIONS_JSON is what tests/default.nix writes from a console's options (name,
 type, description, default, example, readOnly). The `usage-doc` check
 runs this and fails when USAGE.md differs, so the page can't drift from
 the options: change an option's description, not this page.
@@ -11,22 +11,22 @@ the options: change an option's description, not this page.
 import json
 import sys
 
-# Sections, in the order a new box is set up. An option goes in the
+# Sections, in the order a new console is set up. An option goes in the
 # first section whose prefix it starts with; anything new that matches
 # none lands in "Everything else" until it's given a place here.
 SECTIONS = [
-    ("The box", ["famidrive.enable", "famidrive.lanes", "famidrive.dataDir", "famidrive.localRoms"],
-     "What the box is: on or off, which kinds of games it carries, and where its shared library lives."),
+    ("The console", ["famidrive.enable", "famidrive.lanes", "famidrive.dataDir", "famidrive.localRoms"],
+     "What the console is: on or off, which kinds of games it carries, and where its shared library lives."),
     ("Players", ["famidrive.players", "famidrive.primaryPlayer", "famidrive.guest"],
      "Who plays. Each player is a Linux account and a RomM user of their own."),
     ("Servers", ["famidrive.endpoints"],
      "Your servers' addresses. None has a default: they're yours, not FamiDrive's. Each is only "
-     "read when the feature that uses it is on, so a box that doesn't use one doesn't set it."),
+     "read when the feature that uses it is on, so a console that doesn't use one doesn't set it."),
     ("RomM", ["famidrive.romm"],
      "The game library, firmware and console saves, from your own [RomM](https://github.com/rommapp/romm). "
-     "Optional: a box can also run from ROM folders already on it (`localRoms`)."),
+     "Optional: a console can also run from ROM folders already on it (`localRoms`)."),
     ("Hardware", ["famidrive.gpu"],
-     "The box's graphics card. AMD is tested, Intel should just work, Nvidia is untested."),
+     "The console's graphics card. AMD is tested, Intel should just work, Nvidia is untested."),
     ("TV and session", ["famidrive.display", "famidrive.session", "famidrive.cec", "famidrive.boot"],
      "The picture, and what happens to the TV on a rebuild."),
     ("Menu", ["famidrive.esde"], "ES-DE, the menu everything launches from."),
@@ -61,8 +61,8 @@ SECTIONS = [
      "Each player's home folder on the network (SMB), for changing the menu's music or copying "
      "recordings off from another computer."),
     ("Systems", ["famidrive.systems", "famidrive.dolphin"],
-     "The systems in ES-DE's menu. FamiDrive fills these in for every console it supports; most "
-     "boxes never set them."),
+     "The systems in ES-DE's menu. FamiDrive fills these in for every console it supports; a host "
+     "rarely sets them."),
 ]
 OTHER = ("Everything else", [], "")
 
@@ -100,8 +100,8 @@ def render(options):
     out = [
         "# Usage",
         "",
-        "Every option a box's `configuration.nix` can set, under `famidrive.`. For",
-        "setting up a box, start with [INSTALLATION.md](INSTALLATION.md).",
+        "Every option a console's `configuration.nix` can set, under `famidrive.`. For",
+        "setting up a console, start with [INSTALLATION.md](INSTALLATION.md).",
         "",
         "Options without a default have to be set when the feature that uses them",
         "is on; every other option is optional.",

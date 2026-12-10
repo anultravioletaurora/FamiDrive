@@ -277,7 +277,7 @@ def logo(system: str, rom: str) -> str | None:
 
 # RetroAchievements' stand-in for a dump it doesn't know: a game titled
 # "Unsupported Game Version (<the game>)", with one fake achievement of the
-# same name that unlocks at once. Found on the first box 2026-10-07 with
+# same name that unlocks at once. Found on the first console 2026-10-07 with
 # Melee: it showed as an unlock.
 UNSUPPORTED = re.compile(r"^Unsupported Game Version \((.*)\)$")
 

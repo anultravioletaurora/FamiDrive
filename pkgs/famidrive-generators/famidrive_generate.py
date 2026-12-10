@@ -11,7 +11,7 @@ SOURCE_DIR. Each placeholder's *content* is the launch ID that famidrive-launch
 hands to the real launcher. Its filename is the display name ES-DE shows.
 
 heroic writes the installed games of each STORE Heroic Games Launcher
-runs on this box (gog, epic, amazon) into that store's system folder
+runs on this console (gog, epic, amazon) into that store's system folder
 under ROMS_DIR: Epic's into the Epic system, GOG's and Amazon's into
 Desktop, one extension per store (.gog, .epic, .amazon). A store not
 named has its entries taken out: its games go through Lutris instead,
@@ -124,7 +124,7 @@ class HeroicGame(TypedDict, total=False):
 type HeroicArt = Literal["art_square", "art_cover", "art_background", "art_logo"]
 
 
-# Steam installs its own tools as apps too. Found on the first box
+# Steam installs its own tools as apps too. Found on the first console
 # 2026-10-05: Proton versions and the Linux runtimes showed up as games.
 STEAM_TOOLS = re.compile(r"^(Proton|Steam Linux Runtime|Steamworks Common Redistributables)\b")
 
@@ -378,7 +378,7 @@ STORE = "https://store.steampowered.com/api/appdetails?appids={appid}&l=english"
 CDN = ["https://shared.steamstatic.com/store_item_assets/steam/apps/{appid}/{name}",
        "https://cdn.cloudflare.steamstatic.com/steam/apps/{appid}/{name}"]
 # ES-DE's media folder -> Steam's library images, best first. Seen on
-# the first box 2026-10-07, Steam keeps them in
+# the first console 2026-10-07, Steam keeps them in
 # appcache/librarycache/<appid>/, either directly or each in a subfolder
 # named by a hash; older clients kept <appid>_<name> beside them. Newer
 # games' portrait cover is library_capsule.jpg.

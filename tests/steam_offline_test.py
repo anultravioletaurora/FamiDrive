@@ -13,7 +13,7 @@ from pathlib import Path
 
 SCRIPT = Path(sys.argv.pop(1))
 
-# Category lists as Steam has them for real games (first box, 2026-10-14).
+# Category lists as Steam has them for real games (first console, 2026-10-14).
 GAMES = {
     1091500: [2, 22, 23, 28, 29, 45, 46],          # Cyberpunk 2077
     1172380: [2, 22, 28, 29, 42, 43, 45, 46],      # STAR WARS Jedi: Fallen Order™

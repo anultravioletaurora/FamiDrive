@@ -1,4 +1,4 @@
-# The `famidrive` module: everything that makes a box a FamiDrive.
+# The `famidrive` module: everything that makes a console a FamiDrive.
 # Hosts only set options declared here; they never reach into submodules.
 { config, lib, pkgs, ... }:
 
@@ -34,9 +34,9 @@ let
         type = types.str;
         default = name;
         description = ''
-          Their RomM username. Their token is issued by this user, the box
+          Their RomM username. Their token is issued by this user, the console
           registers as one of this user's RomM devices, and their saves go
-          up under it. One owner across several boxes shares saves;
+          up under it. One owner across several consoles shares saves;
           different owners never do (multi-box.md "Per-user saves").
         '';
       };
@@ -50,8 +50,8 @@ let
       # gets a profile from the RomM agent before its first start, with an
       # ID derived from `owner`; an Eden that already has one is read
       # (profiles.dat, and the user Eden runs games as). Saves go to RomM
-      # without the ID and unpack under each box's own, so the same player
-      # can have different IDs on different boxes.
+      # without the ID and unpack under each console's own, so the same player
+      # can have different IDs on different consoles.
       edenProfileId = mkOption {
         type = types.nullOr types.str;
         default = null;
@@ -74,9 +74,9 @@ let
           FamiDrive switches it off. `null`: never.
         '';
       };
-      # Xenia's is derived from `owner`, never set by hand: if each box
+      # Xenia's is derived from `owner`, never set by hand: if each console
       # invented its own, one owner's saves wouldn't line up across their
-      # boxes (roms.md "Mapping saves to games").
+      # consoles (roms.md "Mapping saves to games").
       xeniaXuid = mkOption {
         type = types.str;
         readOnly = true;
@@ -110,7 +110,7 @@ let
     user = "guest";
     displayName = "Guest";
     owner = "guest";
-    tokenFile = null;   # no RomM: the guest's saves stay on this box
+    tokenFile = null;   # no RomM: the guest's saves stay on this console
     edenProfileId = null;
     xeniaXuid = "E000000000000000";
     controllerIdleMinutes = cfg.controllers.idleMinutes;
@@ -168,11 +168,11 @@ in
         }
       '';
       description = ''
-        Who plays on this box. Each player is their own Linux account and
+        Who plays on this console. Each player is their own Linux account and
         their own RomM user, so each has their own Steam login, saves,
         RetroAchievements and ES-DE favorites, while the ROMs, firmware and
-        controller setup are the box's and shared. With more than one
-        player (the guest counts), the box starts on a "Who's playing?"
+        controller setup are the console's and shared. With more than one
+        player (the guest counts), the console starts on a "Who's playing?"
         screen, and quitting ES-DE goes back to it.
       '';
     };
@@ -184,7 +184,7 @@ in
       defaultText = lib.literalMD "the only player, when there's one";
       example = "alice";
       description = ''
-        The box's main player. Their RomM token is the one the shared
+        The console's main player. Their RomM token is the one the shared
         library and firmware are pulled with, and it's whose PC saves sync
         (`pcSaves`). Needed once there's more than one player.
       '';
@@ -192,7 +192,7 @@ in
 
     guest.enable = mkEnableOption ''
       a Guest player on the "Who's playing?" screen, for anyone without
-      their own: every game on the box, their own saves kept on this box
+      their own: every game on the console, their own saves kept on this console
       only (no RomM), and Steam if they sign in to theirs'';
 
     lanes = mkOption {
@@ -201,7 +201,7 @@ in
       type = types.listOf (types.enum [ "roms" "steam" "stores" "minecraft" "heroic" "gog" ]);
       default = [ "roms" ];
       description = ''
-        Which launch lanes this box carries:
+        Which launch lanes this console carries:
 
         - `"roms"`: the consoles, through their emulators.
         - `"steam"`: each player's Steam library.
@@ -211,7 +211,7 @@ in
           Lutris system, Heroic's Epic games in the Epic system.
         - `"minecraft"`: Prism Launcher's instances, in Desktop.
 
-        An emulation-only box is `[ "roms" ]` and skips Steam, Proton,
+        An emulation-only console is `[ "roms" ]` and skips Steam, Proton,
         Lutris, Heroic and Prism entirely.
       '';
     };
@@ -222,9 +222,9 @@ in
         default = true;
         description = ''
           Pull the library, firmware and console saves from RomM. Off for a
-          box whose ROMs are already on local disk (`localRoms`) while the
+          console whose ROMs are already on local disk (`localRoms`) while the
           RomM agent is unproven: saves then stay local, exactly like before
-          FamiDrive. Also gates the per-box sops secret, so a box with this
+          FamiDrive. Also gates the per-console sops secret, so a console with this
           off needs no sops setup at all.
         '';
       };
@@ -233,16 +233,16 @@ in
         type = types.str;
         default = config.famidrive.endpoints.romm;
         defaultText = lib.literalExpression "config.famidrive.endpoints.romm";
-        description = "The RomM server this box uses. Set `endpoints.romm` instead; this is for a box that uses a different RomM than the rest.";
+        description = "The RomM server this console uses. Set `endpoints.romm` instead; this is for a console that uses a different RomM than the rest.";
       };
 
       collection = mkOption {
         type = types.nullOr types.str;
-        default = null;   # the whole library (every platform this box has a system for)
+        default = null;   # the whole library (every platform this console has a system for)
         example = "Living Room";
         description = ''
-          RomM collection this box mirrors locally, or null for everything.
-          What a box carries is managed in RomM's web UI, not here.
+          RomM collection this console mirrors locally, or null for everything.
+          What a console carries is managed in RomM's web UI, not here.
         '';
       };
 
@@ -251,9 +251,9 @@ in
         default = null;
         example = [ "ngc" "wii" ];
         description = ''
-          RomM platforms (their slugs, as in RomM's URLs) this box mirrors,
+          RomM platforms (their slugs, as in RomM's URLs) this console mirrors,
           or null for every platform it has a system for. Works with
-          `collection`: both set, a box gets that collection's games on
+          `collection`: both set, a console gets that collection's games on
           these platforms.
         '';
       };
@@ -284,21 +284,21 @@ in
         type = types.listOf types.str;
         default = lib.unique (lib.filter (s: s != null)
           (lib.mapAttrsToList (_: s: s.rommPlatform) config.famidrive.systems));
-        defaultText = lib.literalMD "every RomM platform this box has a system for";
+        defaultText = lib.literalMD "every RomM platform this console has a system for";
         description = "RomM platform slugs whose firmware gets pulled. A platform with none in RomM costs one empty request.";
       };
     };
 
-    # ROMs that already live on this box, outside dataDir: system -> folder.
+    # ROMs that already live on this console, outside dataDir: system -> folder.
     # Each becomes a symlink at dataDir/roms/<system>, so ES-DE and
-    # famidrive-launch can't tell them from pulled ones. This is how a box that
+    # famidrive-launch can't tell them from pulled ones. This is how a console that
     # predates FamiDrive keeps its library without downloading it again.
     localRoms = mkOption {
       type = types.attrsOf types.str;
       default = { };
       example = { gc = "/srv/roms/gamecube"; };
       description = ''
-        ROM folders already on this box, by system. Every player has to be
+        ROM folders already on this console, by system. Every player has to be
         able to read them: group `famidrive` (every player is in it) with
         read access all the way down, or readable by everyone.
       '';
@@ -331,7 +331,7 @@ in
     # Steam, the Xbox controller driver and others are unfree.
     nixpkgs.config.allowUnfree = true;
 
-    # Every box, for troubleshooting and editing sops secrets from the
+    # Every console, for troubleshooting and editing sops secrets from the
     # console: an editor, fastfetch for a quick look at the hardware, lspci
     # (pciutils) for what the GPU and other cards are, and
     # the tools famidrive's own packages are built on.
@@ -345,14 +345,14 @@ in
 
     # Housekeeping, so the system disk doesn't fill up with old builds.
     # Defaults: a host sets any of these to change them. Found on the first
-    # box 2026-10-06: the system disk reached 99% with every generation
+    # console 2026-10-06: the system disk reached 99% with every generation
     # since the move kept.
     nix.gc = {
       automatic = lib.mkDefault true;
       dates = lib.mkDefault "weekly";
       # Two weeks of generations to roll back to, and nothing older.
       options = lib.mkDefault "--delete-older-than 14d";
-      persistent = lib.mkDefault true;   # catch up after the box was off
+      persistent = lib.mkDefault true;   # catch up after the console was off
     };
     # Identical files in the store stored once.
     nix.optimise.automatic = lib.mkDefault true;
@@ -365,7 +365,7 @@ in
 
     assertions = [{
       assertion = cfg.players != { };
-      message = "famidrive.players: list at least one player (the box's main user).";
+      message = "famidrive.players: list at least one player (the console's main user).";
     } {
       assertion = cfg.primaryPlayer == null || cfg.players ? ${toString cfg.primaryPlayer};
       message = "famidrive.primaryPlayer: \"${toString cfg.primaryPlayer}\" isn't in famidrive.players.";

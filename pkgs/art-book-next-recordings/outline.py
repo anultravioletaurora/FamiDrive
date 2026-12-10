@@ -5,7 +5,7 @@
 The outline schemes' art is a slanted band of the system's color with a
 white doodle on it. The theme has none for recordings, and its fallback
 is a blue band with a controller on it, the same as Controllers', so the
-two looked alike (first box, 2026-10-16). This is that band in a light
+two looked alike (first console, 2026-10-16). This is that band in a light
 red, with a record button (a ring around a dot) in place of the
 controller, in the doodle's white and about where it sits.
 """

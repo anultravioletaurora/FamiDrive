@@ -1,15 +1,15 @@
 """famidrive-hardware [check CONFIGURED]
 
-Which graphics cards this box has, read from the PCI bus (sysfs), and
+Which graphics cards this console has, read from the PCI bus (sysfs), and
 the famidrive.gpu setting that suits them.
 
     famidrive-hardware            list the cards and the setting to use
-    famidrive-hardware check X    at boot: warn when the box is set to X
+    famidrive-hardware check X    at boot: warn when the console is set to X
                                   but has a card X doesn't drive
                                   (an Nvidia card without "nvidia")
 
-AMD and Intel cards both use Mesa, which every box has, so "auto" drives
-them; only Nvidia's driver has to be chosen when the box is built.
+AMD and Intel cards both use Mesa, which every console has, so "auto" drives
+them; only Nvidia's driver has to be chosen when the console is built.
 """
 
 import os
@@ -53,7 +53,7 @@ def cmd_check(configured: str) -> int:
     found = gpus()
     vendors = {v for _, v in found}
     if "nvidia" in vendors and configured != "nvidia":
-        print('famidrive-hardware: this box has an Nvidia card, but famidrive.gpu is not "nvidia", '
+        print('famidrive-hardware: this console has an Nvidia card, but famidrive.gpu is not "nvidia", '
               'so it has no Nvidia driver. Set famidrive.gpu = "nvidia"; in configuration.nix and rebuild.',
               file=sys.stderr)
         return 1
@@ -68,7 +68,7 @@ def main() -> None:
     if not args:
         cmd_list()
     elif args[0] == "check" and len(args) == 2:
-        # A mismatch is reported, not fatal: the box still boots.
+        # A mismatch is reported, not fatal: the console still boots.
         cmd_check(args[1])
     else:
         print(__doc__)

@@ -1,7 +1,7 @@
 # Usage
 
-Every option a box's `configuration.nix` can set, under `famidrive.`. For
-setting up a box, start with [INSTALLATION.md](INSTALLATION.md).
+Every option a console's `configuration.nix` can set, under `famidrive.`. For
+setting up a console, start with [INSTALLATION.md](INSTALLATION.md).
 
 Options without a default have to be set when the feature that uses them
 is on; every other option is optional.
@@ -13,7 +13,7 @@ is on; every other option is optional.
 
 ## Contents
 
-- [The box](#the-box)
+- [The console](#the-console)
 - [Players](#players)
 - [Servers](#servers)
 - [RomM](#romm)
@@ -39,9 +39,9 @@ is on; every other option is optional.
 - [Systems](#systems)
 - [Everything else](#everything-else)
 
-## The box
+## The console
 
-What the box is: on or off, which kinds of games it carries, and where its shared library lives.
+What the console is: on or off, which kinds of games it carries, and where its shared library lives.
 
 ### `famidrive.dataDir`
 
@@ -60,7 +60,7 @@ Whether to enable FamiDrive.
 
 ### `famidrive.lanes`
 
-Which launch lanes this box carries:
+Which launch lanes this console carries:
 
 - `"roms"`: the consoles, through their emulators.
 - `"steam"`: each player's Steam library.
@@ -70,7 +70,7 @@ Which launch lanes this box carries:
   Lutris system, Heroic's Epic games in the Epic system.
 - `"minecraft"`: Prism Launcher's instances, in Desktop.
 
-An emulation-only box is `[ "roms" ]` and skips Steam, Proton,
+An emulation-only console is `[ "roms" ]` and skips Steam, Proton,
 Lutris, Heroic and Prism entirely.
 
 - **Type:** list of (one of "roms", "steam", "stores", "minecraft", "heroic", "gog")
@@ -84,7 +84,7 @@ Lutris, Heroic and Prism entirely.
 
 ### `famidrive.localRoms`
 
-ROM folders already on this box, by system. Every player has to be
+ROM folders already on this console, by system. Every player has to be
 able to read them: group `famidrive` (every player is in it) with
 read access all the way down, or readable by everyone.
 
@@ -105,7 +105,7 @@ Who plays. Each player is a Linux account and a RomM user of their own.
 ### `famidrive.guest.enable`
 
 Whether to enable a Guest player on the "Who's playing?" screen, for anyone without
-their own: every game on the box, their own saves kept on this box
+their own: every game on the console, their own saves kept on this console
 only (no RomM), and Steam if they sign in to theirs.
 
 - **Type:** boolean
@@ -114,11 +114,11 @@ only (no RomM), and Steam if they sign in to theirs.
 
 ### `famidrive.players`
 
-Who plays on this box. Each player is their own Linux account and
+Who plays on this console. Each player is their own Linux account and
 their own RomM user, so each has their own Steam login, saves,
 RetroAchievements and ES-DE favorites, while the ROMs, firmware and
-controller setup are the box's and shared. With more than one
-player (the guest counts), the box starts on a "Who's playing?"
+controller setup are the console's and shared. With more than one
+player (the guest counts), the console starts on a "Who's playing?"
 screen, and quitting ES-DE goes back to it.
 
 - **Type:** attribute set of (submodule)
@@ -333,7 +333,7 @@ its `mods`. null: FamiDrive's own for the games it knows
 ### `famidrive.players.<name>.nexusmods.games.<name>.launchOptions`
 
 The game's launch options in Steam while it's modded, for this
-player only, over the box's. null: the box's (`steam.launchOptions`,
+player only, over the console's. null: the console's (`steam.launchOptions`,
 or FamiDrive's own for the game). A Steam game only; set back
 when the game is taken out.
 
@@ -381,7 +381,7 @@ gamescope's `--mangoapp`. Takes effect at the player's next
 session.
 
 - **Type:** null or boolean
-- **Default:** the box's (`famidrive.overlays`)
+- **Default:** the console's (`famidrive.overlays`)
 
 ### `famidrive.players.<name>.overlays.performance.layout`
 
@@ -389,14 +389,14 @@ session.
 line, a bar along the edge it's placed at.
 
 - **Type:** null or one of "column", "row"
-- **Default:** the box's (`famidrive.overlays`)
+- **Default:** the console's (`famidrive.overlays`)
 
 ### `famidrive.players.<name>.overlays.performance.position`
 
 Where the performance overlay shows up.
 
 - **Type:** null or one of "top-left", "top-center", "top-right", "middle-left", "middle-right", "bottom-left", "bottom-center", "bottom-right"
-- **Default:** the box's (`famidrive.overlays`)
+- **Default:** the console's (`famidrive.overlays`)
 
 ### `famidrive.players.<name>.overlays.performance.settings`
 
@@ -405,7 +405,7 @@ FamiDrive's: `true` turns one on, `false` off, anything else is
 its value. For example `{ font_size = 20; background_alpha = 0.2; }`.
 
 - **Type:** null or (attribute set of (boolean or signed integer or floating point number or string))
-- **Default:** the box's (`famidrive.overlays`)
+- **Default:** the console's (`famidrive.overlays`)
 
 ### `famidrive.players.<name>.overlays.performance.show`
 
@@ -415,7 +415,7 @@ percent), `"cpu_temp"` and `"gpu_temp"`, `"ram"` and `"vram"`
 (memory and graphics memory in use).
 
 - **Type:** null or (list of (one of "cpu", "cpu_temp", "fps", "frametime", "gpu", "gpu_temp", "ram", "vram"))
-- **Default:** the box's (`famidrive.overlays`)
+- **Default:** the console's (`famidrive.overlays`)
 
 ### `famidrive.players.<name>.overlays.toasts.hide`
 
@@ -425,14 +425,14 @@ and other background work), `"achievement"` (RetroAchievements
 unlocks). Toasts are always on; this is how to quiet some.
 
 - **Type:** null or (list of (one of "notice", "alert", "progress", "achievement"))
-- **Default:** the box's (`famidrive.overlays`)
+- **Default:** the console's (`famidrive.overlays`)
 
 ### `famidrive.players.<name>.overlays.toasts.position`
 
 Where toasts show up.
 
 - **Type:** null or one of "top-left", "top-center", "top-right", "middle-left", "middle-right", "bottom-left", "bottom-center", "bottom-right"
-- **Default:** the box's (`famidrive.overlays`)
+- **Default:** the console's (`famidrive.overlays`)
 
 ### `famidrive.players.<name>.overlays.voice.enable`
 
@@ -441,21 +441,21 @@ channel and who's talking. Not drawn yet: turning this on saves
 the setting, nothing more, until #168's overlay daemon exists.
 
 - **Type:** null or boolean
-- **Default:** the box's (`famidrive.overlays`)
+- **Default:** the console's (`famidrive.overlays`)
 
 ### `famidrive.players.<name>.overlays.voice.hideWhenIdle`
 
 Hidden entirely when nobody's talking.
 
 - **Type:** null or boolean
-- **Default:** the box's (`famidrive.overlays`)
+- **Default:** the console's (`famidrive.overlays`)
 
 ### `famidrive.players.<name>.overlays.voice.position`
 
 Where it shows up.
 
 - **Type:** null or one of "top-left", "top-center", "top-right", "middle-left", "middle-right", "bottom-left", "bottom-center", "bottom-right"
-- **Default:** the box's (`famidrive.overlays`)
+- **Default:** the console's (`famidrive.overlays`)
 
 ### `famidrive.players.<name>.overlays.voice.show`
 
@@ -464,13 +464,13 @@ What it shows: `"members"` (everyone in the channel),
 player's own mute and deafen state).
 
 - **Type:** null or (list of (one of "members", "speaking", "self"))
-- **Default:** the box's (`famidrive.overlays`)
+- **Default:** the console's (`famidrive.overlays`)
 
 ### `famidrive.players.<name>.owner`
 
-Their RomM username. Their token is issued by this user, the box
+Their RomM username. Their token is issued by this user, the console
 registers as one of this user's RomM devices, and their saves go
-up under it. One owner across several boxes shares saves;
+up under it. One owner across several consoles shares saves;
 different owners never do (multi-box.md "Per-user saves").
 
 - **Type:** string
@@ -522,7 +522,7 @@ an account made in RPCS3 under another name goes here.
 
 A file with their SMB password, readable by root, set as
 their password at each boot. Unset, they set one once on the
-box with `sudo smbpasswd -a <user>`. Samba keeps its own
+console with `sudo smbpasswd -a <user>`. Samba keeps its own
 passwords: it can't check their Linux one.
 
 - **Type:** null or absolute path
@@ -573,7 +573,7 @@ The game's BepInExPack on Thunderstore, by Author-Name-Version.
 
 The game's launch options in Steam that load BepInEx, for this
 player only: a Windows game under Proton needs the winhttp
-override above. null: the box's (`steam.launchOptions`). Set
+override above. null: the console's (`steam.launchOptions`). Set
 back when the game is taken out.
 
 - **Type:** null or string
@@ -649,7 +649,7 @@ PipeWire already picked.
 
 ### `famidrive.primaryPlayer`
 
-The box's main player. Their RomM token is the one the shared
+The console's main player. Their RomM token is the one the shared
 library and firmware are pulled with, and it's whose PC saves sync
 (`pcSaves`). Needed once there's more than one player.
 
@@ -659,7 +659,7 @@ library and firmware are pulled with, and it's whose PC saves sync
 
 ## Servers
 
-Your servers' addresses. None has a default: they're yours, not FamiDrive's. Each is only read when the feature that uses it is on, so a box that doesn't use one doesn't set it.
+Your servers' addresses. None has a default: they're yours, not FamiDrive's. Each is only read when the feature that uses it is on, so a console that doesn't use one doesn't set it.
 
 ### `famidrive.endpoints.dolphinTraversal`
 
@@ -693,7 +693,7 @@ The Eden room server's port.
 
 ### `famidrive.endpoints.jellyfin`
 
-Jellyfin's public URL, the same from every box on or off the LAN.
+Jellyfin's public URL, the same from every console on or off the LAN.
 
 - **Type:** string
 - **Default:** none; required when used
@@ -709,7 +709,7 @@ RetroArch netplay relay (its MITM tunnel server), host and port.
 
 ### `famidrive.endpoints.romm`
 
-RomM base URL, over HTTPS (behind a reverse proxy) so boxes off the LAN can reach it.
+RomM base URL, over HTTPS (behind a reverse proxy) so consoles off the LAN can reach it.
 
 - **Type:** string
 - **Default:** none; required when used
@@ -733,12 +733,12 @@ Xenia web services (Xbox 360 online), a plain REST API behind the reverse proxy.
 
 ## RomM
 
-The game library, firmware and console saves, from your own [RomM](https://github.com/rommapp/romm). Optional: a box can also run from ROM folders already on it (`localRoms`).
+The game library, firmware and console saves, from your own [RomM](https://github.com/rommapp/romm). Optional: a console can also run from ROM folders already on it (`localRoms`).
 
 ### `famidrive.romm.collection`
 
-RomM collection this box mirrors locally, or null for everything.
-What a box carries is managed in RomM's web UI, not here.
+RomM collection this console mirrors locally, or null for everything.
+What a console carries is managed in RomM's web UI, not here.
 
 - **Type:** null or string
 - **Default:** `null`
@@ -747,9 +747,9 @@ What a box carries is managed in RomM's web UI, not here.
 ### `famidrive.romm.enable`
 
 Pull the library, firmware and console saves from RomM. Off for a
-box whose ROMs are already on local disk (`localRoms`) while the
+console whose ROMs are already on local disk (`localRoms`) while the
 RomM agent is unproven: saves then stay local, exactly like before
-FamiDrive. Also gates the per-box sops secret, so a box with this
+FamiDrive. Also gates the per-console sops secret, so a console with this
 off needs no sops setup at all.
 
 - **Type:** boolean
@@ -760,13 +760,13 @@ off needs no sops setup at all.
 RomM platform slugs whose firmware gets pulled. A platform with none in RomM costs one empty request.
 
 - **Type:** list of string
-- **Default:** every RomM platform this box has a system for
+- **Default:** every RomM platform this console has a system for
 
 ### `famidrive.romm.platforms`
 
-RomM platforms (their slugs, as in RomM's URLs) this box mirrors,
+RomM platforms (their slugs, as in RomM's URLs) this console mirrors,
 or null for every platform it has a system for. Works with
-`collection`: both set, a box gets that collection's games on
+`collection`: both set, a console gets that collection's games on
 these platforms.
 
 - **Type:** null or (list of string)
@@ -791,19 +791,19 @@ own save slots; saves uploaded to RomM by hand are left alone.
 
 ### `famidrive.romm.url`
 
-The RomM server this box uses. Set `endpoints.romm` instead; this is for a box that uses a different RomM than the rest.
+The RomM server this console uses. Set `endpoints.romm` instead; this is for a console that uses a different RomM than the rest.
 
 - **Type:** string
 - **Default:** `config.famidrive.endpoints.romm`
 
 ## Hardware
 
-The box's graphics card. AMD is tested, Intel should just work, Nvidia is untested.
+The console's graphics card. AMD is tested, Intel should just work, Nvidia is untested.
 
 ### `famidrive.gpu`
 
-The box's graphics card, for its drivers. `famidrive-hardware` on
-the box lists its cards and the setting to use.
+The console's graphics card, for its drivers. `famidrive-hardware` on
+the console lists its cards and the setting to use.
 
 - `"auto"` (the default): AMD and Intel cards, both through Mesa,
   plus Intel's video decoder for Kodi. Nothing to choose for either.
@@ -827,7 +827,7 @@ The picture, and what happens to the TV on a rebuild.
 Boot with Secure Boot on, through Limine. Fortnite's anti-cheat
 needs Secure Boot. Limine takes the place of systemd-boot or GRUB
 as the boot menu, and still lists generations to roll back to. It
-is signed with keys sbctl makes on the box (in `/var/lib/sbctl`),
+is signed with keys sbctl makes on the console (in `/var/lib/sbctl`),
 and it checks each generation's kernel and initrd against hashes
 in its signed config. Needs a UEFI PC.
 
@@ -849,7 +849,7 @@ Intel, or both for `"auto"`), so the boot screen is drawn at the
 TV's own resolution from the start. Without it, the boot screen
 starts on the firmware's low-resolution framebuffer, scaled up
 by `famidrive.display.scale`, until the driver loads from the
-system disk. Found on both test boxes 2026-10-10: a blocky
+system disk. Found on both test consoles 2026-10-10: a blocky
 spinner for the first 13 seconds. Costs a larger initrd (the
 driver and its firmware).
 
@@ -858,7 +858,7 @@ driver and its firmware).
 
 ### `famidrive.boot.splash.enable`
 
-Whether to enable a boot screen (Plymouth) in place of console text while the box starts.
+Whether to enable a boot screen (Plymouth) in place of the kernel's text while the console starts.
 
 - **Type:** boolean
 - **Default:** `true`
@@ -901,7 +901,7 @@ The mouse pointer's size, as the screen height it's drawn for
 large on a 4K TV and one and a half times on a 1080p one. The
 pointer only shows when something needs it, such as the controller
 as a mouse over a game's setup window. A TV across the room needs
-it larger than a desktop monitor does. Found on the first box
+it larger than a desktop monitor does. Found on the first console
 2026-10-10: at its own size, the pointer was tiny on a 4K TV.
 `null` leaves it at the size programs ask for.
 
@@ -911,7 +911,7 @@ it larger than a desktop monitor does. Found on the first box
 
 ### `famidrive.display.hdr`
 
-Whether this box's TV does HDR. On: gamescope outputs HDR and Proton
+Whether this console's TV does HDR. On: gamescope outputs HDR and Proton
 games are told they may use it. Off (the default): plain SDR, nothing
 to go wrong on a TV that doesn't support it.
 
@@ -951,7 +951,7 @@ a 4K TV (rounding to 2 for Plymouth); use 1 on a 1080p one.
 Variable refresh rate (FreeSync / HDMI VRR): the TV follows the
 game's frame rate. Smoother when a game dips below the refresh rate,
 but many TVs pulse in brightness when the frame rate is low or
-uneven. Found on the first box 2026-10-05: Jackbox Party Pack 6
+uneven. Found on the first console 2026-10-05: Jackbox Party Pack 6
 pulsed on the TV with it on. Off by default, like `hdr`: turn it on
 for a TV that handles it well.
 
@@ -1082,7 +1082,7 @@ would use, so switching a game between the two keeps it.
 ### `famidrive.switch.ryujinx.memory`
 
 The memory Ryujinx gives the Switch it emulates. A real Switch has
-4 GiB; modded games need more. Found on the first box 2026-10-07:
+4 GiB; modded games need more. Found on the first console 2026-10-07:
 Smash Ultimate with HewDraw Remix and all its DLC ran out at 4 GiB
 (`MapPhysicalMemory() = LimitReached` in Ryujinx's log) and crashed
 on the character select screen. HDR's own guides ask for 8 GiB.
@@ -1108,7 +1108,7 @@ How controllers reach the emulators. Per-controller results are in [CONTROLLERS.
 
 A Controllers system with "Pair a Controller" (always first), and a
 "Forget" entry for each paired controller: Bluetooth pairing from
-the couch, with no SSH. The entries appear only on a box with a
+the couch, with no SSH. The entries appear only on a console with a
 Bluetooth adapter (ES-DE hides a system with nothing in it).
 
 - **Type:** boolean
@@ -1129,7 +1129,7 @@ layouts differ from an Xbox-style pad's.
 
 On the N64 (RetroArch's Mupen64Plus-Next), "labels" puts the N64's
 B on the pad's B and the C button that was there on X. Found on the
-first box 2026-10-06: Mario Party 3's dialog skipped ahead on X.
+first console 2026-10-06: Mario Party 3's dialog skipped ahead on X.
 
 In Eden this applies to the pads FamiDrive knows (see
 `gamecube.ports`) once Eden has set one up; other pads keep Eden's
@@ -1183,7 +1183,7 @@ switches it off, to save its battery. A toast says so a minute
 before; pressing anything keeps it on. `null`: never. A player can
 set their own with `players.<name>.controllerIdleMinutes`; the guest
 gets this one. Controllers on a 2.4 GHz dongle or USB can't be
-switched off by the box, and keep their own sleep timer.
+switched off by the console, and keep their own sleep timer.
 
 - **Type:** null or (positive integer, meaning >0)
 - **Default:** `10`
@@ -1194,7 +1194,7 @@ switched off by the box, and keep their own sleep timer.
 USB ids (vendor:product) of instrument adapters: guitars and drums
 for rhythm games. Clone Hero and YARG see them; Steam games and
 SuperTux don't, since SDL takes any of them for a game controller,
-and one plugged in first became player 1. Found on the first box
+and one plugged in first became player 1. Found on the first console
 2026-10-09: Call of Duty: WWII read the guitar adapter instead of
 the 8BitDo. The default is raphnet's WUSBMote (Wii guitars and
 drums).
@@ -1230,7 +1230,7 @@ Hand a Bluetooth adapter to the emulated Wii entirely, as a real
 Wii's Bluetooth chip. The most faithful way to use real remotes
 (pairing is remembered, as on a Wii), but it needs an adapter
 Dolphin supports, and that adapter is then of no use to anything
-else on the box, so it should be a second one. Untested.
+else on the console, so it should be a second one. Untested.
 
 - **Type:** boolean
 - **Default:** `false`
@@ -1303,7 +1303,7 @@ Xbox layout, rumble (the triggers' motors too) and the Elite's
 paddle profiles. Without it the kernel's generic HID driver takes
 them, with buttons in another order and often no rumble.
 
-Harmless on a box without Bluetooth, and with the Xbox Wireless
+Harmless on a console without Bluetooth, and with the Xbox Wireless
 Adapter (`xboxWirelessAdapter`): that's a different driver for a
 different connection.
 
@@ -1459,7 +1459,7 @@ GOG, Epic, Amazon, Battle.net, EA, Ubisoft and Humble Bundle (`lanes` has `"stor
 ### `famidrive.stores.amazon`
 
 What runs Amazon games: `"lutris"` or `"heroic"`,
-or `null` for none. Only on a box whose `lanes` has `"stores"`.
+or `null` for none. Only on a console whose `lanes` has `"stores"`.
 
 - **Type:** null or one of "lutris", "heroic"
 - **Default:** `"lutris"`
@@ -1467,7 +1467,7 @@ or `null` for none. Only on a box whose `lanes` has `"stores"`.
 ### `famidrive.stores.battlenet`
 
 What runs Battle.net games: `"lutris"`,
-or `null` for none. Only on a box whose `lanes` has `"stores"`.
+or `null` for none. Only on a console whose `lanes` has `"stores"`.
 
 - **Type:** null or value "lutris" (singular enum)
 - **Default:** `"lutris"`
@@ -1475,7 +1475,7 @@ or `null` for none. Only on a box whose `lanes` has `"stores"`.
 ### `famidrive.stores.ea`
 
 What runs EA games: `"lutris"`,
-or `null` for none. Only on a box whose `lanes` has `"stores"`.
+or `null` for none. Only on a console whose `lanes` has `"stores"`.
 
 - **Type:** null or value "lutris" (singular enum)
 - **Default:** `"lutris"`
@@ -1483,7 +1483,7 @@ or `null` for none. Only on a box whose `lanes` has `"stores"`.
 ### `famidrive.stores.epic`
 
 What runs Epic Games Store games: `"heroic"` or `"lutris"`,
-or `null` for none. Only on a box whose `lanes` has `"stores"`.
+or `null` for none. Only on a console whose `lanes` has `"stores"`.
 
 - **Type:** null or one of "heroic", "lutris"
 - **Default:** `"heroic"`
@@ -1491,7 +1491,7 @@ or `null` for none. Only on a box whose `lanes` has `"stores"`.
 ### `famidrive.stores.gog`
 
 What runs GOG games: `"lutris"` or `"heroic"`,
-or `null` for none. Only on a box whose `lanes` has `"stores"`.
+or `null` for none. Only on a console whose `lanes` has `"stores"`.
 
 - **Type:** null or one of "lutris", "heroic"
 - **Default:** `"lutris"`
@@ -1499,7 +1499,7 @@ or `null` for none. Only on a box whose `lanes` has `"stores"`.
 ### `famidrive.stores.humble`
 
 What runs Humble Bundle games: `"lutris"`,
-or `null` for none. Only on a box whose `lanes` has `"stores"`.
+or `null` for none. Only on a console whose `lanes` has `"stores"`.
 
 - **Type:** null or value "lutris" (singular enum)
 - **Default:** `"lutris"`
@@ -1507,7 +1507,7 @@ or `null` for none. Only on a box whose `lanes` has `"stores"`.
 ### `famidrive.stores.ubisoft`
 
 What runs Ubisoft Connect games: `"lutris"`,
-or `null` for none. Only on a box whose `lanes` has `"stores"`.
+or `null` for none. Only on a console whose `lanes` has `"stores"`.
 
 - **Type:** null or value "lutris" (singular enum)
 - **Default:** `"lutris"`
@@ -1518,16 +1518,16 @@ What Easy Anti-Cheat v2 on Linux needs, for Fortnite: CachyOS's signed kernel an
 
 ### `famidrive.antiCheat.enable`
 
-Set the box up for Easy Anti-Cheat v2 on Linux, which Fortnite
-uses. The box then boots CachyOS's EAC kernel through CachyOS's
+Set the console up for Easy Anti-Cheat v2 on Linux, which Fortnite
+uses. The console then boots CachyOS's EAC kernel through CachyOS's
 signed systemd-boot, both as CachyOS ships them: EAC only
-accepts a boot signed with keys Epic trusts, and the box's own
+accepts a boot signed with keys Epic trusts, and the console's own
 Secure Boot keys aren't. systemd-boot takes Limine's place as the
 boot menu, and still lists generations to roll back to.
 
 It needs Secure Boot (`famidrive.boot.secureBoot.enable`) set up
 first: rebuilding adds CachyOS's CA to the firmware's db with
-the box's own keys, beside them. It also turns on what else EAC
+the console's own keys, beside them. It also turns on what else EAC
 checks for: kernel lockdown at "integrity", module signatures
 enforced, the BPF LSM, kexec loading off, the IOMMU translating
 (not passing through), Flatpak (EAC's installer gets out of the
@@ -1559,7 +1559,7 @@ Whether to enable Jellyfin MPV Shim as a Media entry in ES-DE.
 
 ### `famidrive.media.jellyfin.server`
 
-Public Jellyfin hostname, the same from every box on or off the LAN.
+Public Jellyfin hostname, the same from every console on or off the LAN.
 Pre-filled into the shim's sign-in form (a small patch in the flake
 overlay), so first launch is just "Use Quick Connect" and a code. The
 shim keeps its own login token afterwards; nothing secret is here.
@@ -1589,13 +1589,13 @@ Whether to enable Kodi as a Media entry in ES-DE, with Jellyfin through JellyCon
 
 ### `famidrive.media.kodi.sources`
 
-This box's own media folders, in every player's Kodi library:
+This console's own media folders, in every player's Kodi library:
 named sources, set to their content with Kodi's TMDB scrapers,
 and scanned each time Kodi starts, so new files turn up on their
 own. A folder that isn't there (an unplugged drive) is skipped.
 
 Mount the drive in the host's config, readable by every player,
-and with `nofail` so the box still boots without it:
+and with `nofail` so the console still boots without it:
 
     fileSystems."/media" = {
       device = "/dev/disk/by-label/media";
@@ -1631,7 +1631,7 @@ What the folder holds, so Kodi knows how to scan it (its "Set content").
 
 ### `famidrive.media.kodi.sources.<name>.path`
 
-A folder on this box, usually on an external drive the host mounts.
+A folder on this console, usually on an external drive the host mounts.
 
 - **Type:** string
 - **Default:** none; required when used
@@ -1682,14 +1682,14 @@ Songs added by hand go in `clonehero/local` on the library disk
 The RomM entry each player's Clone Hero scores and profiles are
 saved under, by name. RomM keeps saves only for games in its
 library, so add one by hand, with "Add Physical Game" (no file
-needed). null keeps scores on this box only.
+needed). null keeps scores on this console only.
 
 - **Type:** null or string
 - **Default:** `"Clone Hero"`
 
 ### `famidrive.cloneHero.sharedBindings`
 
-Controller bindings are the box's: when anyone binds a guitar (or
+Controller bindings are the console's: when anyone binds a guitar (or
 rebinds one) and exits Clone Hero, every player gets the same
 bindings the next time it starts. They're kept on the library disk
 (clonehero/bindings). false leaves each player's own.
@@ -1699,7 +1699,7 @@ bindings the next time it starts. They're kept on the library disk
 
 ### `famidrive.cloneHero.songs`
 
-Charts for every player on this box, in Clone Hero and in YARG
+Charts for every player on this console, in Clone Hero and in YARG
 (`famidrive.yarg`), by name (the file's name) and
 Chorus Encore md5 (enchor.us: a chart's download is
 files.enchor.us/<md5>.sng). Downloaded to the library disk at boot
@@ -1729,7 +1729,7 @@ YARG (Yet Another Rhythm Game), in the Desktop system, playing the same songs as
 ### `famidrive.yarg.enable`
 
 Whether to enable YARG (Yet Another Rhythm Game), in ES-DE's Desktop system: guitar,
-bass, drums, keys and vocals, with the box's Clone Hero songs
+bass, drums, keys and vocals, with the console's Clone Hero songs
 (`cloneHero.songs`).
 
 - **Type:** boolean
@@ -1741,7 +1741,7 @@ bass, drums, keys and vocals, with the box's Clone Hero songs
 The RomM entry each player's YARG scores and profiles are saved
 under, by name. RomM keeps saves only for games in its library, so
 add one by hand, with "Add Physical Game" (no file needed), as for
-Clone Hero. null keeps scores on this box only.
+Clone Hero. null keeps scores on this console only.
 
 - **Type:** null or string
 - **Default:** `"YARG"`
@@ -1832,7 +1832,7 @@ the Wii System Menu.
 
 The RomM entry each player's Wii Miis are saved under, by name.
 Add it to RomM by hand, on the Wii platform, with "Add Physical
-Game" (it needs no file). null keeps Miis on this box only.
+Game" (it needs no file). null keeps Miis on this console only.
 
 - **Type:** null or string
 - **Default:** `"Mii Channel"`
@@ -1858,7 +1858,7 @@ Minecraft through Prism Launcher, in the Desktop system (`lanes` has `"minecraft
 
 ### `famidrive.minecraft.instances`
 
-Prism Launcher instances this box comes with, by the name ES-DE shows.
+Prism Launcher instances this console comes with, by the name ES-DE shows.
 Instances not listed here are left alone.
 
 - **Type:** attribute set of (submodule)
@@ -1999,7 +1999,7 @@ Emulator netplay, through the servers in Servers.
 
 ### `famidrive.online.enable`
 
-Whether to enable online play for this box's emulators.
+Whether to enable online play for this console's emulators.
 
 - **Type:** boolean
 - **Default:** `false`
@@ -2024,18 +2024,18 @@ Each player's home folder on the network (SMB), for changing the menu's music or
 Each player's home folder on the network over SMB, to change
 the files in it from another computer: the menu's music in
 `ES-DE/music` (played from the next session on), or recordings
-in `Recordings`. The box shows up by its hostname under Network
+in `Recordings`. The console shows up by its hostname under Network
 in a Mac's Finder and in Windows' Network. A player signs in as
 their Linux account, with their SMB password
 (`players.<name>.smb.passwordFile`, or `sudo smbpasswd -a <user>`
-on the box once). The guest can't sign in. Off: no file sharing.
+on the console once). The guest can't sign in. Off: no file sharing.
 
 - **Type:** boolean
 - **Default:** `true`
 
 ## Systems
 
-The systems in ES-DE's menu. FamiDrive fills these in for every console it supports; most boxes never set them.
+The systems in ES-DE's menu. FamiDrive fills these in for every console it supports; a host rarely sets them.
 
 ### `famidrive.dolphin.internalResolution`
 

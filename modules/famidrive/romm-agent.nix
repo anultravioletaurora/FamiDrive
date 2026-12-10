@@ -1,4 +1,4 @@
-# The RomM agent: the box's only link to RomM, over HTTPS.
+# The RomM agent: the console's only link to RomM, over HTTPS.
 #   - library pull: mirror the library (or one collection) locally, write gamelist.xml
 #   - firmware pull: bios/ for each platform (PS1/PS2/PS3/Switch), then
 #     run each emulator's firmware install where one exists
@@ -8,7 +8,7 @@
 #     session start; the reconcile timer pushes ES-DE's in between
 # No NFS mount anywhere (roms.md "Library sync: pulling ROMs from RomM").
 #
-# Two roles. The library (ROMs, cover art, firmware) is the box's, shared
+# Two roles. The library (ROMs, cover art, firmware) is the console's, shared
 # by every player: pulled by the famidrive-library account with the
 # primary player's token, into dataDir, where players can only read it.
 # Saves are each player's own: pulled and pushed by that player, with their
@@ -75,7 +75,7 @@ in
     }) rommPlayers;
 
     systemd.services.romm-library-pull = {
-      description = "Mirror this box's RomM library locally";
+      description = "Mirror this console's RomM library locally";
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
       environment.ROMM_AGENT_CONFIG = "/etc/famidrive/romm/library.json";
@@ -83,7 +83,7 @@ in
       # player's toast daemon listens in (overlays.nix).
       path = [ pkgs.famidrive-toast ];
       # The library disk, and its folders with the right owners first.
-      # Found on the first box 2026-10-06: a freshly formatted library disk
+      # Found on the first console 2026-10-06: a freshly formatted library disk
       # was mounted after tmpfiles had run, so dataDir was root's and the
       # first pull couldn't make roms/.
       unitConfig.RequiresMountsFor = cfg.dataDir;

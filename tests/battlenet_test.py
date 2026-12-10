@@ -4,7 +4,7 @@ an entry in Lutris for each game Battle.net has installed.
     python3 battlenet_test.py path/to/famidrive_battlenet.py
 
 Each test runs the tool against a made-up Lutris database (Lutris
-0.5.22's games table, from the first box), Battle.net log, list of
+0.5.22's games table, from the first console), Battle.net log, list of
 installed games and /proc, with a made-up nsenter that records what it was asked to
 run and, like Battle.net, starts the game.
 """
