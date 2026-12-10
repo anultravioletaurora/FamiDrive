@@ -17,7 +17,7 @@ guest's) is set up at every rebuild and boot:
   (`famidrive.endpoints.rpcn`), their RPCN username
   (`players.<name>.rpcn.username`, their RomM username unless set) and
   their password. The password comes from their sops secret
-  `<name>/rpcn` when the box starts, never through the Nix store, and is
+  `<name>/rpcn` when the console starts, never through the Nix store, and is
   written the way RPCS3 keeps it: RPCS3 never stores the password you
   type, only a key derived from it (PBKDF2 over SHA3-256, as its own
   settings window does).
@@ -25,8 +25,8 @@ guest's) is set up at every rebuild and boot:
   `Internet enabled: Connected` and `PSN status: RPCN`, with UPnP on.
 - **Peer-to-peer:** many PS3 games connect players to each other
   directly once RPCN has matched them. FamiDrive opens UDP 3658 (RPCS3's
-  default) in the box's firewall, and UPnP asks the router to forward it.
-  On a router without UPnP, forward UDP 3658 to the box by hand.
+  default) in the console's firewall, and UPnP asks the router to forward it.
+  On a router without UPnP, forward UDP 3658 to the console by hand.
 - **The guest** has no RPCN account and stays offline.
 
 `famidrive.online.enable` turns this on too, along with every other
@@ -41,14 +41,14 @@ which needs no servers of your own.
    RPCN) and create an account. Pick a username (3 to 16 letters, digits,
    `-` or `_`), a password, and an email address. RPCN emails a token
    that validates the account: enter it when RPCS3 asks. After that, the
-   account works on any box with just the username and password.
-2. **Put the password in the box's secrets,** under the player:
+   account works on any console with just the username and password.
+2. **Put the password in the console's secrets,** under the player:
    ```yaml
    alice:
      romm: rmm_…
      rpcn: the-rpcn-password
    ```
-3. **Turn it on,** and add PS3 to the platforms the box pulls from RomM:
+3. **Turn it on,** and add PS3 to the platforms the console pulls from RomM:
    ```nix
    famidrive.online.ps3.enable = true;
    famidrive.romm.platforms = [ /* … */ "ps3" ];
@@ -60,7 +60,7 @@ which needs no servers of your own.
 
 A self-hosted RPCN server (github.com/RipleyTom/rpcn) works the same way
 with `famidrive.endpoints.rpcn = "rpcn.example.com:31313"`, but only
-your own boxes are on it.
+your own consoles are on it.
 
 ## Games: disc images and their keys
 
@@ -84,7 +84,7 @@ RPCS3 needs the PS3's system software (`PS3UPDAT.PUP`, from Sony's
 website) installed once. RPCS3 only installs it through its own window,
 which FamiDrive can't drive on the TV yet
 ([#48](https://github.com/anultravioletaurora/FamiDrive/issues/48)): install
-it once from RPCS3 itself (File → Install Firmware), on the box with a
+it once from RPCS3 itself (File → Install Firmware), on the console with a
 keyboard and mouse.
 
 ## Game updates
@@ -92,11 +92,11 @@ keyboard and mouse.
 Many PS3 games only go online with their latest update installed, as on
 a real PS3. An update is a `.pkg` file that RPCS3 installs from its own
 window (File → Install Packages), which, like the firmware, needs a
-keyboard and mouse on the box for now.
+keyboard and mouse on the console for now.
 
 ## First test: Call of Duty: World at War
 
-On the first box, from a disc image of a copy we own, with its key.
+On the first console, from a disc image of a copy we own, with its key.
 Record here what happened:
 
 - [ ] The image plays, with the key from RomM's PS3 firmware.

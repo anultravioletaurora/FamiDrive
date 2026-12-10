@@ -1,6 +1,6 @@
 """famidrive-network: Wi-Fi and Ethernet from ES-DE's Settings.
 
-    famidrive-network entries DIR   Settings entries for this box (session start)
+    famidrive-network entries DIR   Settings entries for this console (session start)
     famidrive-network launch FILE   what an entry does when it's launched
 
 No screens of its own, like famidrive-bluetooth: the entries are ES-DE
@@ -11,8 +11,8 @@ shows as toasts in the theme's look.
 each, and removes its old ones:
 
   Wi-Fi: <network>              each network in range, strongest first
-  Wi-Fi: <network> (connected)  the one the box is on
-  Forget Wi-Fi: <network>       each one the box remembers
+  Wi-Fi: <network> (connected)  the one the console is on
+  Forget Wi-Fi: <network>       each one the console remembers
   Ethernet                      each wired port (Ethernet 2, ... if more)
 
 ES-DE reads the folder when it starts, so the list is as it was then.
@@ -23,7 +23,7 @@ editor: Select on the network, "Edit this game's metadata", the password as
 its Sort name, Save, then launch it. This reads it from ES-DE's game list,
 joins with it, and wipes it from the list (again at the next session start,
 since ES-DE may write the list back from memory). The network is saved for
-the whole box, so it's there before anyone picks a player too.
+the whole console, so it's there before anyone picks a player too.
 
 Launching Ethernet shows its state: cable or not, address, speed and the
 port's hardware address, and connects it if a cable is in but it isn't up.
@@ -224,7 +224,7 @@ def key_mgmt(security: str) -> str | None:
 
 
 async def join(device: str, ssid: str, security: str, password: str) -> str | None:
-    """Join a new network with its password, saved for the whole box.
+    """Join a new network with its password, saved for the whole console.
     Returns an error message, or None."""
     from dbus_next.aio import MessageBus, ProxyInterface
     from dbus_next import BusType, Variant
@@ -303,7 +303,7 @@ def launch_wifi(entry_name: str, ssid: str, security: str) -> int:
             return 1
     device = wifi_device()
     if not device:
-        toast("--kind", "alert", "No Wi-Fi on this box", "")
+        toast("--kind", "alert", "No Wi-Fi on this console", "")
         return 1
     toast("--kind", "progress", "--id", "network", "--icon", "info", f"Joining {ssid}", "")
     try:
@@ -319,7 +319,7 @@ def launch_wifi(entry_name: str, ssid: str, security: str) -> int:
         # A failed new network isn't kept, so the next try starts clean.
         nmcli("connection", "delete", "id", ssid)
         return 1
-    toast("--kind", "notice", "--icon", "check", f"Joined {ssid}", "The box remembers it from now on.")
+    toast("--kind", "notice", "--icon", "check", f"Joined {ssid}", "The console remembers it from now on.")
     return 0
 
 

@@ -237,6 +237,87 @@ const generated = entry.id === 'usage';
     max-width: none;
   }
 
+  /* Diagrams: the ```mermaid blocks, and SVG figures drawn by hand. */
+  .prose :global(figure.diagram) {
+    margin: 1.6em 0;
+    padding: 20px;
+    background: var(--bg-deep);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    overflow-x: auto;
+  }
+  .prose :global(pre.mermaid) {
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    text-align: center;
+    font-family: var(--body);
+  }
+  /* Until it's drawn, the source shows, so a page without JavaScript
+     still says something. */
+  .prose :global(pre.mermaid:not([data-processed])) {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--faint);
+    white-space: pre-wrap;
+  }
+  .prose :global(pre.mermaid svg) {
+    max-width: 100% !important;
+    height: auto;
+  }
+  .prose :global(pre.mermaid .node rect),
+  .prose :global(pre.mermaid .node polygon) {
+    rx: 6px;
+    ry: 6px;
+  }
+  .prose :global(pre.mermaid .nodeLabel) {
+    line-height: 1.35;
+  }
+  /* Node classes the docs give with :::name. GitHub ignores them. */
+  .prose :global(pre.mermaid .node.host > rect) {
+    fill: #1f2a33 !important;
+    stroke: #4a6a80 !important;
+  }
+  .prose :global(pre.mermaid .node.core > rect) {
+    fill: #3a1219 !important;
+    stroke: var(--red) !important;
+    stroke-width: 1.5px !important;
+  }
+  .prose :global(pre.mermaid .node.player > rect) {
+    fill: #2d2614 !important;
+    stroke: var(--gold) !important;
+  }
+  .prose :global(pre.mermaid .node.game > rect) {
+    fill: #15291f !important;
+    stroke: var(--ok) !important;
+  }
+  .prose :global(pre.mermaid .node.romm > rect) {
+    fill: #241a33 !important;
+    stroke: #9a7fd1 !important;
+  }
+  .prose :global(pre.mermaid .node.steam > rect) {
+    fill: #17233a !important;
+    stroke: #5c8fd6 !important;
+  }
+  /* A hand-drawn SVG brings its own background and frame. */
+  .prose :global(figure.picture) {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .prose :global(figure.picture img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+  .prose :global(figure.picture a) {
+    display: block;
+    cursor: zoom-in;
+  }
+
   @media (max-width: 1180px) {
     .doc-grid {
       grid-template-columns: 200px minmax(0, 1fr);
@@ -271,6 +352,44 @@ const generated = entry.id === 'usage';
 </style>
 
 <script>
+  // The docs' ```mermaid blocks (remark-mermaid.ts), drawn here in the
+  // site's own colours. Mermaid is large, so only a page with a diagram
+  // loads it.
+  const blocks = document.querySelectorAll<HTMLElement>('pre.mermaid');
+  if (blocks.length > 0) {
+    const { default: mermaid } = await import('mermaid');
+    const css = getComputedStyle(document.documentElement);
+    const v = (name: string): string => css.getPropertyValue(name).trim();
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      fontFamily: v('--body'),
+      themeVariables: {
+        darkMode: true,
+        background: v('--bg'),
+        fontFamily: v('--body'),
+        fontSize: '14px',
+        primaryColor: v('--surface-2'),
+        primaryTextColor: v('--text'),
+        primaryBorderColor: v('--line'),
+        secondaryColor: v('--surface'),
+        tertiaryColor: v('--bg-deep'),
+        lineColor: v('--faint'),
+        textColor: v('--muted'),
+        clusterBkg: v('--bg-deep'),
+        clusterBorder: v('--line'),
+        edgeLabelBackground: v('--bg'),
+      },
+      flowchart: { curve: 'basis', padding: 14, nodeSpacing: 28, rankSpacing: 44, htmlLabels: true, wrappingWidth: 320 },
+    });
+    await mermaid.run({ nodes: blocks });
+  }
+
+  for (const img of document.querySelectorAll<HTMLImageElement>('figure.picture a.zoom img')) {
+    (img.parentElement as HTMLAnchorElement).href = img.src;
+  }
+
   // On a phone the docs list starts closed so the page itself comes first.
   if (window.matchMedia('(max-width: 820px)').matches) {
     document.querySelector('.side-box')?.removeAttribute('open');

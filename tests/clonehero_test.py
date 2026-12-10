@@ -86,7 +86,7 @@ class Test(unittest.TestCase):
         self.assertEqual((ch / "profiles.ini").read_text(), text)
 
     def test_cache_cleared_when_library_changes(self):
-        # Where Clone Hero 1.1 keeps it (found on the first box).
+        # Where Clone Hero 1.1 keeps it (found on the first console).
         ch = self.home / ".config/unity3d/srylain Inc_/Clone Hero"
         ch.mkdir(parents=True)
         cache = ch / "songcache.bin"
@@ -115,7 +115,7 @@ class Test(unittest.TestCase):
                          + guitar + '</unity_prefs>\n')
         self.run_tool("player", spec)                 # nothing shared yet: kept
         self.assertIn(guitar, prefs.read_text())
-        self.run_tool("played", spec)                 # bound here: now the box's
+        self.run_tool("played", spec)                 # bound here: now the console's
         self.assertEqual(shared.read_text(), guitar)
         self.assertNotIn("secret", shared.read_text())
         # Another player, with an old binding of their own and no prefs at all.

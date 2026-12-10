@@ -18,7 +18,7 @@ in
   ];
 
   options.famidrive.boot.splash = {
-    enable = mkEnableOption "a boot screen (Plymouth) in place of console text while the box starts" // {
+    enable = mkEnableOption "a boot screen (Plymouth) in place of the kernel's text while the console starts" // {
       default = true;
     };
 
@@ -44,7 +44,7 @@ in
         TV's own resolution from the start. Without it, the boot screen
         starts on the firmware's low-resolution framebuffer, scaled up
         by `famidrive.display.scale`, until the driver loads from the
-        system disk. Found on both test boxes 2026-10-10: a blocky
+        system disk. Found on both test consoles 2026-10-10: a blocky
         spinner for the first 13 seconds. Costs a larger initrd (the
         driver and its firmware).
       '';
@@ -66,7 +66,7 @@ in
       Boot with Secure Boot on, through Limine. Fortnite's anti-cheat
       needs Secure Boot. Limine takes the place of systemd-boot or GRUB
       as the boot menu, and still lists generations to roll back to. It
-      is signed with keys sbctl makes on the box (in `/var/lib/sbctl`),
+      is signed with keys sbctl makes on the console (in `/var/lib/sbctl`),
       and it checks each generation's kernel and initrd against hashes
       in its signed config. Needs a UEFI PC.
 

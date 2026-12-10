@@ -1,7 +1,7 @@
 """famidrive-bluetooth: pair and forget Bluetooth controllers from the couch.
 
     famidrive-bluetooth entries DIR [OLD...]
-                                        Controllers entries for this box (session start)
+                                        Controllers entries for this console (session start)
     famidrive-bluetooth pair [SECONDS]  find a controller in pairing mode and pair it
     famidrive-bluetooth forget ADDRESS  forget a paired controller
     famidrive-bluetooth disconnect ADDRESS
@@ -17,7 +17,7 @@ controller into DIR (the player's Controllers folder), each a .setting
 file holding what settings.nix runs for it, and removes its old ones,
 there and in each OLD folder (Settings, where they used to be). Pairing
 is always the first entry, by its Sort name in ES-DE's game list for the
-folder (~/ES-DE/gamelists/<folder's name>/gamelist.xml). A box
+folder (~/ES-DE/gamelists/<folder's name>/gamelist.xml). A console
 with no Bluetooth adapter gets none, so the entries only show where
 pairing can work. ES-DE reads the folder when it starts, so a controller
 paired or forgotten changes the list from the next session.
@@ -355,7 +355,7 @@ async def pair(seconds: int) -> int:
     objs = await managed_objects(bus)
     adapter = first_adapter(objs)
     if not adapter:
-        toast("--kind", "alert", "--icon", "controller", "No Bluetooth on this box",
+        toast("--kind", "alert", "--icon", "controller", "No Bluetooth on this console",
               "A USB Bluetooth adapter, or an M.2 Wi-Fi and Bluetooth card, adds it.")
         return 1
 
@@ -484,7 +484,7 @@ async def entries(folder: str, old: Iterable[str] = ()) -> int:
     try:
         bus = await system_bus()
         objs = await managed_objects(bus)
-    except Exception as e:   # no BlueZ, no bus: no pairing on this box
+    except Exception as e:   # no BlueZ, no bus: no pairing on this console
         log(f"no Bluetooth: {e}")
         objs = {}
     adapter = first_adapter(objs)

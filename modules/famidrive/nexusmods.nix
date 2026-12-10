@@ -164,7 +164,7 @@ let
         example = ''WINEDLLOVERRIDES="winmm,version=n,b" %command% --launcher-skip'';
         description = ''
           The game's launch options in Steam while it's modded, for this
-          player only, over the box's. null: the box's (`steam.launchOptions`,
+          player only, over the console's. null: the console's (`steam.launchOptions`,
           or FamiDrive's own for the game). A Steam game only; set back
           when the game is taken out.
         '';

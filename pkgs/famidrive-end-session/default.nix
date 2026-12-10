@@ -1,6 +1,6 @@
 # The end of a player's session: ES-DE has closed (its Quit menu, or a
 # crash). Then greetd brings back "Who's playing?" (pkgs/famidrive-picker),
-# or, on a one-player box, starts the session again.
+# or, on a one-player console, starts the session again.
 #
 # Steam is asked to quit first and given a moment: it keeps its login and
 # downloads tidy that way, and doesn't stay behind in a session nobody's

@@ -1,6 +1,6 @@
 # What's drawn over the TV on top of games and the menu, and where: toasts
 # (pkgs/famidrive-toast) and the performance overlay (MangoHud, through
-# gamescope's --mangoapp). One place says where each goes, box-wide, and
+# gamescope's --mangoapp). One place says where each goes, console-wide, and
 # each player can move theirs. Both are composited by gamescope as its
 # external overlay, so neither takes focus or input from a game.
 { config, lib, pkgs, ... }:
@@ -44,14 +44,14 @@ let
     ++ lib.mapAttrsToList (k: v: if v == true then k else if v == false then "${k}=0" else "${k}=${toString v}") perf.settings
   ) + "\n";
 
-  # The box's options, or (player = true) a player's, where null means
-  # "the box's".
+  # The console's options, or (player = true) a player's, where null means
+  # "the console's".
   overlayOptions = player:
     let opt = type: default: description: mkOption ({
       type = if player then types.nullOr type else type;
       default = if player then null else default;
       inherit description;
-    } // lib.optionalAttrs player { defaultText = lib.literalMD "the box's (`famidrive.overlays`)"; });
+    } // lib.optionalAttrs player { defaultText = lib.literalMD "the console's (`famidrive.overlays`)"; });
     in {
       toasts = {
         position = opt position "bottom-right" "Where toasts show up.";
@@ -105,7 +105,7 @@ let
       };
     };
 
-  # Each player's settings, the box's filling in what they leave unset.
+  # Each player's settings, the console's filling in what they leave unset.
   resolve = p:
     let mine = p.overlays or { toasts = { }; performance = { }; voice = { }; };
         pick = section: name: let v = mine.${section}.${name} or null; in
@@ -135,7 +135,7 @@ in
       type = types.attrsOf types.anything;
       internal = true;
       readOnly = true;
-      description = "Each player's overlay settings by Linux account, the box's filling in.";
+      description = "Each player's overlay settings by Linux account, the console's filling in.";
     };
   };
 
@@ -150,7 +150,7 @@ in
     famidrive.overlays.toastSpec = toastSpec;
 
     environment.systemPackages = [ pkgs.famidrive-toast ];
-    # Where the box's own services (the library pull) reach whoever is on
+    # Where the console's own services (the library pull) reach whoever is on
     # the TV: each session's toast daemon puts a socket here. setgid, so
     # the sockets are group famidrive, which players and the library
     # account share; nobody else can send.

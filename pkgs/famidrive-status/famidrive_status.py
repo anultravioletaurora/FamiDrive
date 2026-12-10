@@ -106,7 +106,7 @@ def download_progress(appid: str) -> tuple[int, int]:
     the whole time), so this measures what has landed in
     steamapps/downloading/<appid> against BytesToStage, and only falls
     back to the manifest's counters when there's no such folder. Found on
-    the first box 2026-10-06: Overwatch was at 28% in Steam's phone app
+    the first console 2026-10-06: Overwatch was at 28% in Steam's phone app
     while the manifest still said 0 bytes."""
     text, lib = manifest_and_library(appid)
     staging = int(field(text, "BytesToStage") or 0)
@@ -237,7 +237,7 @@ def gb(n: float) -> str:
 def ease_toward(shown: float | None, target: float, dt: float, tau: float = EASE) -> float:
     """A bar's shown fraction moved toward its latest reading: an ease-out,
     quick at first and settling gently, so the bar glides between readings
-    instead of jumping to each one. Found on the first box 2026-10-13: the
+    instead of jumping to each one. Found on the first console 2026-10-13: the
     shader bar moved in steps, one every 2 seconds."""
     if shown is None:
         return target
@@ -260,7 +260,7 @@ def main() -> None:
     pygame.init()
     display = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
     # Everything is drawn on a plain 32-bit canvas, then copied to the
-    # display. Found on the first box 2026-10-05: with HDR on, gamescope's
+    # display. Found on the first console 2026-10-05: with HDR on, gamescope's
     # display surface is 10 bits per channel, and anti-aliased text drawn
     # straight onto it came out as solid blocks.
     screen = pygame.Surface(display.get_size(), 0, 32)
@@ -389,7 +389,7 @@ def main() -> None:
                 draw_bar(screen, left, y, width, bar_h, shown[state])
                 y += bar_h + int(16 * u)
                 # The number is Steam's own, as soon as it's read: only the
-                # bar eases. Found on the first box 2026-10-13: a number
+                # bar eases. Found on the first console 2026-10-13: a number
                 # counting up through values Steam never gave looked wrong.
                 screen.blit(body_f.render(f"{shaders}%", True, WHITE), (left, y))
                 y += body_f.get_linesize() + int(8 * u)

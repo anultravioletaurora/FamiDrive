@@ -1,7 +1,7 @@
 # Battle.net, for "Install Battle.net" in the Lutris system (lutris -i).
 # Lutris's own installer for it (lutris.net, battlenet-standard, revised
 # 2025-07-05), kept here so a change on lutris.net can't break it: the
-# first box installed Battle.net with it on 2026-10-14. Changed: no
+# first console installed Battle.net with it on 2026-10-14. Changed: no
 # DXVK_HUD (it shows shader compiles on the TV), and the wording.
 # Wine is FamiDrive's (stores.nix sets Lutris's default to umu).
 name: Battle.net

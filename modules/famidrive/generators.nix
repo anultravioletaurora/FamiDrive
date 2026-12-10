@@ -33,7 +33,7 @@ let
     epic = "legendaryConfig/legendary/installed.json";
     amazon = "nile_config/nile/installed.json";
   };
-  # The stores Heroic runs on this box (stores.nix). Its generator runs
+  # The stores Heroic runs on this console (stores.nix). Its generator runs
   # whenever the stores lane is on, even with none, so it takes out the
   # entries of a store that moved to Lutris.
   heroicStores = cfg.launchers.heroic;
@@ -46,7 +46,7 @@ let
       "famidrive-gen-${lane}-${p.name}" = {
         description = "Regenerate ${p.displayName}'s ES-DE placeholders for the ${lane} lane";
         # Also once at boot, finished before the session starts: ES-DE only
-        # reads its folders at startup. Found on the first box 2026-10-05:
+        # reads its folders at startup. Found on the first console 2026-10-05:
         # with a tmpfs dataDir, ES-DE started 7 s before the path watch had
         # written the Steam folder, so Steam was missing from the menu.
         wantedBy = [ "display-manager.service" ];

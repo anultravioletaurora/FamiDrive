@@ -15,12 +15,12 @@ transparent window on gamescope's Steam overlay layer (STEAM_OVERLAY),
 which gamescope composites over everything, so a toast shows over the
 menu, a game or Kodi without ever taking focus or input. Not the external
 overlay layer: gamescope shows one external overlay at a time, and that
-one is MangoHud's (mangoapp). Found on the first box 2026-10-07: with the
+one is MangoHud's (mangoapp). Found on the first console 2026-10-07: with the
 toast window there, MangoHud didn't show at all.
 
 Anything in the session sends one by running famidrive-toast, which hands
 the toast to the daemon over $XDG_RUNTIME_DIR/famidrive-toast.sock and
-returns at once. Without a daemon (an SSH login, a box with no TV session)
+returns at once. Without a daemon (an SSH login, a console with no TV session)
 it says so on stderr and still exits 0: a toast is never worth failing
 the caller for.
 
@@ -118,7 +118,7 @@ BLUR_RADIUS = 18       # gamescope's blur of the game behind the menu (its most 
 BLUR_FADE_MS = 200
 # The panel slides in from the right over this long, easing out: quick
 # at first, settling gently, no bounce (a spring's overshoot was more
-# than wanted, first box 2026-10-13).
+# than wanted, first console 2026-10-13).
 SLIDE_SECONDS = 0.28
 SWAP_SECONDS = 0.22    # the buttons sliding over to the quit question and back
 COUNTDOWN = 3          # seconds counted down before a recording starts
@@ -142,7 +142,7 @@ DEFAULT_COLORS: Colors = {
 }
 
 
-# Where the box's own services (the library pull, which runs as its own
+# Where the console's own services (the library pull, which runs as its own
 # account, outside any session) reach whoever is on the TV: each session's
 # daemon also listens here, group famidrive (overlays.nix makes the folder).
 SHARED = Path("/run/famidrive-toast")
@@ -169,7 +169,7 @@ def read(path: str | Path) -> str:
 def opaque(color: RGBA) -> RGBA:
     """A theme's panel color half again as opaque: a see-through theme
     color (Art Book Next's) let a busy game show through the text. Found
-    on the first box 2026-10-12."""
+    on the first console 2026-10-12."""
     return (*color[:3], min(255, int(color[3] * 1.5)))
 
 
@@ -414,7 +414,7 @@ def send(toast: Toast) -> None:
 
 # --- Desktop notifications ---------------------------------------------------
 #
-# Apps on the box (Heroic, and anything else that uses libnotify or
+# Apps on the console (Heroic, and anything else that uses libnotify or
 # Electron's notifications) send desktop notifications over D-Bus to
 # whatever owns org.freedesktop.Notifications. In the TV session that's
 # the toast daemon, so they show as toasts too.
@@ -506,7 +506,7 @@ def connected_pads(sys_class: Path = SYS) -> dict[str, str]:
     """{device path: name} for each controller the kernel has a joystick
     (jsN) for. A controller with more than one joystick counts once, by
     its first: a DualSense's motion sensors are a joystick of their own,
-    and got a "Controller disconnected" toast of their own (first box,
+    and got a "Controller disconnected" toast of their own (first console,
     2026-10-09)."""
     pads: dict[str, list[tuple[int, str]]] = {}
     for js in sorted((sys_class / "input").glob("js*")):
@@ -626,7 +626,7 @@ type Page = tuple[int, int, bytes]
 
 def render_page(path: Path, page: int, height: int) -> Page | None:
     """One page (from 0) of a PDF, height pixels tall, as (width, height,
-    RGB bytes), or None. Raw PPM, not PNG: found on the first box
+    RGB bytes), or None. Raw PPM, not PNG: found on the first console
     2026-10-21, a 4K-tall page took pdftoppm 6 s as a PNG (compressing it)
     and 0.09 s as a PPM."""
     import subprocess
@@ -771,7 +771,7 @@ def watch_controllers(interval: float = 1.5) -> None:
 # first, so the menu and the countdown aren't in the recording. While it
 # records, the menu has Stop in its place, with a red dot pulsing beside
 # it and the time so far; nothing shows over the game, but a "Recording"
-# toast as it starts (famidrive-record). Found on the first box
+# toast as it starts (famidrive-record). Found on the first console
 # 2026-10-16: a dot over the game, in a window on gamescope's external
 # overlay layer (left out of the recording), made the game itself look
 # worse and run slower while recording. That layer is one more for
@@ -980,7 +980,7 @@ def live(path: Path) -> bool:
 def listen(path: Path, mode: int) -> socket.socket | None:
     """A listening socket at path, unless a live daemon already has it
     (None then): only a dead one left behind is replaced. Found on the
-    first box 2026-10-07: a second daemon took the player's shared socket
+    first console 2026-10-07: a second daemon took the player's shared socket
     over and left a dead file there when it stopped, so the library pull's
     toasts were refused."""
     if os.path.exists(path):
@@ -1052,7 +1052,7 @@ def daemon(spec_file: str, player: str) -> None:
     title_f, detail_f, small_f = fnt(regular, int(30 * u)), fnt(light, int(24 * u)), fnt(regular, int(18 * u))
     # The menu is read from the couch, so it's bigger and heavier than a
     # toast: the theme's regular font throughout, never its light one.
-    # Found on the first box 2026-10-13: Art Book Next's light font
+    # Found on the first console 2026-10-13: Art Book Next's light font
     # (Mulish Light) was hard to read from 10 feet, and pygame's made-up
     # bold on top of its regular one looked blocky.
     m_title, m_body, m_small = fnt(regular, int(34 * u)), fnt(regular, int(28 * u)), fnt(regular, int(22 * u))
@@ -1235,7 +1235,7 @@ def daemon(spec_file: str, player: str) -> None:
         """Copy an RGBA surface into the window (or a pixmap), premultiplied,
         as BGRA rows in chunks the X server takes in one request each.
         skip: a color the target is already filled with; chunks that are
-        only that color aren't sent. Found on the first box 2026-10-13:
+        only that color aren't sent. Found on the first console 2026-10-13:
         sending a 4K screen's worth of pixels made the menu come out
         noticeably after the blur behind it. prev: what was last sent to
         the same place; chunks that haven't changed aren't sent either.
@@ -1275,7 +1275,7 @@ def daemon(spec_file: str, player: str) -> None:
     def on_text(text: tuple[int, ...]) -> tuple[int, int, int]:
         """Text on a highlight the theme's text color: black on a light
         one, white on a dark one. The panel's own color, used before,
-        could be a grey nearly as light (first box, 2026-10-13)."""
+        could be a grey nearly as light (first console, 2026-10-13)."""
         r, g, b = text[:3]
         return (17, 17, 17) if 0.299 * r + 0.587 * g + 0.114 * b > 128 else (255, 255, 255)
 
@@ -1608,7 +1608,7 @@ def daemon(spec_file: str, player: str) -> None:
         mode 2 is always, 0 off). The menu never takes the game's focus
         (STEAM_INPUT_FOCUS, as Steam's overlay does): a fullscreen game
         minimizes itself when it loses focus, and nothing under gamescope
-        restores it. Found on the first box 2026-10-13: Rocket League
+        restores it. Found on the first console 2026-10-13: Rocket League
         went black for good, and Minecraft (GLFW) stayed minimized, at
         its 10 frames a second for a minimized window."""
         win.change_property(focus_atom, cardinal, 32, [0])
@@ -1659,7 +1659,7 @@ def daemon(spec_file: str, player: str) -> None:
         # Also while something is still drawn: the last toasts to go are
         # cleared on the pass after they expire. Waiting for the next
         # event first left them on screen until another toast came, for
-        # good in a game (first box, 2026-10-09).
+        # good in a game (first console, 2026-10-09).
         # While the menu is up, toasts wait (the queue isn't ticked) and
         # show once it's closed; the menu redraws for the clock and
         # batteries every second.

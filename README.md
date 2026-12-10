@@ -6,26 +6,26 @@ FamiDrive is a free, TV-first game console you build out of NixOS. It boots
 straight into [ES-DE](https://es-de.org), runs inside
 [gamescope](https://github.com/ValveSoftware/gamescope), and puts every
 console emulator, your Steam, GOG, Epic and Amazon games, Minecraft and
-Jellyfin behind one controller-driven menu. Nothing about the box is set up by hand: the
+Jellyfin behind one controller-driven menu. Nothing about the console is set up by hand: the
 emulators, their settings, the menu and where every game comes from are
 all one Nix flake. Your ROMs, firmware and saves can live in your own
-[RomM](https://github.com/rommapp/romm) server, so any number of boxes,
+[RomM](https://github.com/rommapp/romm) server, so any number of consoles,
 including ones outside your house, are just more clients of the same
 library, and RomM's web UI is where you manage it. RomM is optional: a
-box can also play ROM folders already on its own disks.
+console can also play ROM folders already on its own disks.
 
 It exists because a console where Steam is the whole interface makes
 everything that isn't a Steam game a guest: emulators get imported as
 Steam shortcuts, saves outside Steam Cloud need their own backup scheme,
 and Steam Input sits in front of every controller whether a game wants it
-or not. FamiDrive keeps the good part, a box that boots into a console UI
-and never needs a desktop, and makes Steam just one entry on the menu.
+or not. FamiDrive keeps the good part, a console that boots into a
+controller-driven menu and never needs a desktop, and makes Steam just one entry on the menu.
 
-[![FamiDrive alpha footage, from a capture card on the first box](https://img.youtube.com/vi/Dm0pZZIZaVo/maxresdefault.jpg)](https://youtu.be/Dm0pZZIZaVo)
+[![FamiDrive alpha footage, from a capture card on the first console](https://img.youtube.com/vi/Dm0pZZIZaVo/maxresdefault.jpg)](https://youtu.be/Dm0pZZIZaVo)
 
-*Alpha footage, straight from a capture card on the first box.*
+*Alpha footage, straight from a capture card on the first console.*
 
-> **Status: early.** FamiDrive runs on two boxes: a gaming PC that boots
+> **Status: early.** FamiDrive runs on two consoles: a gaming PC that boots
 > into ES-DE at 4K120 with HDR, and a small Intel office PC installed
 > fresh from this README. GameCube and Switch games launch, take focus and
 > quit back to the menu from the controller. Steam games launch, with rough
@@ -50,7 +50,7 @@ searchable tables, are on [the website](https://famidrive.dev/).
   pick one of those instead
 - [Installation](docs/INSTALLATION.md): a fresh NixOS install or moving
   an existing one over, secrets, and updating
-- [Options](docs/USAGE.md): every `famidrive.*` option a box can set
+- [Options](docs/USAGE.md): every `famidrive.*` option a console can set
 - [Compatibility](docs/COMPATIBILITY.md): game-by-game results
 - [Controllers](docs/CONTROLLERS.md): each pad's results and notes
 - [Modding](docs/MODDING.md): Nexus Mods collections for Steam games,
@@ -100,11 +100,11 @@ searchable tables, are on [the website](https://famidrive.dev/).
 | GOG, Amazon, Battle.net, EA, Ubisoft, Humble Bundle | [Lutris](https://lutris.net), in the Lutris system | [`lutris`](https://search.nixos.org/packages?channel=26.11&show=lutris) | — | Your libraries in each store |
 | Epic Games Store | [Heroic Games Launcher](https://heroicgameslauncher.com), in the Epic system | [`heroic`](https://search.nixos.org/packages?channel=26.11&show=heroic) | Epic's cloud saves | Your Epic library |
 | Minecraft | [Prism Launcher](https://prismlauncher.org) | [`prismlauncher`](https://search.nixos.org/packages?channel=26.11&show=prismlauncher) | — | Your Prism instances, and ones declared in Nix |
-| Clone Hero, YARG | [Clone Hero](https://clonehero.net) and [YARG](https://yarg.in), in the Desktop system | [`clonehero`](https://search.nixos.org/packages?channel=26.11&show=clonehero), [`yarg`](https://search.nixos.org/packages?channel=26.11&show=yarg) | ✅ (scores and profiles) | Songs declared in Nix, downloaded once for the box |
+| Clone Hero, YARG | [Clone Hero](https://clonehero.net) and [YARG](https://yarg.in), in the Desktop system | [`clonehero`](https://search.nixos.org/packages?channel=26.11&show=clonehero), [`yarg`](https://search.nixos.org/packages?channel=26.11&show=yarg) | ✅ (scores and profiles) | Songs declared in Nix, downloaded once for the console |
 | The Tux games | [SuperTuxKart](https://supertuxkart.net), [SuperTux](https://www.supertux.org), [SuperTux Party](https://supertux.party), [SuperTux Advance](https://github.com/KelvinShadewing/supertux-advance), [Extreme Tux Racer](https://sourceforge.net/projects/extremetuxracer/) and [Tux Paint](https://tuxpaint.org), in the Desktop system | [`supertuxkart`](https://search.nixos.org/packages?channel=26.11&show=supertuxkart), [`supertux`](https://search.nixos.org/packages?channel=26.11&show=supertux), [`extremetuxracer`](https://search.nixos.org/packages?channel=26.11&show=extremetuxracer), [`tuxpaint`](https://search.nixos.org/packages?channel=26.11&show=tuxpaint), FamiDrive's own ([`pkgs/supertuxparty`](pkgs/supertuxparty), [`pkgs/supertux-advance`](pkgs/supertux-advance)) | — | Come with their levels, tracks and boards |
 | 3D Pinball Space Cadet | [SpaceCadetPinball](https://github.com/k4zmu2a/SpaceCadetPinball), a port of the game that came with Windows, in the Ports system | [`space-cadet-pinball`](https://search.nixos.org/packages?channel=26.11&show=space-cadet-pinball), without its bundled game files | — | Your own copy of the game's files, on the library disk |
 | osu! | [osu!](https://osu.ppy.sh) (lazer), in the Desktop system | [`osu-lazer-bin`](https://search.nixos.org/packages?channel=26.11&show=osu-lazer-bin) | osu!'s own servers (scores, when signed in) | Beatmaps downloaded in the game, each player's own |
-| Media | [Kodi](https://kodi.tv) 21 with [JellyCon](https://github.com/jellyfin/jellycon), or [Jellyfin MPV Shim](https://github.com/jellyfin/jellyfin-mpv-shim) 3.1 | [`kodi`](https://search.nixos.org/packages?channel=26.11&show=kodi), [`jellyfin-mpv-shim`](https://search.nixos.org/packages?channel=unstable&show=jellyfin-mpv-shim) | — | Your Jellyfin server, and media folders on the box (an external drive) |
+| Media | [Kodi](https://kodi.tv) 21 with [JellyCon](https://github.com/jellyfin/jellycon), or [Jellyfin MPV Shim](https://github.com/jellyfin/jellyfin-mpv-shim) 3.1 | [`kodi`](https://search.nixos.org/packages?channel=26.11&show=kodi), [`jellyfin-mpv-shim`](https://search.nixos.org/packages?channel=unstable&show=jellyfin-mpv-shim) | — | Your Jellyfin server, and media folders on the console (an external drive) |
 
 RetroArch runs everything it does well, so those systems share one
 controller setup and one save folder. The rest get the standalone emulator
@@ -127,8 +127,8 @@ start of their next session. One who already has one keeps theirs, files
 already there are never replaced, and nobody's Miis or saves come from
 the zip.
 Save sync is on for every system whose save files are mapped so far
-(✅ above, through RomM); the others (—) keep their saves on the box until theirs are.
-Every console system can also play from a folder already on the box
+(✅ above, through RomM); the others (—) keep their saves on the console until theirs are.
+Every console system can also play from a folder already on its disk
 instead of RomM (`localRoms`). The menu itself is
 [ES-DE](https://es-de.org), packaged in FamiDrive
 ([`pkgs/es-de`](pkgs/es-de)), in a [gamescope](https://github.com/ValveSoftware/gamescope)
@@ -147,15 +147,15 @@ A few ideas run through all of it:
   `conf.json`) are seeded once, with only the few keys FamiDrive depends on
   forced back on every rebuild. Everything else you change from the TV
   survives.
-- **Firmware and keys never enter the Nix store**, which anyone on the box
+- **Firmware and keys never enter the Nix store**, which anyone on the console
   can read. They come from RomM.
 - **Everyone in the house gets their own profile.** Each player in
   `famidrive.players` is their own Linux account and their own RomM user:
   their own Steam login, saves, favorites and RomM token, so two people's
-  saves never mix. The ROMs, firmware and controller setup are the box's
-  and shared. With more than one player, the box starts on a "Who's
+  saves never mix. The ROMs, firmware and controller setup are the console's
+  and shared. With more than one player, the console starts on a "Who's
   playing?" screen, and quitting ES-DE goes back to it. An
-  optional Guest plays everything with saves kept on the box only.
+  optional Guest plays everything with saves kept on the console only.
 - **The base is the latest NixOS release; only the emulators chase
   unstable.** The kernel, graphics stack, Steam and the session come from
   `nixos-26.11`, so the parts that would leave you without a working TV
@@ -166,15 +166,15 @@ A few ideas run through all of it:
   supported until 2027-06-30, and 27.05 is next.
 - **Flakes are on.** Upstream Nix still labels them experimental, but
   they've been dependable since 2021 and the whole ecosystem builds on
-  them. The module turns them on; a box only needs
+  them. The module turns them on; a console only needs
   `--extra-experimental-features 'nix-command flakes'` for its very first build.
-- **Online play is a per-box option**, `famidrive.online.enable`, which
+- **Online play is a per-console option**, `famidrive.online.enable`, which
   points each emulator's netplay settings at servers you run.
 
 ## Layout
 
 ```
-flake.nix                    inputs, overlay, nixosModules.default, lib.mkBox
+flake.nix                    inputs, overlay, nixosModules.default, lib.mkConsole
 modules/famidrive/
   default.nix                the options a host sets: players, guest, lanes, romm.*, localRoms, dataDir
   endpoints.nix              every server address in one place, with no defaults
@@ -187,7 +187,7 @@ modules/famidrive/
   pc-saves.nix               Syncthing for PC saves, the one thing RomM can't hold yet
   online.nix                 famidrive.online.enable fills in each emulator's netplay settings
   media.nix                  famidrive.media.kodi / .jellyfin: "Media" entries for Kodi and Jellyfin
-  controllers.nix            GameCube ports per box, the quit combo, RetroArch's menu combo
+  controllers.nix            GameCube ports per console, the quit combo, RetroArch's menu combo
   recordings.nix             famidrive.recordings: screen recording from the Guide menu; the Recordings system
   smb.nix                    famidrive.smb: each player's home over SMB, in Finder and Windows' Network
   boot.nix                   the boot screen, and Secure Boot through Limine
@@ -197,7 +197,7 @@ pkgs/
   es-de/                     ES-DE 3.5.0 AppImage (ES-DE left nixpkgs on 2025-10-23)
   gamescope-fg/              sets STEAM_GAME on the game's window so gamescope focuses it; marks each launch (FAMIDRIVE_LAUNCH)
   famidrive-quit/            hold Select + Start on any controller to quit the game; Guide opens the menu
-  famidrive-picker/          "Who's playing?", greetd's greeter on a box with more than one player
+  famidrive-picker/          "Who's playing?", greetd's greeter on a console with more than one player
   famidrive-record/          Python: records gamescope's PipeWire stream and the sound into ~/Recordings
   romm-agent/                Python: pull, firmware, save-pull/push, reconcile
   famidrive-generators/      Python: install manifests -> ES-DE menu entries
@@ -208,7 +208,7 @@ pkgs/
 site/                        the website: Astro, built from this README and docs/ (see site/README.md)
 ```
 
-There are no hosts in this repo. Each box is its own small private flake
+There are no hosts in this repo. Each console is its own small private flake
 that imports this one (see [INSTALLATION.md](docs/INSTALLATION.md)), because a host holds
 things that don't belong in public: its hardware, its server addresses and
 its secrets.
@@ -224,7 +224,7 @@ planning doc for now and will move into this repo.
 - ES-DE 3.5.0 and Jellyfin MPV Shim 3.1.0 are pinned with real hashes.
 - Eden is the Switch emulator; the config keys it uses were read off a
   real Eden 0.2.1 install.
-- On the first box: the gamescope session, 4K120 HDR over HDMI 2.1,
+- On the first console: the gamescope session, 4K120 HDR over HDMI 2.1,
   the Art Book Next theme, GameCube (Dolphin) and Switch (Eden) games
   taking focus, the 8BitDo Ultimate 2 over 2.4 GHz, and quitting with
   Select + Start.
@@ -232,35 +232,35 @@ planning doc for now and will move into this repo.
   game or ES-DE, each controller with its battery, Resume, and Quit
   game with an "are you sure?" first. Emulators and offline games freeze
   under it; online games keep running with the pads taken from them.
-  Tested on the first box with Melee, Cyberpunk 2077, Rocket League and
+  Tested on the first console with Melee, Cyberpunk 2077, Rocket League and
   Minecraft.
 - "Who's playing?" with two players and a guest, each with their own
   saves, Steam and RomM account, and powering off from the controller.
-- On the second box, a Dell OptiPlex 3070 Micro with Intel UHD 630
+- On the second console, a Dell OptiPlex 3070 Micro with Intel UHD 630
   graphics: a fresh install following [Fresh NixOS install](docs/INSTALLATION.md#fresh-nixos-install) as
   written, one player booting straight into ES-DE at 1080p, the RomM
   library pull, and GameCube games played start to finish. Its
   player's GameCube saves came over from Batocera into RomM
   ([Bringing saves from another setup](#bringing-saves-from-another-setup)).
-- The RomM agent against RomM 5.3 on the first box: the library pull
+- The RomM agent against RomM 5.3 on the first console: the library pull
   (single files, folders and nested files), firmware, and save sync both
   ways for GameCube, Wii, Switch and Clone Hero, with conflict copies
   and a short save history. Each
   game's details and box art come from RomM, with each player's
-  favorites and play counts kept. A box can mirror some platforms only
+  favorites and play counts kept. A console can mirror some platforms only
   (`romm.platforms`). Game manuals kept in RomM (a PDF in the game's
   `manual/` folder) open in ES-DE's PDF viewer (2026-10-21, Super Smash
   Bros. Melee). Dolphin HD texture packs kept in RomM (a zip in the
   game's `mod/` folder) are unpacked once and loaded for every player.
   Switch games come with their newest update and every DLC from RomM,
-  one copy for the whole box that Eden reads in place, and a game's
+  one copy for the whole console that Eden reads in place, and a game's
   console-side (device) save syncs along with the player's. Save sync
   also works for PlayStation and N64 (RetroArch), and Switch mods kept
   in RomM (`mod/`) are linked into each player's emulator.
 - Ryujinx for the Switch games that need it (`switch.ryujinx.games`):
   Smash Ultimate with HewDraw Remix gets there with its update, DLC and
   the player's save bridged from Eden's. Its menus work on the first
-  box, but matches crash on Ryujinx 1.3.3 (see
+  console, but matches crash on Ryujinx 1.3.3 (see
   [COMPATIBILITY.md](docs/COMPATIBILITY.md#super-smash-bros-ultimate)).
 - The Steam lane, with Proton pins and Steam Input set from Nix, Steam's
   Big Picture as a Settings entry, a status screen while Steam
@@ -272,7 +272,7 @@ planning doc for now and will move into this repo.
   Lutris system (`famidrive.stores` picks per store). A Battle.net game
   starts straight into the game, not Battle.net's page for it. Results per game are in
   [COMPATIBILITY.md](docs/COMPATIBILITY.md).
-- Fortnite online, on the first box (2026-12-04): Easy Anti-Cheat v2
+- Fortnite online, on the first console (2026-12-04): Easy Anti-Cheat v2
   accepts CachyOS's signed EAC kernel and systemd-boot
   (`famidrive.antiCheat`, #265).
 - Toasts over whatever's on the TV, in the player's theme, with an icon
@@ -287,10 +287,10 @@ planning doc for now and will move into this repo.
   Unlocks in RetroArch and Dolphin show as toasts, with the
   achievement's description and points; Dolphin's own on-screen messages
   are off. RomM shows each player's progress itself once their
-  RetroAchievements username is linked in their RomM profile; the box
+  RetroAchievements username is linked in their RomM profile; the console
   sends RomM nothing about achievements.
 - Clone Hero in a Desktop system (`famidrive.cloneHero`): songs for the
-  whole box, listed by their Chorus Encore md5 and downloaded to the
+  whole console, listed by their Chorus Encore md5 and downloaded to the
   library disk, a profile for every player plus guests, and the TV's
   calibration set once for everyone. Each player's scores and profiles
   sync with RomM, under a "Clone Hero" entry added there by hand (see
@@ -304,7 +304,7 @@ planning doc for now and will move into this repo.
   Controlify.
 - Kodi in Media (`famidrive.media.kodi`), with JellyCon (Jellyfin, live TV
   included, the server filled in from `endpoints.jellyfin`), Up Next, the
-  box's own media folders, HDR, and the house controllers mapped.
+  console's own media folders, HDR, and the house controllers mapped.
 - A boot screen (Plymouth) in place of console text, and graphics card
   setup (`famidrive.gpu`; see below).
 
@@ -320,39 +320,39 @@ planning doc for now and will move into this repo.
   the library and firmware half shouldn't.
 - Launch flags for the standalone emulators added later (Azahar, PPSSPP,
   Cemu) and the RetroArch core file names are unverified.
-- osu! in Desktop (`famidrive.osu`) hasn't run on a box yet, nor has a
+- osu! in Desktop (`famidrive.osu`) hasn't run on a console yet, nor has a
   pen tablet through osu!'s built-in OpenTabletDriver.
 - Wii Miis (`famidrive.miis.wii`): the Mii Channel in the Wii list, and
-  each player's Miis synced with RomM. Untried on a box.
+  each player's Miis synced with RomM. Untried on a console.
 - The Tux games in Desktop (`famidrive.superTuxKart`, `superTux`,
   `superTuxParty`, `superTuxAdvance`, `extremeTuxRacer`, `tuxPaint`)
-  haven't run on a box yet, and neither has Space Cadet
+  haven't run on a console yet, and neither has Space Cadet
   Pinball (`famidrive.spaceCadetPinball`).
 - The Heroic lane (GOG, Epic, Amazon) hasn't run against a signed-in
   Heroic yet. The installed-games files it reads were taken from
   Heroic's source and are marked `VERIFY`.
-- The Lutris system hasn't run on a box yet (#205). What it reads from
+- The Lutris system hasn't run on a console yet (#205). What it reads from
   Lutris's database was taken from Lutris's source.
 - Online play needs servers that don't exist yet.
 - The "home" button (back to the menu, or straight into Jellyfin, from
   inside a game) has no design yet.
 
-**Graphics cards:** AMD is tested (the first box's Radeon RX 7900 XTX),
-and so is Intel's integrated graphics (the second box's UHD 630, at
+**Graphics cards:** AMD is tested (the first console's Radeon RX 7900 XTX),
+and so is Intel's integrated graphics (the second console's UHD 630, at
 1080p). Intel Arc should just work, the same as AMD. Nvidia is supported
 (`famidrive.gpu = "nvidia"`) but untested, and testers are wanted (#77).
 [COMPATIBILITY.md](docs/COMPATIBILITY.md#graphics-cards) has the details.
 
 **Not in scope yet:** original Xbox, HDMI-CEC power-on (sketched behind
-`famidrive.cec.enable`, off), and waking the box with a controller.
+`famidrive.cec.enable`, off), and waking the console with a controller.
 
 ## Installing
 
-[INSTALLATION.md](docs/INSTALLATION.md) covers both ways onto a box: a
+[INSTALLATION.md](docs/INSTALLATION.md) covers both ways onto a console: a
 [fresh NixOS install](docs/INSTALLATION.md#fresh-nixos-install) on a PC
 with nothing on it (or something FamiDrive replaces), and moving an
 [existing NixOS install](docs/INSTALLATION.md#existing-nixos-install)
-over. It also has the box's [secrets](docs/INSTALLATION.md#secrets), the
+over. It also has the console's [secrets](docs/INSTALLATION.md#secrets), the
 [RomM entries to add by hand](docs/INSTALLATION.md#romm-entries-to-add-by-hand),
 and [updating](docs/INSTALLATION.md#updating).
 
@@ -388,7 +388,7 @@ famidrive = {
   Bundle) in Lutris → Lutris. Each launcher is the first entry in its
   system, after any favorites. Epic's games show up in the Epic system,
   with Epic's names, art and details; Lutris's in the Lutris system.
-- **The guest:** no RomM, so their saves stay on this box. They can sign
+- **The guest:** no RomM, so their saves stay on this console. They can sign
   in to their own Steam or play without it.
 - **Switching and turning off:** ES-DE's Quit menu (Start → Quit) has
   Quit ES-DE, which closes Steam and ends the session so "Who's playing?"
@@ -409,15 +409,15 @@ Windows, a Steam Deck) come in the same way as in step 8 of
 [Existing NixOS install](docs/INSTALLATION.md#existing-nixos-install): copy them
 into the emulator's save folder in the player's home, as that player.
 Within 15 minutes the player's save sync uploads each one that belongs
-to a game in the box's library, under their RomM user, and every other
-box they play on downloads it before the game starts. A save for a game
-the box's library doesn't have is left alone.
+to a game in the console's library, under their RomM user, and every other
+console they play on downloads it before the game starts. A save for a game
+the console's library doesn't have is left alone.
 
 Check the folder is empty first, or move what's in it aside.
 
 | System | Where the saves go | Tried |
 |---|---|---|
-| GameCube | `~/.local/share/dolphin-emu/GC/USA/Card A/` (or `EUR`, `JAP`), as `.gci` files. Batocera keeps them the same way. | ✅ From Batocera, on the second box (Mario Party 4, Animal Crossing, Paper Mario, ...). |
+| GameCube | `~/.local/share/dolphin-emu/GC/USA/Card A/` (or `EUR`, `JAP`), as `.gci` files. Batocera keeps them the same way. | ✅ From Batocera, on the second console (Mario Party 4, Animal Crossing, Paper Mario, ...). |
 | Wii | `~/.local/share/dolphin-emu/Wii/title/00010000/<game>/data` | ❔ |
 | RetroArch systems (NES to N64, Sega, Atari, PlayStation and the rest) | `~/.config/retroarch/saves/`, as `.srm` files named after the game's file in the library | ❔ |
 | PS2 | `~/.config/PCSX2/memcards/Mcd001.ps2/`, a folder memory card | ❔ |
@@ -436,7 +436,7 @@ covers what can be tested without a TV or a server ([tests/](tests)):
 - unit tests for FamiDrive's own tools (the RomM agent, the Thunderstore mod
   installer, the Steam settings writer, "Who's playing?"), against
   made-up files
-- example boxes (one player; a family with RomM and a guest), evaluated
+- example consoles (one player; a family with RomM and a guest), evaluated
   with checks on what the module made of them
 - every package in the flake, built
 
@@ -449,7 +449,7 @@ included. It's checked like any other; merge it when it's green. It can
 also be started by hand from the Actions tab.
 
 Run the same locally with `nix flake check`. After merging, a change gets
-tried on a real box (and against RomM, for anything that touches it),
+tried on a real console (and against RomM, for anything that touches it),
 and the results go in [COMPATIBILITY.md](docs/COMPATIBILITY.md) (games) and
 [CONTROLLERS.md](docs/CONTROLLERS.md) (controllers). Notes for coding agents
 are in [AGENTS.md](AGENTS.md).
@@ -471,7 +471,7 @@ are in [AGENTS.md](AGENTS.md).
 ## Your games
 
 FamiDrive is for games you legally own, and for legal backups you've made
-yourself of games you own. That's how it's used on the boxes it was built
+yourself of games you own. That's how it's used on the consoles it was built
 for, and it's the expectation for everyone else who uses it.
 
 FamiDrive provides no games, licenses, keys, BIOS files or firmware.

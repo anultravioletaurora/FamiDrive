@@ -12,7 +12,7 @@
 # The Vencord/Equicord plugin #168 describes (voice state out to a
 # socket, mute/deafen back in) and the overlay that would read it aren't
 # built yet; signing in, joining and muting all happen in the client's
-# own window for now. Opt-in per player, not box-wide, either way.
+# own window for now. Opt-in per player, not console-wide, either way.
 #
 # Two couch problems neither client fixes on its own:
 #   - A desktop app's own minimize/maximize/close buttons and fonts are

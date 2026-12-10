@@ -8,7 +8,7 @@
 Run by famidrive-launch just before a GameCube, Wii or Switch game. Both
 emulators bind a controller by identity (Dolphin by SDL name, Eden by
 GUID and raw button numbers), so a binding made for one pad does nothing
-for another. Found on the first box 2026-10-07: with the 8BitDo flat, the
+for another. Found on the first console 2026-10-07: with the 8BitDo flat, the
 Xbox controller worked in Steam and RetroArch but not in Dolphin or Eden.
 
 Each emulator is asked about the pads through its own SDL library (the
@@ -26,7 +26,7 @@ gets the next connected pad, by the name and per-name index Dolphin uses
 "labels", each of those ports also gets A, B, X and Y from the labels SDL
 gives that pad's buttons: SDL names them by place (Button S is the bottom
 one), and a Nintendo-labelled pad has its B at the bottom and A on the
-right. Found on the first box 2026-10-09: on a PowerA GameCube-style
+right. Found on the first console 2026-10-09: on a PowerA GameCube-style
 controller for the Switch, A was B and X was Y. The rest stay as Nix wrote
 them (SDL's standard gamepad names, the same for every pad).
 
@@ -52,7 +52,7 @@ community database, for the pads connected now, each under the GUID the
 pad has here (SDL 2's older form, as Godot 3 makes it), for games whose
 own copy of the database is too old to know them. Only the connected
 pads: the whole database is far over the size an environment variable
-may have. Found on the first box 2026-10-09: SuperTux Party (Godot 3.2,
+may have. Found on the first console 2026-10-09: SuperTux Party (Godot 3.2,
 2021) didn't know the 8BitDo Ultimate 2.
 
 SPEC (JSON, from Nix):

@@ -201,7 +201,7 @@ def link_firmware(spec: Spec) -> None:
     """Eden's installed firmware, in Ryujinx's layout: each NCA as
     registered/<name>.nca/00. Hard links where they can be (the same
     disk), so it costs no space. Any NCA Ryujinx is missing is added,
-    not just into an empty folder: found on the first box 2026-10-07,
+    not just into an empty folder: found on the first console 2026-10-07,
     Ryujinx had already put one file there, so no firmware was linked
     and the game ran without it."""
     src = Path(spec["edenFirmware"]).expanduser()
@@ -226,7 +226,7 @@ def link_firmware(spec: Spec) -> None:
 def ryujinx_sdl(package: str | None) -> str | None:
     """The libSDL2 Ryujinx loads: its own, shipped inside it
     (lib/ryubing/runtimes/linux-x64/native in Ryubing 1.3.3). Found on
-    the first box 2026-10-07: the system's SDL (sdl2-compat) sees the
+    the first console 2026-10-07: the system's SDL (sdl2-compat) sees the
     controllers differently, and inside the TV's session not at all."""
     found = sorted(Path(package).glob("lib/*/runtimes/linux-x64/native/libSDL2*.so*")) if package else []
     return str(found[0]) if found else None
@@ -252,7 +252,7 @@ def cmd_game(tid: str, rom: str) -> None:
     folder beside it in the library (RomM's update/ files), written to
     Ryujinx's games/<title ID>/updates.json. Ryujinx only finds updates
     itself when it scans its game list, which --no-gui skips. Found on
-    the first box 2026-10-07: Smash ran as v1.0.0 and HewDraw Remix
+    the first console 2026-10-07: Smash ran as v1.0.0 and HewDraw Remix
     crashed."""
     folder = Path(rom).resolve().parent / "update"
     updates = sorted((p for p in folder.glob("*.nsp") if p.is_file()), key=version_key)
@@ -269,7 +269,7 @@ def game_dlc(rom: str) -> list[Dlc] | None:
     Ryujinx's dlc.json lists it: each NSP, with its content NCAs by their
     path inside it and title ID, all on. The RomM agent reads them, with
     the player's Eden keys. None when it can't (no agent, no keys).
-    Found on the first box 2026-10-07: Smash in Ryujinx had none of its
+    Found on the first console 2026-10-07: Smash in Ryujinx had none of its
     DLC, which Eden finds by itself."""
     try:
         r = subprocess.run(["romm-agent", "switch-dlc", rom], capture_output=True, text=True, check=True)

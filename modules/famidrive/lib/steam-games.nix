@@ -17,7 +17,7 @@ let
       name = "Cyberpunk 2077";
       # REDlauncher's window draws nothing under gamescope (a transparent
       # background, all black on the TV) and waits for Play to be clicked.
-      # Found on the first box 2026-10-12: the game hadn't started since
+      # Found on the first console 2026-10-12: the game hadn't started since
       # 2026-10-10, stuck there; --launcher-skip starts the game itself.
       args = "--launcher-skip";
       # Cyber Engine Tweaks and RED4ext load through these (MODDING.md).

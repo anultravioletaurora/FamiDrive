@@ -1,9 +1,9 @@
-# Clone Hero, in ES-DE's Desktop system. Songs are the box's, shared by
+# Clone Hero, in ES-DE's Desktop system. Songs are the console's, shared by
 # every player like ROMs: charts listed in Nix by their Chorus Encore md5,
 # downloaded to the library disk (not the Nix store: a song library runs
 # to many GB), plus a folder for songs added by hand. Profiles, scores and
 # Clone Hero's own settings stay each player's; the TV's audio and video
-# calibration is the box's, so it's set here once for everyone. Each
+# calibration is the console's, so it's set here once for everyone. Each
 # player's scores and profiles sync with RomM like a console game's save.
 { config, lib, pkgs, ... }:
 
@@ -21,8 +21,8 @@ let
 
   sync = cfg.romm.enable && ch.romm.entry != null;
 
-  # Scores and profiles: what a player would miss on another box. Clone
-  # Hero's settings and bindings stay put (they belong to this box's TV
+  # Scores and profiles: what a player would miss on another console. Clone
+  # Hero's settings and bindings stay put (they belong to this console's TV
   # and guitars), and so does the Unity prefs file, which also holds a
   # login token.
   saveLayout = {
@@ -54,7 +54,7 @@ in
       default = { };
       example = { "AFI - Miss Murder" = "05185565cb931978c11de73d3048206e"; };
       description = ''
-        Charts for every player on this box, in Clone Hero and in YARG
+        Charts for every player on this console, in Clone Hero and in YARG
         (`famidrive.yarg`), by name (the file's name) and
         Chorus Encore md5 (enchor.us: a chart's download is
         files.enchor.us/<md5>.sng). Downloaded to the library disk at boot
@@ -100,7 +100,7 @@ in
         The RomM entry each player's Clone Hero scores and profiles are
         saved under, by name. RomM keeps saves only for games in its
         library, so add one by hand, with "Add Physical Game" (no file
-        needed). null keeps scores on this box only.
+        needed). null keeps scores on this console only.
       '';
     };
 
@@ -108,7 +108,7 @@ in
       type = types.bool;
       default = true;
       description = ''
-        Controller bindings are the box's: when anyone binds a guitar (or
+        Controller bindings are the console's: when anyone binds a guitar (or
         rebinds one) and exits Clone Hero, every player gets the same
         bindings the next time it starts. They're kept on the library disk
         (clonehero/bindings). false leaves each player's own.
@@ -135,7 +135,7 @@ in
     ];
 
     systemd.services.famidrive-clonehero-songs = {
-      description = "Download this box's Clone Hero and YARG songs";
+      description = "Download this console's Clone Hero and YARG songs";
       wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
@@ -160,7 +160,7 @@ in
     # An entry in the Desktop system (emulators.nix). Its setup and the
     # saving after it run in famidrive-launch, outside the game, so a
     # quit with Select + Start doesn't skip them. Scores come down before
-    # the profiles are seeded, so a new box doesn't take its freshly
+    # the profiles are seeded, so a new console doesn't take its freshly
     # seeded profiles.ini for a save RomM lacks. $sync: famidrive-launch's,
     # set for players with a RomM agent config of their own.
     famidrive.desktop.".port" = {
@@ -182,7 +182,7 @@ in
       after = ''
         if [ "$(cat "$ROM")" = clonehero ]; then
           ${pkgs.famidrive-clonehero}/bin/famidrive-clonehero played ${lib.escapeShellArg playerSpec} \
-            || echo "famidrive-launch: Clone Hero's bindings not saved for the box" >&2
+            || echo "famidrive-launch: Clone Hero's bindings not saved for the console" >&2
           ${lib.optionalString sync ''
             [ -z "$sync" ] || romm-agent save-push clonehero app:clonehero \
               || echo "famidrive-launch: Clone Hero scores not pushed, reconcile will retry" >&2
@@ -191,7 +191,7 @@ in
       '';
     };
 
-    # The box's guitar bindings (any player writes them).
+    # The console's guitar bindings (any player writes them).
     systemd.tmpfiles.rules =
       lib.optional ch.sharedBindings "f ${dir}/bindings 0664 famidrive-library famidrive -";
 
@@ -210,7 +210,7 @@ in
           format = "ini";
           target = "$HOME/.clonehero/settings.ini";
           keys = {
-            # The box's songs, then hand-added ones, then the player's own.
+            # The console's songs, then hand-added ones, then the player's own.
             directories = {
               path0 = "${dir}/songs";
               path1 = "${dir}/local";

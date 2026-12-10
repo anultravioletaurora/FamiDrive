@@ -16,7 +16,7 @@ Both go through GStreamer into an MP4 in ~/Recordings, named by the time
 it started, which the Recordings system in ES-DE lists.
 
 The MP4 is fragmented (a fragment a second), so a recording cut short (the
-session killed, the box losing power) still plays up to its last second.
+session killed, the console losing power) still plays up to its last second.
 """
 
 import json
@@ -61,7 +61,7 @@ PW_DUMP = "@pwDump@"
 #
 # Recordings are 1080p, whatever the TV: gamescope's stream is the
 # output's own size (a smaller one can only be asked for through its own
-# pipewire property, which GStreamer can't set). Found on the first box
+# pipewire property, which GStreamer can't set). Found on the first console
 # 2026-10-16: 4K recordings, converted on the CPU, came out choppy. They
 # had a steady 60 frames a second, but most likely few of their own:
 # gamescope skips a frame when the recorder hasn't handed its buffer
@@ -69,7 +69,7 @@ PW_DUMP = "@pwDump@"
 # videorate's repeats.
 #
 # 1920x1080 exactly, with black borders when the TV isn't 16:9. Found on
-# the first box 2026-10-16: with only the height set, vapostproc kept a
+# the first console 2026-10-16: with only the height set, vapostproc kept a
 # width of its own, and the picture came out squashed.
 SCALE_CPU = ["videoconvert", "!", "videoscale", "add-borders=true"]
 ENCODERS = (
@@ -82,7 +82,7 @@ WIDTH, HEIGHT = 1920, 1080
 STARTUP_SECONDS = 2.0    # how long a pipeline gets to fail before start says it's running
 # How long it gets to finish the file after Ctrl-C, before it's ended
 # outright. The MP4 is fragmented, so a recording ended that way still
-# plays up to its last second. Found on the first box 2026-10-16: a stop
+# plays up to its last second. Found on the first console 2026-10-16: a stop
 # took more than one press of Stop, and each press made its own toast.
 STOP_SECONDS = 5.0
 TOAST_ID = "famidrive-record"   # one toast per stop: "Saving recording", then the result in its place
@@ -133,7 +133,7 @@ def file_name(now: float | None = None) -> str:
 
 
 def pick_encoder(exists: Callable[[str], bool]) -> Encoder | None:
-    """The first of ENCODERS this box's GStreamer has: exists(name) says."""
+    """The first of ENCODERS this console's GStreamer has: exists(name) says."""
     for encoder in ENCODERS:
         elements = [e for e in encoder.scale if e != "!" and "=" not in e]
         if all(exists(e) for e in (encoder.name, *elements)):
@@ -145,7 +145,7 @@ def gamescope_stream() -> Stream | None:
     """gamescope's PipeWire stream, as (node name, (width, height)), from
     pw-dump; None when it can't be found. The node is named for
     gamescope's binary, which isn't always "gamescope": under the
-    capSysNice wrapper it's ".gamescope-wrapped" (first box,
+    capSysNice wrapper it's ".gamescope-wrapped" (first console,
     2026-10-17)."""
     try:
         out = subprocess.run([PW_DUMP], capture_output=True, text=True, timeout=5).stdout
@@ -199,7 +199,7 @@ def pipeline(path: Path, encoder: Encoder, stream: Stream | None = None) -> list
     FPS for the encoder and for players.
 
     The picture comes in GPU memory (a DMABuf) and OpenGL scales it to
-    1080p before it's copied out. Found on the first box 2026-10-17: in
+    1080p before it's copied out. Found on the first console 2026-10-17: in
     ordinary memory, gamescope copies each 4K frame on the CPU, and the
     TV dropped from 120 frames a second to 60 while recording. No caps
     after pipewiresrc: glupload asks for the DMABuf itself, and with them
@@ -210,8 +210,8 @@ def pipeline(path: Path, encoder: Encoder, stream: Stream | None = None) -> list
     clock.
 
     The queue before the encoder lets it work while the next frame is
-    scaled. Found on the first box 2026-10-17: without it, each frame
-    waited for both in turn, and the box's GPU encoder kept up with only
+    scaled. Found on the first console 2026-10-17: without it, each frame
+    waited for both in turn, and the console's GPU encoder kept up with only
     about 41 frames a second, against 60 with it."""
     name, props, scale, caps = encoder
     node, size = stream or ("gamescope", None)
@@ -334,7 +334,7 @@ def stop() -> int:
     if path.exists() and path.stat().st_size > 0:
         # ES-DE reads its game lists once, at start, and nothing outside it
         # can make it read them again: its own Utilities menu can (2.1.2+).
-        # Found on the first box 2026-10-16: a new recording wasn't in
+        # Found on the first console 2026-10-16: a new recording wasn't in
         # Recordings.
         toast("--kind", "success", "--id", TOAST_ID, "Recording saved",
               "To see it in Recordings, pick Rescan ROM directory in the menu's Utilities.")

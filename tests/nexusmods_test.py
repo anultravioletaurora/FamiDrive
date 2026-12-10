@@ -3,7 +3,7 @@
     python3 nexusmods_test.py path/to/famidrive_nexusmods.py
 
 The cases are from Welcome to Night City (Cyberpunk 2077), revision 480,
-checked against Vortex on the first box 2026-10-10: these rules put 265
+checked against Vortex on the first console 2026-10-10: these rules put 265
 of its 268 mods where Vortex did, and the other three Vortex left empty.
 """
 
@@ -555,7 +555,7 @@ class NewVegas(unittest.TestCase):
         def gpu(n, kind, name):
             return f"GPU{n}:\n\tapiVersion         = 1.4.354\n\tdeviceType         = PHYSICAL_DEVICE_TYPE_{kind}\n\tdeviceName         = {name}\n"
         first_box = "Devices:\n========\n" + gpu(0, "DISCRETE_GPU", "AMD Radeon RX 7900 XTX (RADV NAVI31)") \
-            + gpu(1, "CPU", "llvmpipe (LLVM 21.1.8, 256 bits)")   # vulkaninfo --summary, the first box, 2026-10-15
+            + gpu(1, "CPU", "llvmpipe (LLVM 21.1.8, 256 bits)")   # vulkaninfo --summary, the first console, 2026-10-15
         self.assertEqual(m.gpu_name(first_box), "AMD Radeon RX 7900 XTX (RADV NAVI31)")
         laptop = gpu(0, "INTEGRATED_GPU", "Intel(R) Iris(R) Xe Graphics (TGL GT2)") + gpu(1, "DISCRETE_GPU", "NVIDIA T600 Laptop GPU")
         self.assertEqual(m.gpu_name(laptop), "NVIDIA T600 Laptop GPU")

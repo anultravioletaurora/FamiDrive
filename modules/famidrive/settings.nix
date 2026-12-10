@@ -11,7 +11,7 @@
 #   Heroic Games Launcher   in Epic Games Store: sign in to the stores
 #                           Heroic runs, install and remove their games;
 #                           stores lane, with Epic Heroic's (stores.nix).
-#                           In Settings on a box whose Heroic runs only
+#                           In Settings on a console whose Heroic runs only
 #                           GOG or Amazon (their games are in Desktop)
 #   Lutris                  in Lutris: sign in to the stores Lutris runs
 #                           (GOG, Amazon, Battle.net, EA, Ubisoft, Humble
@@ -20,7 +20,7 @@
 #
 # All three were in Settings until 2026-10-15.
 #
-# A Settings system in ES-DE: one entry per feature this box has that's
+# A Settings system in ES-DE: one entry per feature this console has that's
 # configured from its own screens, so the game lists hold only games.
 # ES-DE's own settings menu can't take custom entries.
 #
@@ -33,14 +33,14 @@
 #                           client keeps running and the call keeps going
 #   Wi-Fi: <network>,       join a network, forget one, see the wired
 #   Forget Wi-Fi: <network>, port's state (famidrive-network); written each
-#   Ethernet                session for the box's own adapters;
+#   Ethernet                session for the console's own adapters;
 #                           networkSettings
 #
 # And a Controllers system beside it, for Bluetooth pairing, which crowded
 # Settings out with one Forget entry per controller:
 #
 #   Forget <controller>,    Bluetooth pairing (famidrive-bluetooth), with
-#   Pair a Controller       toasts for what's happening; only on a box
+#   Pair a Controller       toasts for what's happening; only on a console
 #                           with a Bluetooth adapter, checked each session;
 #                           controllers.bluetoothPairing. Pairing is
 #                           always first, by its sort name.
@@ -81,7 +81,7 @@ in
     description = ''
       A Controllers system with "Pair a Controller" (always first), and a
       "Forget" entry for each paired controller: Bluetooth pairing from
-      the couch, with no SSH. The entries appear only on a box with a
+      the couch, with no SSH. The entries appear only on a console with a
       Bluetooth adapter (ES-DE hides a system with nothing in it).
     '';
   };
@@ -145,10 +145,10 @@ in
     '';
 
     # famidrive-generate by name, from PATH: a fix to it then doesn't
-    # restart the TV (box-testing.md).
+    # restart the TV (console-testing.md).
     environment.systemPackages = lib.mkIf (launchers != { }) [ pkgs.famidrive-generators ];
 
-    # Players join and forget networks for the whole box, so Wi-Fi is up
+    # Players join and forget networks for the whole console, so Wi-Fi is up
     # before anyone picks a player. NetworkManager asks for an admin
     # password for that otherwise, which can't be typed from a controller.
     security.polkit.extraConfig = lib.mkIf network ''

@@ -91,7 +91,7 @@ let
         description = ''
           The game's launch options in Steam that load BepInEx, for this
           player only: a Windows game under Proton needs the winhttp
-          override above. null: the box's (`steam.launchOptions`). Set
+          override above. null: the console's (`steam.launchOptions`). Set
           back when the game is taken out.
         '';
       };

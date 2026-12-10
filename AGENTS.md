@@ -8,36 +8,36 @@ every module and package.
 
 More detail, by topic:
 
-- [.agents/box-testing.md](.agents/box-testing.md): building and trying
-  a change on a real box, and what makes the TV restart
+- [.agents/console-testing.md](.agents/console-testing.md): building and trying
+  a change on a real console, and what makes the TV restart
 - [.agents/gotchas.md](.agents/gotchas.md): things that cost a debugging
   session to find, by area (RomM, ES-DE, gamescope, Steam, audio, CI)
 
-## The boxes
+## The consoles
 
-Two real boxes run FamiDrive so far. In docs, comments and commits they
-are only ever "the first box" and "the second box":
+Two real consoles run FamiDrive so far. In docs, comments and commits they
+are only ever "the first console" and "the second console":
 
-- **The first box:** a big AMD gaming PC (Ryzen 9 7900X, Radeon RX 7900
-  XTX) on a 4K120 HDR TV. An existing NixOS box moved over ("Existing
+- **The first console:** a big AMD gaming PC (Ryzen 9 7900X, Radeon RX 7900
+  XTX) on a 4K120 HDR TV. An existing NixOS PC moved over ("Existing
   NixOS install" in [INSTALLATION.md](docs/INSTALLATION.md)). Several
   players and a guest. Most results in the docs come from it.
-- **The second box:** a small Intel office PC (Dell OptiPlex 3070 Micro,
+- **The second console:** a small Intel office PC (Dell OptiPlex 3070 Micro,
   i5-9500T, UHD 630 graphics, 16 GB) on a TV at 1080p, wired Ethernet,
   no Bluetooth. A fresh install straight from
   [INSTALLATION.md](docs/INSTALLATION.md), with one player and no guest,
   so it boots past "Who's playing?" into ES-DE. It's the check that the
   install steps work as written and that a
-  low-end Intel box is enough for the older consoles.
+  low-end Intel console is enough to emulate the older systems.
 
-Results from either go in the docs with the box named that way and a
+Results from either go in the docs with the console named that way and a
 date.
 
 ## Where it's going
 
-Today a box is NixOS installed by hand, plus a private host flake that
+Today a console is NixOS installed by hand, plus a private host flake that
 someone writes. The goal is to take away everything before FamiDrive
-takes over. FamiDrive's job ends once the box is built and set up.
+takes over. FamiDrive's job ends once the console is built and set up.
 
 - **An installer, so FamiDrive works like a distro**
   ([#156](https://github.com/anultravioletaurora/FamiDrive/issues/156)).
@@ -47,7 +47,7 @@ takes over. FamiDrive's job ends once the box is built and set up.
   1. A binary cache that CI pushes to. GitHub can't host one, and
      unfree builds stay out of it.
   2. The answers a host gives live in a `famidrive.json` that
-     `lib.mkBox` reads, and there's a host-flake template.
+     `lib.mkConsole` reads, and there's a host-flake template.
   3. An installer ISO with the system pre-built in its store, plus
      disko and nixos-facter.
   4. A controller-driven installer and first-boot setup.
@@ -55,7 +55,7 @@ takes over. FamiDrive's job ends once the box is built and set up.
 - **Other distros**
   ([#157](https://github.com/anultravioletaurora/FamiDrive/issues/157)).
   Split the modules into a per-player home-manager module and host
-  modules (system-manager), so a box on Fedora with Nix gets the same
+  modules (system-manager), so a console on Fedora with Nix gets the same
   apps and per-player setup. Greetd, the picker, players as accounts
   and boot-menu rollback stay NixOS-only. A Docker image was considered
   and set aside: FamiDrive's core is the display, the input devices and
@@ -73,9 +73,16 @@ What this means for changes now:
 
 - **Nothing private in this repo.** That means no server addresses, RomM
   or Jellyfin URLs, account names, hostnames, or people's names. Those
-  live in each box's own private host flake. In docs and comments, boxes
-  are "the first box" and "the second box" ([The boxes](#the-boxes)).
+  live in each console's own private host flake. In docs and comments, consoles
+  are "the first console" and "the second console" ([The consoles](#the-consoles)).
   `endpoints.nix` has options with no defaults for every server.
+- **A machine running FamiDrive is a "console"**, never a "box", in
+  docs, comments, option descriptions, the site, and anything shown on
+  the TV. Where a sentence also means the consoles a game came from,
+  call those "systems", the way ES-DE does, so "console" means one thing.
+  Idioms stay as they are: "box art", "out of the box", and the README's
+  "What's in the box" heading, which the site parses. `lib.mkBox` is a
+  deprecated alias of `lib.mkConsole`.
 - **Don't name other NixOS console or handheld projects** anywhere except
   the README's Special Thanks and [COMPARISON.md](docs/COMPARISON.md).
 - **No AI attribution.** Leave out Co-Authored-By lines for an assistant
@@ -92,11 +99,11 @@ What this means for changes now:
 - **Games are the user's own.** FamiDrive is for games people legally
   own and backups they made themselves. It ships no games, BIOS, keys or
   firmware, and the docs never link to where to get them.
-- **Secrets stay on the box:** RomM tokens, RetroAchievements logins,
+- **Secrets stay on the console:** RomM tokens, RetroAchievements logins,
   console keys. Read them there when a test needs them; never copy them
   off, print them, or paste them into an issue.
 - **Ask before:**
-  - putting anything new on a box's TV (test toasts, launching a game)
+  - putting anything new on a console's TV (test toasts, launching a game)
     while someone may be using it
   - deleting anything of a player's (saves, games, settings), and back
     it up first when editing their files
@@ -109,17 +116,17 @@ What this means for changes now:
 1. Make a branch per change, then open a pull request with `gh`.
 2. The **Check** workflow runs each check in `nix flake check`
    ([tests/default.nix](tests/default.nix)) as its own job, grouped as
-   Unit tests, Boxes and Packages, so a failure shows by name, and
+   Unit tests, Consoles and Packages, so a failure shows by name, and
    "All checks" is green only when every one is. It takes a while on
    GitHub's runners, so run `nix flake check` locally first when you can. On a Mac
    without Nix, run the Python unit tests directly
    (`python3 tests/<name>_test.py pkgs/<name>/<file>.py`) and let CI do
-   the rest. A box can build checks too (see
-   [box-testing.md](.agents/box-testing.md)).
+   the rest. A console can build checks too (see
+   [console-testing.md](.agents/console-testing.md)).
 3. Pull requests that build on each other are merged in order, each
    rebased onto main after the one before it lands.
 4. Squash-merge and delete the branch.
-5. Then the maintainer tests on a real box, and against RomM for anything
+5. Then the maintainer tests on a real console, and against RomM for anything
    that touches it.
 6. Write the results down: games go in [COMPATIBILITY.md](docs/COMPATIBILITY.md),
    controllers go in [CONTROLLERS.md](docs/CONTROLLERS.md). Keep the old notes
@@ -136,8 +143,8 @@ twice a year, soon after each one comes out. In one pull request:
 1. `flake.nix`: `nixpkgs` and `home-manager` to the new release
    together (they must match), and the support date in the comment.
    Then `nix flake update nixpkgs home-manager`.
-2. Build a real box's config against the branch
-   ([box-testing.md](.agents/box-testing.md)) and fix what fails.
+2. Build a real console's config against the branch
+   ([console-testing.md](.agents/console-testing.md)) and fix what fails.
    Renamed and removed options, and packages nixpkgs dropped, show up
    there first. Record what broke under "NixOS releases" in
    [gotchas.md](.agents/gotchas.md).
@@ -147,7 +154,7 @@ twice a year, soon after each one comes out. In one pull request:
    `system.stateVersion`, and "A new NixOS release" under Updating, for
    options a host may set that changed).
 4. Leave `system.stateVersion` and `home.stateVersion` in the modules
-   and tests alone. They name the release a box was first installed
+   and tests alone. They name the release a console was first installed
    with, and changing them can migrate data.
 5. Check the overlay's list of packages taken from unstable. Some may
    not need it anymore.
@@ -171,7 +178,17 @@ twice a year, soon after each one comes out. In one pull request:
   CONTROLLERS.md's "At a glance" and COMPATIBILITY.md's
   `**Lane: ✅ Verdict.**` lines, so keep those shapes; the Site workflow
   fails when a parser finds nothing or a link or #anchor goes nowhere.
-- **Recording a result:** a dated bullet that says which box, what was
+- **Diagrams** are one of two things, and both show the same on GitHub
+  and the site:
+  - A ` ```mermaid ` block, for flows that follow the code. The site
+    draws it in its own colours. Tag a node `:::core`, `:::player`,
+    `:::game`, `:::romm`, `:::steam` or `:::host` to colour it there;
+    GitHub ignores the tags. Write line breaks as `<br/>` and quotes as
+    `#quot;`.
+  - A hand-drawn SVG in `docs/images/`, for an overview. Give it its own
+    dark background, since GitHub shows it on a light page too, and
+    keep it in step with the text when the thing it shows changes.
+- **Recording a result:** a dated bullet that says which console, what was
   tried and what happened, with ✅ 🟡 ❌ ❔ as each page defines them.
   Keep the old bullets when a status changes.
 - **A new controller** gets three things in CONTROLLERS.md: a row in "At
@@ -181,15 +198,15 @@ twice a year, soon after each one comes out. In one pull request:
   gives it (ES-DE's log has it). A pad on `hid-generic` has numbered
   buttons whatever their names say, so note that.
 - **The README's Status section** says what's real. Update it when a
-  box proves something new, or when something listed there breaks.
+  console proves something new, or when something listed there breaks.
 
-The maintainer runs the `sudo` rebuilds on the box themselves. Hand them
+The maintainer runs the `sudo` rebuilds on the console themselves. Hand them
 the exact commands.
 
 ## Writing code here
 
 - **Comments say why**, and where a fact came from. A finding from real
-  hardware gets dated: `Found on the first box 2026-10-06: …`. Comments
+  hardware gets dated: `Found on the first console 2026-10-06: …`. Comments
   also point to design notes by file name (`roms.md`, `controllers.md`).
   Those notes aren't in the repo yet.
 - **Options:**
@@ -261,7 +278,7 @@ the exact commands.
     `flakeIgnore`, so a `Protocol` stub's `...` goes on a line of its own.
 - **New tests:**
   - Register a unit test in `tests/default.nix`.
-  - For a module change, add a check to an example box (`box-one-player`,
-    `box-family`).
+  - For a module change, add a check to an example console (`console-one-player`,
+    `console-family`).
   - Packages are checked as `pkg-<name>`. `tcli` doesn't build yet and
     is left out.

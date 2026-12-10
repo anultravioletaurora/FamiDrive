@@ -242,7 +242,7 @@ def fake_proc(d, procs):
 
 
 class GameTree(unittest.TestCase):
-    # Fortnite through Heroic, found on the first box 2026-12-04: the
+    # Fortnite through Heroic, found on the first console 2026-12-04: the
     # game's bwrap (20) adopted by gamescope's reaper (2), away from
     # Heroic (10); its render process (22) can't be read.
     PROCS = {

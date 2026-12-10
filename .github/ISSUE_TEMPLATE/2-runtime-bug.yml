@@ -1,5 +1,5 @@
 name: Game or runtime bug
-description: Something goes wrong while using the box, such as a launch, a game, a controller or quitting.
+description: Something goes wrong while using the console, such as a launch, a game, a controller or quitting.
 title: "[Runtime] "
 labels: ["bug", "runtime"]
 body:

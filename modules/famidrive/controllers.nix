@@ -5,8 +5,8 @@
 # session). RetroArch also has its own menu on L3 + R3 (click both sticks).
 #
 # GameCube ports are set here instead of in Dolphin's own screens, so a
-# rebuilt or second box comes up with the same ports.
-# Found on the first box 2026-10-05: an old Dolphin.ini had every port on "Wii U
+# rebuilt or second console comes up with the same ports.
+# Found on the first console 2026-10-05: an old Dolphin.ini had every port on "Wii U
 # GameCube adapter", so Dolphin ignored the 8BitDo entirely. It had also
 # filled port 1 with keyboard keys under the 8BitDo's name.
 { config, lib, pkgs, ... }:
@@ -95,7 +95,7 @@ in
       USB ids (vendor:product) of instrument adapters: guitars and drums
       for rhythm games. Clone Hero and YARG see them; Steam games and
       SuperTux don't, since SDL takes any of them for a game controller,
-      and one plugged in first became player 1. Found on the first box
+      and one plugged in first became player 1. Found on the first console
       2026-10-09: Call of Duty: WWII read the guitar adapter instead of
       the 8BitDo. The default is raphnet's WUSBMote (Wii guitars and
       drums).
@@ -124,7 +124,7 @@ in
       before; pressing anything keeps it on. `null`: never. A player can
       set their own with `players.<name>.controllerIdleMinutes`; the guest
       gets this one. Controllers on a 2.4 GHz dongle or USB can't be
-      switched off by the box, and keep their own sleep timer.
+      switched off by the console, and keep their own sleep timer.
     '';
   };
 
@@ -145,7 +145,7 @@ in
 
       On the N64 (RetroArch's Mupen64Plus-Next), "labels" puts the N64's
       B on the pad's B and the C button that was there on X. Found on the
-      first box 2026-10-06: Mario Party 3's dialog skipped ahead on X.
+      first console 2026-10-06: Mario Party 3's dialog skipped ahead on X.
 
       In Eden this applies to the pads FamiDrive knows (see
       `gamecube.ports`) once Eden has set one up; other pads keep Eden's
@@ -199,7 +199,7 @@ in
         Wii's Bluetooth chip. The most faithful way to use real remotes
         (pairing is remembered, as on a Wii), but it needs an adapter
         Dolphin supports, and that adapter is then of no use to anything
-        else on the box, so it should be a second one. Untested.
+        else on the console, so it should be a second one. Untested.
       '';
     };
   };
@@ -235,7 +235,7 @@ in
       paddle profiles. Without it the kernel's generic HID driver takes
       them, with buttons in another order and often no rumble.
 
-      Harmless on a box without Bluetooth, and with the Xbox Wireless
+      Harmless on a console without Bluetooth, and with the Xbox Wireless
       Adapter (`xboxWirelessAdapter`): that's a different driver for a
       different connection.
 
@@ -273,7 +273,7 @@ in
     # The pads connected when a game starts, bound in Dolphin and Eden just
     # before it (pkgs/famidrive-pads), each read through that emulator's own
     # SDL. Both bind a pad by identity, so a binding made for one pad did
-    # nothing for another. Found on the first box 2026-10-07: with the
+    # nothing for another. Found on the first console 2026-10-07: with the
     # 8BitDo flat, the Xbox controller worked in Steam and RetroArch but not
     # in Dolphin or Eden.
     famidrive.systems = lib.mkIf (lib.elem "roms" cfg.lanes) (
@@ -318,11 +318,11 @@ in
     # passthrough (Dolphin's udev rules).
     services.udev.packages =
       lib.optional (lib.elem "adapter" ports || wii.bluetoothPassthrough) pkgs.dolphin-emu
-      # Wii Remotes paired with the box over Bluetooth: the player at the
+      # Wii Remotes paired with the console over Bluetooth: the player at the
       # TV may open their hidraw devices, which Dolphin's real-remote mode
       # reads. Dolphin's own rules only cover remotes on USB (the
       # DolphinBar): a Bluetooth remote has no USB attributes. Found on the
-      # first box 2026-10-08: hidraw was root-only, and Dolphin never took
+      # first console 2026-10-08: hidraw was root-only, and Dolphin never took
       # the remote. 0306 is the Wii Remote, 0330 the Wii Remote Plus. In a
       # file of its own, numbered before systemd's 73-seat-late (as YARG's
       # instruments).
@@ -335,7 +335,7 @@ in
       # pad's buttons and sticks and the keyboard keys of its chatpad's
       # HID collection, which systemd's udev calls a keyboard, not a
       # joystick. No uaccess then, and SDL skips it. Found on the first
-      # box 2026-12-04: an Elite Series 2 (0b22) connected and did nothing
+      # console 2026-12-04: an Elite Series 2 (0b22) connected and did nothing
       # anywhere; with this, ES-DE took it as "Xbox One Elite 2
       # Controller". The ids are SDL's for these pads over Bluetooth
       # (usb_ids.h): One S (02e0, 02fd), Elite Series 2 (0b05, 0b22),
@@ -349,7 +349,7 @@ in
     # The Xbox Wireless Adapter: nixpkgs' module brings the driver, the
     # dongle's firmware (unfree, allowed in default.nix) and xpad-noone.
     hardware.xone.enable = cfg.controllers.xboxWirelessAdapter;
-    # Xbox pads over Bluetooth. The first box turned it on in its own host
+    # Xbox pads over Bluetooth. The first console turned it on in its own host
     # config before FamiDrive did, and every Xbox result in CONTROLLERS.md
     # is with it. mkDefault, so a host that still sets
     # hardware.xpadneo.enable itself wins rather than conflicting.
@@ -400,7 +400,7 @@ in
         # N64 B), 8 is A (its C1). And both triggers are Z: the core puts
         # Z on LT only, and on RT a "C buttons mode" that does nothing by
         # itself (the right stick already gives the C buttons). Found on
-        # the first box 2026-10-06 in Mario Party 3: RT did nothing.
+        # the first console 2026-10-06 in Mario Party 3: RT did nothing.
         # 12 is L2, the core's Z.
         n64="$HOME/.config/retroarch/config/remaps/Mupen64Plus-Next"
         mkdir -p "$n64"

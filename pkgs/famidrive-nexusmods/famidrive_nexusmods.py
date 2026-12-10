@@ -316,7 +316,7 @@ class Record(TypedDict, total=False):
     outside: list[Outside]
     complete: bool
     _path: str             # the record's own file, not saved in it
-    collection: str        # the first box's one-off record (2026-10-10)
+    collection: str        # the first console's one-off record (2026-10-10)
     revision: int
 
 
@@ -328,7 +328,7 @@ API = "https://api.nexusmods.com"
 GRAPHQL = API + "/v2/graphql"
 BSDTAR = os.environ.get("FAMIDRIVE_BSDTAR", "@bsdtar@")
 # The Unarchiver, for what libarchive can't unpack: solid RAR archives.
-# Found on the first box 2026-10-10, in NakeyJakey's New Vegas.
+# Found on the first console 2026-10-10, in NakeyJakey's New Vegas.
 UNAR = os.environ.get("FAMIDRIVE_UNAR", "@unar@")
 VULKANINFO = os.environ.get("FAMIDRIVE_VULKANINFO", "@vulkaninfo@")
 TOAST = "@toast@"
@@ -1495,7 +1495,7 @@ def installed_file(appid: str) -> Path:
 
 
 def read_installed(appid: str, cache: Path | None = None) -> Record | None:
-    """What's installed for a game, or None. Also the first box's one-off
+    """What's installed for a game, or None. Also the first console's one-off
     install (2026-10-10), recorded in the cache before this existed."""
     for f in [installed_file(appid)] + ([Path(cache) / "installed" / f"{appid}.json"] if cache else []):
         m: Record
@@ -1562,7 +1562,7 @@ def extracted(archive: str | Path, into: str | Path) -> dict[str, Path]:
         Path(into).mkdir(parents=True)
         subprocess.run([UNAR, "-q", "-D", "-o", str(into), "-f", str(archive)], check=True, capture_output=True)
     # Some archives keep read-only folders (and files), and a file can't be
-    # moved out of a read-only folder. Found on the first box 2026-10-10:
+    # moved out of a read-only folder. Found on the first console 2026-10-10:
     # an NCR mod stopped the install with "Permission denied".
     for d, dirs, files in os.walk(into):
         os.chmod(d, os.stat(d).st_mode | 0o700)
@@ -1802,14 +1802,14 @@ def nv_inis(root: Path | None, profile: Path, screen: tuple[int, int], device: s
 
     FalloutPrefs.ini is made the way Bethesda's launcher makes it on its
     first run: the game's defaults (Fallout_default.ini) and its Very High
-    preset, under the profile's own settings. Found on the first box
+    preset, under the profile's own settings. Found on the first console
     2026-10-10: NakeyJakey's profile has only three of its sections, and
     with no [Display] the game took itself for set up on other hardware:
     it starts the launcher and exits at "Initializing Renderer" (with the
     launcher swapped for the game, over and over) when its
     uVideoDeviceIdentifierPart keys don't match the graphics card's
     identifier. DXVK's is all zeros, which the launcher recorded.
-    Found on the first box 2026-10-15, with the game installed through
+    Found on the first console 2026-10-15, with the game installed through
     Lutris: the same loop, with the identifier right, until sD3DDevice
     had the card's name (`device`, as the launcher writes it: "AMD Radeon
     RX 7900 XTX (RADV NAVI31)").
@@ -1847,7 +1847,7 @@ def nv_registry(prefix: Path, root: Path) -> bool:
     """The one registry value GOG's install script sets
     (HKLM\\Software\\Bethesda Softworks\\FalloutNV, Installed Path: the game's
     folder), when the prefix doesn't have it. Heroic hadn't set it on the
-    first box. Written into the prefix's system.reg while Wine isn't
+    first console. Written into the prefix's system.reg while Wine isn't
     running there (the game isn't). True when it was added."""
     reg = Path(prefix) / "system.reg"
     try:

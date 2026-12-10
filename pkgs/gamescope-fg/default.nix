@@ -3,7 +3,7 @@
 # gamescope runs in Steam mode (-e). In that mode it only shows windows
 # carrying a STEAM_GAME app id, and which app is on top is chosen by the
 # GAMESCOPECTRL_BASELAYER_APPID list on the root window, a job Steam
-# normally does. Here this script does it. Found on the first box 2026-10-05:
+# normally does. Here this script does it. Found on the first console 2026-10-05:
 # without it, ES-DE ran fine but gamescope showed a black screen, because
 # nothing was "focusable".
 #
@@ -37,7 +37,7 @@
 # quits, so Settings' "Discord Voice Chat" always has one to show again.
 #
 # Only windows from the program's own session are tagged (each runs under
-# setsid, matched by _NET_WM_PID). Found on the first box 2026-10-05: tagging
+# setsid, matched by _NET_WM_PID). Found on the first console 2026-10-05: tagging
 # every untagged window also caught Steam's hidden helper windows, which
 # would then come up over a game.
 #
@@ -72,7 +72,7 @@ writeShellApplication {
 
     # Windows come and go between listing them and reading them. These
     # helpers never fail: under errexit, one window closing at the wrong
-    # moment ended the whole script. Found on the first box 2026-10-05:
+    # moment ended the whole script. Found on the first console 2026-10-05:
     # Cyberpunk's launcher windows did that, and ES-DE came back while
     # the game kept loading behind it.
     windows() {
@@ -81,7 +81,7 @@ writeShellApplication {
     }
     # A window's process: _NET_WM_PID when the app sets it, or else the X
     # server's own record of which client made the window (XRes, through
-    # xrestop). Found on the first box 2026-10-06: Kodi never sets
+    # xrestop). Found on the first console 2026-10-06: Kodi never sets
     # _NET_WM_PID, so its window was never labelled and the screen stayed
     # black while it ran.
     window_pid() {
@@ -121,14 +121,14 @@ writeShellApplication {
 
     # tag_session ID SID: label untagged windows whose process is in session
     # SID, or runs under its leader: a program can start a session of its
-    # own. Found on the first box 2026-10-10: Heroic runs a GOG game through
+    # own. Found on the first console 2026-10-10: Heroic runs a GOG game through
     # umu and Steam's pressure-vessel container, which does, so Fallout:
     # New Vegas's launcher window was never labelled and the TV stayed
     # black.
     #
     # tag_session ID SID MARK: the same, plus windows whose process carries
     # MARK (FAMIDRIVE_LAUNCH=...) in its environment (marked). Found on the
-    # first box 2026-12-04: Fortnite's processes, through Heroic, umu and
+    # first console 2026-12-04: Fortnite's processes, through Heroic, umu and
     # pressure-vessel, lost their parent on the way and were adopted by
     # gamescope's reaper, outside the launcher's session and tree. Its
     # window was never labelled, and the status screen stayed up over the
@@ -165,7 +165,7 @@ writeShellApplication {
     # top-level window of its own, not transient for its owner, and Wine
     # disables the owner (WS_DISABLED in _WINE_HWND_STYLE) while it's up.
     # gamescope shows one window per app id and still picked the disabled
-    # owner. Found on the first box 2026-10-14: Battle.net's install and
+    # owner. Found on the first console 2026-10-14: Battle.net's install and
     # game settings dialogs took the d-pad but never came on screen
     # (#221). So while the window gamescope shows for ID is disabled, name
     # an enabled one of ID's in GAMESCOPECTRL_BASELAYER_WINDOW, the way
@@ -244,7 +244,7 @@ writeShellApplication {
     }
     # Whatever label the window already has: it's in the same session as
     # the outer gamescope-fg, whose loop may label it GAME first. Found on
-    # the first box 2026-10-05: then the status screen stayed hidden and
+    # the first console 2026-10-05: then the status screen stayed hidden and
     # Street Fighter 6 showed Steam's own shader dialog instead.
     status_tag() {
       for wid in $(windows); do
@@ -281,7 +281,7 @@ writeShellApplication {
       # Put the game on top and stay until it's gone: until none of its
       # Steam processes (`SteamLaunch AppId=N --`) is left. Not the game's
       # install script, whose launcher is `SteamLaunch AppId=N Install=1`. Not one pid: Steam
-      # may swap the process it started for another. Found on the first box
+      # may swap the process it started for another. Found on the first console
       # 2026-10-05: Cyberpunk's went through three in its first 40 s, and
       # following only the first handed the screen back to ES-DE while the
       # game played on behind it.
@@ -330,7 +330,7 @@ writeShellApplication {
       fi
 
       # The windows of a game's first-time setup, labelled as the game so
-      # they're shown and can be answered. Found on the first box
+      # they're shown and can be answered. Found on the first console
       # 2026-10-06: Star Wars Jedi: Survivor's install script runs the EA
       # app's installer, which waits on a "Let's go" button. Its window
       # carries no app id, so gamescope never showed it, and ES-DE came back
@@ -346,7 +346,7 @@ writeShellApplication {
       }
       # The controller as a mouse and keyboard while Steam waits on a prompt
       # or a game's first-time setup (famidrive-padmouse): Steam's own
-      # dialogs (a EULA, a cloud conflict) take only a mouse. Found on the first box 2026-10-07:
+      # dialogs (a EULA, a cloud conflict) take only a mouse. Found on the first console 2026-10-07:
       # GTA V Enhanced's EULA couldn't be accepted with a controller.
       pointer_pid=""
       pointer() {
@@ -379,17 +379,17 @@ writeShellApplication {
       #
       # No overall time limit: Steam may be updating the game, processing
       # its shaders, or running its first-time setup (which can wait on
-      # someone answering it). Found on the first box 2026-10-05: shader processing
+      # someone answering it). Found on the first console 2026-10-05: shader processing
       # alone took up to 5 min 41 s, past the old five-minute limit, and
       # ES-DE came back over a launch that was still going. The only limit
       # is on silence: two minutes with no launch step logged and no game
       # (Steam ignored the request, or the game died before its launcher
       # was seen). Select + Start gives up at any time. In seconds, not
-      # rounds of the loop: found on the first box 2026-10-12, each round
+      # rounds of the loop: found on the first console 2026-10-12, each round
       # took well over its half second, and two minutes came out past five.
       #
       # Steam answering at all is checked sooner: it logs a launch step
-      # within seconds of being asked. Found on the first box 2026-10-12:
+      # within seconds of being asked. Found on the first console 2026-10-12:
       # a Steam that took the request through its pipe and never acted on
       # it, for every game, until it was restarted. A Steam that's only
       # just started (or that -applaunch started) gets longer, for its
@@ -413,7 +413,7 @@ writeShellApplication {
           exit 1
         fi
         # The game's processes count only once Steam says it has started
-        # the game. Found on the first box 2026-10-05: Steam runs a game's
+        # the game. Found on the first console 2026-10-05: Steam runs a game's
         # install script (ProcessingInstallScript) through the same
         # `SteamLaunch AppId=N` launcher, before processing its shaders.
         # Taking that for the game showed "Starting", then handed the
@@ -424,14 +424,14 @@ writeShellApplication {
           [ -n "$pid" ] && break
         fi
         if grep -qE "changed task to Failed|LaunchApp failed" <<< "$steps"; then
-          # Found on the first box 2026-10-05: when a game needs an update,
+          # Found on the first console 2026-10-05: when a game needs an update,
           # Steam may fail the launch (AppError_19) while the update itself
           # carries on. Wait for the update, then ask once more.
           #
           # Wait for all of it: Steam takes the update off its schedule
           # only after the game's install script has run, a moment after
           # the files are in (and the manifest says "fully installed").
-          # Found on the first box 2026-10-07: asking again at that moment
+          # Found on the first console 2026-10-07: asking again at that moment
           # suspended DOOM's install script, and the new launch sat on
           # "updating" for hours.
           if [ -z "$retried" ] && grep -q DownloadingDepots <<< "$steps"; then
@@ -479,7 +479,7 @@ writeShellApplication {
         status "$state"
         # The pointer also for a first-time setup's windows: some take a
         # controller's focus moves (Star Wars Jedi: Fallen Order's EA app
-        # setup did), some don't. Found on the first box 2026-10-10: Jedi:
+        # setup did), some don't. Found on the first console 2026-10-10: Jedi:
         # Survivor's EA app installer kept its focus on the close button,
         # and Tab never reached "Let's Go".
         if [ "$state" = prompt ] || [ "$state" = installing ]; then pointer on; else pointer off; fi
@@ -547,7 +547,7 @@ writeShellApplication {
           # A first launch sets the game up before starting it: Heroic
           # downloads GOG's runtimes (gogdl redist, into its log), then
           # makes the prefix and installs them (wineboot, the runtimes'
-          # installers), all without a window. Found on the first box
+          # installers), all without a window. Found on the first console
           # 2026-10-10: Fallout: New Vegas's first launch was a minute of
           # black screen.
           elif pgrep -u "$(id -u)" -f '(gogdl.* redist |wineboot|__redist|vcredist|dotNetFx|DXSETUP|oalinst)' > /dev/null; then

@@ -19,7 +19,7 @@ Writes FamiDrive's Steam settings into Steam's own config files:
 - guideFocusesSteam: false turns off Steam's "Guide Button Focuses Steam"
   (Controller_CheckGuideButton, in each Steam user's localconfig.vdf).
   Guide is FamiDrive's menu; with it on, Steam reacted to Guide too, with
-  its sounds behind the menu (first box, 2026-10-12).
+  its sounds behind the menu (first console, 2026-10-12).
 
 Steam rewrites both files when it exits, so this only sticks while Steam
 isn't running: the session runs it just before starting Steam.
@@ -60,7 +60,7 @@ STEAM_TOOLS = re.compile(r"^(Proton|Steam Linux Runtime|Steamworks Common Redist
 # forced on one game, 75 for "all other titles" (app id "0"). Valve's own
 # mappings, like Steam Linux Runtime for a native game, are 90, so the
 # default has to stay under them, not just under a game's pin. Found on
-# the first box 2026-10-13: with "0" at 250, GE-Proton outranked them
+# the first console 2026-10-13: with "0" at 250, GE-Proton outranked them
 # all. Steam treated native games and its own Steam Linux Runtime 4.0 as
 # Windows apps, swapped their depots, and left the runtime with none,
 # deleting its files. Every Proton built on it (GE-Proton 11, Proton

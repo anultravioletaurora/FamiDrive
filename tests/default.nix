@@ -2,12 +2,12 @@
 #
 #   - unit tests for FamiDrive's own Python tools, with no server, Steam
 #     or TV: each one against made-up files in a temp folder
-#   - example boxes, evaluated (not built: a whole box is many GB), with
+#   - example consoles, evaluated (not built: a whole console is many GB), with
 #     checks on what the module made of them
 #   - every package in the flake, built
 #
 # What needs real hardware or a real RomM (the session on a TV, games,
-# controllers, save sync against a server) is tested on a box after merging.
+# controllers, save sync against a server) is tested on a console after merging.
 { self, nixpkgs, pkgs, system }:
 
 let
@@ -19,9 +19,9 @@ let
     touch $out
   '';
 
-  # A box from a host module, the way lib.mkBox builds one, plus what
+  # A console from a host module, the way lib.mkConsole builds one, plus what
   # every NixOS host needs that a test has no real value for.
-  box = host: lib.nixosSystem {
+  console = host: lib.nixosSystem {
     inherit system;
     modules = [
       self.nixosModules.default
@@ -30,7 +30,7 @@ let
         fileSystems."/" = { device = "/dev/disk/by-label/nixos"; fsType = "ext4"; };
         boot.loader.systemd-boot.enable = true;
         system.stateVersion = "26.05";
-        # The secrets file only matters when the box is built and run.
+        # The secrets file only matters when the console is built and run.
         sops.defaultSopsFile = "/nonexistent/secrets.yaml";
         sops.validateSopsFiles = false;
       }
@@ -38,29 +38,29 @@ let
     ];
   };
 
-  # Evaluates the whole box (every module, option and assertion) without
+  # Evaluates the whole console (every module, option and assertion) without
   # building it, then checks what came out. A failing check names itself.
   expect = name: host: checks:
     let
-      c = (box host).config;
+      c = (console host).config;
       failed = lib.filter (x: !x.ok) (checks c);
     in
-    pkgs.runCommand "box-${name}" { } (
+    pkgs.runCommand "console-${name}" { } (
       if failed != [ ] then
-        throw "box ${name}: ${lib.concatMapStringsSep "; " (x: x.what) failed}"
+        throw "console ${name}: ${lib.concatMapStringsSep "; " (x: x.what) failed}"
       else ''
         echo ${builtins.unsafeDiscardStringContext c.system.build.toplevel.drvPath} > $out
       '');
   check = what: ok: { inherit what ok; };
   etcJson = c: name: builtins.fromJSON c.environment.etc.${name}.text;
 
-  # USAGE.md, from every option a box can set (not internal or hidden
-  # ones). A value that can't be shown without a real box (a default
+  # USAGE.md, from every option a console can set (not internal or hidden
+  # ones). A value that can't be shown without a real console (a default
   # computed from another option) comes out as null.
   usageDoc =
     let
       safe = v: let r = builtins.tryEval (builtins.deepSeq v v); in if r.success then r.value else null;
-      all = lib.optionAttrSetToDocList (box { }).options;
+      all = lib.optionAttrSetToDocList (console { }).options;
       hidden = map (o: o.name) (lib.filter (o: o.visible == false || o.internal) all);
       options = lib.filter (o: lib.hasPrefix "famidrive." o.name && !lib.hasInfix "._module." o.name
           && !lib.any (h: o.name == h || lib.hasPrefix "${h}." o.name) hidden)
@@ -130,13 +130,13 @@ let
   };
 in
 {
-  # Every system's launch shell on the family box, through ShellCheck as
+  # Every system's launch shell on the family console, through ShellCheck as
   # famidrive-launch's build does (writeShellApplication), without
-  # building the box's emulators. Found 2026-10-07: a Ryujinx hook that
-  # evaluated fine failed the first box's build.
-  box-family-launch =
+  # building the console's emulators. Found 2026-10-07: a Ryujinx hook that
+  # evaluated fine failed the first console's build.
+  console-family-launch =
     let
-      systems = (box familyHost).config.famidrive.systems;
+      systems = (console familyHost).config.famidrive.systems;
       script = builtins.unsafeDiscardStringContext (''
         #!/usr/bin/env bash
         set -euo pipefail
@@ -152,7 +152,7 @@ in
         esac
       '');
     in
-    pkgs.runCommand "test-box-family-launch" { nativeBuildInputs = [ pkgs.shellcheck ]; } ''
+    pkgs.runCommand "test-console-family-launch" { nativeBuildInputs = [ pkgs.shellcheck ]; } ''
       shellcheck -e SC2016 ${builtins.toFile "famidrive-launch.sh" script}
       ${lib.concatStrings (lib.mapAttrsToList (name: s: ''
         shellcheck -s bash -e SC2016 ${builtins.toFile "command-${name}.sh" (builtins.unsafeDiscardStringContext s.command)}
@@ -206,8 +206,8 @@ in
   ryujinx = unit "ryujinx" ../pkgs/famidrive-ryujinx/famidrive_ryujinx.py pkgs.python3;
   hardware = unit "hardware" ../pkgs/famidrive-hardware/famidrive_hardware.py pkgs.python3;
 
-  # An Nvidia box: the proprietary driver, set up for gamescope.
-  box-nvidia = expect "nvidia" {
+  # An Nvidia console: the proprietary driver, set up for gamescope.
+  console-nvidia = expect "nvidia" {
     famidrive = {
       enable = true;
       players.alice = { };
@@ -220,7 +220,7 @@ in
         && c.hardware.nvidia.modesetting.enable))
     (check "the long-term kernel, which Nvidia's driver keeps up with"
       (c.boot.kernelPackages.kernel.version == pkgs.linuxPackages.kernel.version))
-    (check "the boot check knows the box is set up for Nvidia"
+    (check "the boot check knows the console is set up for Nvidia"
       (lib.hasInfix "check nvidia" c.systemd.services.famidrive-hardware-check.serviceConfig.ExecStart))
     (check "no AMD or Intel driver in its initrd"
       (!(lib.elem "amdgpu" c.boot.initrd.kernelModules) && !(lib.elem "i915" c.boot.initrd.kernelModules)))
@@ -250,7 +250,7 @@ in
 
   # Nexus Mods for one player of two: their key, and their collections
   # downloaded in the background, as them.
-  box-nexusmods = expect "nexusmods" {
+  console-nexusmods = expect "nexusmods" {
     famidrive = {
       enable = true;
       romm.enable = false;
@@ -299,7 +299,7 @@ in
             c.systemd.services.famidrive-nexusmods-alice.serviceConfig.ExecStart)))); in
         spec.games."1091500".mods == [ { id = 40335; file = 123456; } ]
           && !(spec.games."1091500" ? domain) && spec.games."400".domain == "portal"))
-    (check "a known game's mods load for the player who mods it, launcher skipped; the other player keeps the box's"
+    (check "a known game's mods load for the player who mods it, launcher skipped; the other player keeps the console's"
       (c.famidrive.steam.playerLaunchOptions.alice."1091500"
           == ''WINEDLLOVERRIDES="winmm,version=n,b" %command% --launcher-skip''
         && !(c.famidrive.steam.playerLaunchOptions ? bob)))
@@ -307,7 +307,7 @@ in
 
   # A host's own launch options for a game FamiDrive knows, by its name:
   # those, for every player, mods or not.
-  box-launch-options = expect "launch-options" {
+  console-launch-options = expect "launch-options" {
     famidrive = {
       enable = true;
       romm.enable = false;
@@ -324,8 +324,8 @@ in
         && c.famidrive.steam.playerLaunchOptions.bob."1091500" == "mine %command%"))
   ]);
 
-  # Overlays: the box's positions, a player's own, MangoHud for one player.
-  box-overlays = expect "overlays" {
+  # Overlays: the console's positions, a player's own, MangoHud for one player.
+  console-overlays = expect "overlays" {
     famidrive = {
       enable = true;
       romm.enable = false;
@@ -344,7 +344,7 @@ in
       players.bob.overlays.voice = { enable = true; show = [ "members" "speaking" ]; };
     };
   } (c: let r = c.famidrive.overlays.resolved; in [
-    (check "a player's own toast position and hidden kinds, the box's for the rest"
+    (check "a player's own toast position and hidden kinds, the console's for the rest"
       (r.alice.toasts == { position = "bottom-right"; hide = [ "progress" ]; }
         && r.bob.toasts.position == "top-left" && r.guest.toasts.position == "top-left"))
     (check "MangoHud only for the players who turned it on, where they put it"
@@ -369,7 +369,7 @@ in
   # Chat" raises it; their mic is set as the session's default input,
   # where they gave one. Discord's own app by default (its terms forbid
   # client mods); Vesktop for a player who asks for it (carol).
-  box-voice = expect "voice" {
+  console-voice = expect "voice" {
     famidrive = {
       enable = true;
       romm.enable = false;
@@ -407,7 +407,7 @@ in
 
   # PS3 online on its own (not online.enable): each player signed in to
   # RPCN with their own account, the guest not.
-  box-ps3-online = expect "ps3-online" {
+  console-ps3-online = expect "ps3-online" {
     famidrive = {
       enable = true;
       romm.enable = false;
@@ -432,7 +432,7 @@ in
   ]);
 
   # Instrument adapters: out of Steam games and SuperTux, in SDL's form.
-  box-instruments = expect "instruments" {
+  console-instruments = expect "instruments" {
     famidrive = {
       enable = true;
       romm.enable = false;
@@ -446,8 +446,8 @@ in
       (c.famidrive.controllers.sdlIgnoreDevices == "0x289b/0x0080,0x12ba/0x0100"))
   ]);
 
-  # The idle timeout for the whole box, and a player who sets their own.
-  box-controller-idle = expect "controller-idle" {
+  # The idle timeout for the whole console, and a player who sets their own.
+  console-controller-idle = expect "controller-idle" {
     famidrive = {
       enable = true;
       romm.enable = false;
@@ -457,7 +457,7 @@ in
       players.bob.controllerIdleMinutes = null;
     };
   } (c: [
-    (check "players and the guest get the box's timeout, unless they set their own"
+    (check "players and the guest get the console's timeout, unless they set their own"
       (c.famidrive.allPlayers.alice.controllerIdleMinutes == 2
         && c.famidrive.allPlayers.guest.controllerIdleMinutes == 2
         && c.famidrive.allPlayers.bob.controllerIdleMinutes == null))
@@ -465,7 +465,7 @@ in
 
   # The boot screen at the TV's resolution from the start: the graphics
   # driver in the initrd, by famidrive.gpu.
-  box-early-graphics = expect "early-graphics" {
+  console-early-graphics = expect "early-graphics" {
     famidrive = { enable = true; romm.enable = false; players.alice = { }; };
   } (c: [
     (check "AMD's and Intel's drivers in the initrd for gpu = auto, with AMD's firmware"
@@ -476,7 +476,7 @@ in
   # Secure Boot through Limine (Fortnite's anti-cheat needs it), on a
   # host that still says systemd-boot from before, as INSTALLATION.md's
   # examples do.
-  box-secure-boot = expect "secure-boot" {
+  console-secure-boot = expect "secure-boot" {
     famidrive = { enable = true; romm.enable = false; players.alice = { }; boot.secureBoot.enable = true; };
   } (c: [
     (check "Limine signs itself, with keys made and enrolled on the first rebuild"
@@ -495,7 +495,7 @@ in
 
   # Fortnite's anti-cheat: CachyOS's signed kernel and boot menu, and the
   # rest of what EAC checks for (anticheat.nix).
-  box-anticheat = expect "anticheat" {
+  console-anticheat = expect "anticheat" {
     famidrive = {
       enable = true; romm.enable = false; players.alice = { }; guest.enable = true;
       boot.secureBoot.enable = true;
@@ -537,7 +537,7 @@ in
 
   # RetroAchievements for one player of two: their secret, their session
   # signing in, and the unlock watcher beside every RetroArch game.
-  box-retroachievements = expect "retroachievements" {
+  console-retroachievements = expect "retroachievements" {
     famidrive = {
       enable = true;
       romm.enable = false;
@@ -599,8 +599,8 @@ in
         && !(lib.hasInfix "famidrive-cheevos" c.famidrive.systems.switch.before)))
   ]);
 
-  # One person, ROMs only, no RomM: the smallest box.
-  box-one-player = expect "one-player" {
+  # One person, ROMs only, no RomM: the smallest console.
+  console-one-player = expect "one-player" {
     famidrive = {
       enable = true;
       players.alice = { };
@@ -624,10 +624,10 @@ in
       (lib.any (p: lib.getName p == "intel-media-driver") c.hardware.graphics.extraPackages
         && c.services.xserver.videoDrivers != [ "nvidia" ]
         && c.boot.kernelPackages.kernel.version == pkgs.linuxPackages_latest.kernel.version))
-    (check "YARG without Clone Hero still gets the box's songs"
+    (check "YARG without Clone Hero still gets the console's songs"
       (c.systemd.services ? famidrive-clonehero-songs
         && !(lib.any (p: lib.getName p == "clonehero") c.environment.systemPackages)))
-    (check "YARG reads the box's songs, then the player's own"
+    (check "YARG reads the console's songs, then the player's own"
       (lib.hasInfix "/var/lib/famidrive/clonehero/songs"
         c.home-manager.users.alice.home.activation.famidriveYarg.data))
     (check "autologin as the only player" (c.services.greetd.settings.initial_session.user == "alice"))
@@ -671,7 +671,7 @@ in
   ]);
 
   # famidrive.smb.enable = false: no file sharing at all.
-  box-no-smb = expect "no-smb" {
+  console-no-smb = expect "no-smb" {
     famidrive = {
       enable = true;
       players.alice = { };
@@ -685,7 +685,7 @@ in
   ]);
 
   # famidrive.recordings = false: no recorder and no Recordings system.
-  box-no-recordings = expect "no-recordings" {
+  console-no-recordings = expect "no-recordings" {
     famidrive = {
       enable = true;
       players.alice = { };
@@ -699,7 +699,7 @@ in
     (check "Art Book Next as it comes" (c.famidrive.esde.themeExtras == [ ]))
   ]);
 
-  box-family = expect "family" familyHost (c:
+  console-family = expect "family" familyHost (c:
     let
       picker = c.services.greetd.settings.default_session;
       pam = c.security.pam.services.greetd.rules.auth;
@@ -816,7 +816,7 @@ in
           && lib.hasInfix "famidrive-clonehero played" c.famidrive.systems.desktop.after
           && !(lib.hasInfix "played" c.famidrive.systems.desktop.command)
           && lib.hasInfix "/ports/gamelist.xml\" \"$g/desktop/gamelist.xml" c.home-manager.users.bob.home.activation.famidriveDesktopFromPorts.data))
-      (check "Clone Hero reads the box's songs and calibration"
+      (check "Clone Hero reads the console's songs and calibration"
         (lib.hasInfix "/var/lib/famidrive/clonehero/songs" c.home-manager.users.bob.home.activation.famidriveCloneHero.data
           && lib.hasInfix "200" c.home-manager.users.bob.home.activation.famidriveCloneHero.data))
       (check "Media has Kodi and Jellyfin, one entry each, for every player"
@@ -824,7 +824,7 @@ in
           && lib.hasInfix "Kodi.kodi" c.home-manager.users.bob.home.activation.famidriveMedia.data
           && lib.hasInfix "Jellyfin.jellyfin" c.home-manager.users.guest.home.activation.famidriveMedia.data
           && lib.hasInfix "/media/movies" c.famidrive.systems.media.command))
-      (check "Kodi has JellyCon on the box's Jellyfin, Up Next, and the box's own add-ons"
+      (check "Kodi has JellyCon on the console's Jellyfin, Up Next, and the console's own add-ons"
         (lib.hasInfix "plugin.video.jellycon" c.famidrive.systems.media.command
           && lib.hasInfix "https://jellyfin.example.org" c.famidrive.systems.media.command
           && !(lib.hasInfix "plugin.video.jellyfin" c.famidrive.systems.media.command)

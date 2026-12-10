@@ -70,7 +70,7 @@ let
           gamescope-fg bash -c ${lib.escapeShellArg s.command} || rc=$?
           rm -f "$menu_hint" "$game_hint"
           ${s.after}
-          ${lib.optionalString (s.saveSync && cfg.romm.enable) ''[ -z "$sync" ] || romm-agent save-push ${name} "$ROM" || { echo "famidrive-launch: save push failed, timer reconcile will retry" >&2; famidrive-toast --kind alert "Save not uploaded" "It stays on this box, and FamiDrive tries RomM again within 15 minutes."; }''}
+          ${lib.optionalString (s.saveSync && cfg.romm.enable) ''[ -z "$sync" ] || romm-agent save-push ${name} "$ROM" || { echo "famidrive-launch: save push failed, timer reconcile will retry" >&2; famidrive-toast --kind alert "Save not uploaded" "It stays on this console, and FamiDrive tries RomM again within 15 minutes."; }''}
           exit "$rc"
           ;;
       '') cfg.systems)}
@@ -254,7 +254,7 @@ in
       };
 
       # This player's ROM folder: a link to each shared system. Links to
-      # systems this box no longer has are cleared out; their own folders
+      # systems this console no longer has are cleared out; their own folders
       # (Steam, Settings, ...) are left to the generators.
       home.activation.famidriveRoms = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         roms=${lib.escapeShellArg famidrivePlayer.roms}
@@ -308,7 +308,7 @@ in
           keys = {
             ROMDirectory = { type = "string"; value = famidrivePlayer.roms; };
             # ES-DE's Quit menu: Quit ES-DE (back to "Who's playing?"),
-            # Reboot system, Power off system. The way to turn the box off
+            # Reboot system, Power off system. The way to turn the console off
             # from a controller.
             ShowQuitMenu = { type = "bool"; value = "true"; };
             # Controllers coming and going show as FamiDrive toasts

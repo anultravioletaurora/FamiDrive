@@ -1,8 +1,8 @@
 """famidrive-kodi prepare SPEC_JSON | library SPEC_JSON
 
-Kodi on a FamiDrive box (modules/famidrive/media.nix), as each player.
+Kodi on a FamiDrive console (modules/famidrive/media.nix), as each player.
 
-prepare: before Kodi starts. The box's media folders (famidrive.media.kodi
+prepare: before Kodi starts. The console's media folders (famidrive.media.kodi
   .sources) go into Kodi's sources.xml next to any the player added, and
   FamiDrive's add-ons are switched on in Kodi's add-on database. Add-on
   settings FamiDrive knows (JellyCon's server) go into each add-on's
@@ -71,9 +71,9 @@ def folder(path: str) -> str:
 
 
 def write_sources(sources: dict[str, Source]) -> None:
-    """Merges the box's folders into sources.xml's <video> section. A
-    player's own sources stay; one with a box folder's name or path is
-    replaced by the box's."""
+    """Merges the console's folders into sources.xml's <video> section. A
+    player's own sources stay; one with a console folder's name or path is
+    replaced by the console's."""
     path = USERDATA / "sources.xml"
     try:
         root = ET.parse(path).getroot()

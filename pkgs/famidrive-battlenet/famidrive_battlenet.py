@@ -8,7 +8,7 @@ instead of Battle.net's page for it.
 A Battle.net game in Lutris is Battle.net.exe with --exec="launch <code>"
 (Lutris's install scripts, such as Black Ops Cold War's). Battle.net
 ignores that on a cold start: it signs in and shows the game's page,
-and waits for Play. Found on the first box 2026-10-15, in Battle.net's
+and waits for Play. Found on the first console 2026-10-15, in Battle.net's
 own log: "Command line arguments: --exec=launch ZEUS", then no
 LaunchBinary until Play was pressed, every time. Sent again to a
 Battle.net that's up, the same command launches the game at once: a
@@ -33,7 +33,7 @@ Lutris installer to run for it. Lutris's installers for Battle.net games
 ("for an existing install of Battle.net") add nothing else: the same
 prefix, and Battle.net.exe with --exec="launch <code>". Battle.net lists
 what it has installed in ProgramData/Battle.net/Agent/aggregate.json, by
-its own ID (Black Ops Cold War's is "zeus", on the first box 2026-10-15).
+its own ID (Black Ops Cold War's is "zeus", on the first console 2026-10-15).
 An entry made here goes when Battle.net no longer lists its game, as an
 uninstalled game (Lutris keeps those, and FamiDrive doesn't show them).
 A game that already has an entry, from a Lutris installer, gets no
@@ -361,7 +361,7 @@ def installed(lutris_dir: Path) -> bool:
 def add(con: sqlite3.Connection, configs: Path, prefix: Path, code: str, name: str, app_installer: str | None,
         app_config: Config, clock: Callable[[], float]) -> None:
     """A Lutris entry like the one Lutris's installer for the game makes
-    (Black Ops Cold War's, on the first box 2026-10-15): Battle.net's
+    (Black Ops Cold War's, on the first console 2026-10-15): Battle.net's
     prefix and its runner settings, and its Battle.net.exe with the code."""
     slug = slugify(name)
     now = int(clock())

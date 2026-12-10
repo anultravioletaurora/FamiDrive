@@ -1,13 +1,13 @@
 # File sharing (SMB): each player's home folder on the network, so they
 # can change what's in it from another computer's file browser: the
 # menu's music (~/ES-DE/music), or recordings to copy off (~/Recordings).
-# The box shows up by its hostname under Network in Finder (Bonjour,
+# The console shows up by its hostname under Network in Finder (Bonjour,
 # through Avahi) and in Windows' Network (wsdd).
 #
 # Samba can't check a Linux password: SMB sign-in needs a hash of its
 # own (the NT hash), and the Linux one can't be turned into it. So each
 # player has an SMB password too, from `smb.passwordFile` or set once on
-# the box with `sudo smbpasswd -a <user>`. The guest gets none: the
+# the console with `sudo smbpasswd -a <user>`. The guest gets none: the
 # guest's files are anyone's who plays, not someone's to sign in as.
 { config, lib, pkgs, ... }:
 
@@ -26,11 +26,11 @@ in
         Each player's home folder on the network over SMB, to change
         the files in it from another computer: the menu's music in
         `ES-DE/music` (played from the next session on), or recordings
-        in `Recordings`. The box shows up by its hostname under Network
+        in `Recordings`. The console shows up by its hostname under Network
         in a Mac's Finder and in Windows' Network. A player signs in as
         their Linux account, with their SMB password
         (`players.<name>.smb.passwordFile`, or `sudo smbpasswd -a <user>`
-        on the box once). The guest can't sign in. Off: no file sharing.
+        on the console once). The guest can't sign in. Off: no file sharing.
       '';
     };
 
@@ -43,7 +43,7 @@ in
           description = ''
             A file with their SMB password, readable by root, set as
             their password at each boot. Unset, they set one once on the
-            box with `sudo smbpasswd -a <user>`. Samba keeps its own
+            console with `sudo smbpasswd -a <user>`. Samba keeps its own
             passwords: it can't check their Linux one.
           '';
         };
@@ -55,7 +55,7 @@ in
     services.samba = {
       enable = true;
       openFirewall = true;
-      # NetBIOS names are for old Windows; wsdd and Bonjour find the box.
+      # NetBIOS names are for old Windows; wsdd and Bonjour find the console.
       nmbd.enable = false;
       settings = {
         global = {
@@ -71,7 +71,7 @@ in
           # Apple's SMB extensions, so Finder is quick and keeps a file's
           # metadata in extended attributes, not "._" files next to it:
           # a "._song.mp3" in ES-DE/music is a file the music would try
-          # to play. Leftover ones are hidden from the box (veto).
+          # to play. Leftover ones are hidden from the console (veto).
           "vfs objects" = "catia fruit streams_xattr";
           "fruit:metadata" = "stream";
           "fruit:posix_rename" = "yes";
@@ -92,7 +92,7 @@ in
       };
     };
 
-    # Finder's Network: the box's SMB, by Bonjour. Samba in nixpkgs is
+    # Finder's Network: the console's SMB, by Bonjour. Samba in nixpkgs is
     # built without Avahi, so it doesn't say so itself.
     services.avahi = {
       enable = true;

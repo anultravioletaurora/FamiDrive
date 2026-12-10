@@ -20,7 +20,7 @@ let
     inherit default;
     description = ''
       What runs ${name} games: ${lib.concatMapStringsSep " or " (l: "`\"${l}\"`") launchers},
-      or `null` for none. Only on a box whose `lanes` has `"stores"`.
+      or `null` for none. Only on a console whose `lanes` has `"stores"`.
     '';
   };
 
@@ -46,14 +46,14 @@ let
   # (wine.py, get_env()) execs it, on both the installer's set_regedit
   # step and the actual .exe launch. Lutris's own create_prefix never
   # hits it: it skips get_env() and builds its environment from
-  # scratch. #211 found one contributing cause, on the first box
+  # scratch. #211 found one contributing cause, on the first console
   # 2026-10-13: get_env()'s LD_LIBRARY_PATH is built for the FHS
   # sandbox's 32-bit/legacy compat libs, an older bundled glibc among
   # them, ahead of the sandbox's own glibc in the search path - and
   # LD_LIBRARY_PATH beats a binary's own DT_RUNPATH, so bash loads that
   # older libc.so.6 instead of the one it's actually linked against.
   # Dropping LD_LIBRARY_PATH before re-exec'ing didn't fully clear it,
-  # though: found on the first box 2026-10-14, still installing
+  # though: found on the first console 2026-10-14, still installing
   # Battle.net, coredumpctl's backtrace named the exact bash binary
   # that aborted - nixpkgs-unstable's (5.3p15, pinned alongside
   # umu-launcher/Heroic/GE-Proton), never the release's own (5.3p9,
@@ -73,7 +73,7 @@ let
   # Lutris is GTK 3, which only scales by whole numbers (GDK_SCALE): the
   # nearest one to display.scale, as Plymouth's, with text then sized
   # to display.scale exactly (GDK_DPI_SCALE). At 1.5: widgets and icons
-  # twice their size, text one and a half times. Found on the first box
+  # twice their size, text one and a half times. Found on the first console
   # 2026-10-13: under gamescope, Lutris's window filled the 4K screen at
   # desktop size, unreadable from the couch.
   scale = cfg.display.scale * 1.0;
@@ -85,7 +85,7 @@ let
   '';
 
   # Heroic is Electron: Chromium's own UI scale, as Discord's
-  # (voice.nix). Found on the first box 2026-10-15: like Lutris, its
+  # (voice.nix). Found on the first console 2026-10-15: like Lutris, its
   # window was at desktop size on the 4K TV, unreadable from the couch.
   # Heroic keeps one instance, so the scale is the first start's.
   heroic = pkgs.writeShellScriptBin "heroic" ''
@@ -121,7 +121,7 @@ in
     type = types.attrsOf (types.listOf types.str);
     internal = true;
     readOnly = true;
-    description = "Launcher -> the stores it runs on this box (`stores`, when `lanes` has `\"stores\"`).";
+    description = "Launcher -> the stores it runs on this console (`stores`, when `lanes` has `\"stores\"`).";
   };
 
   config = lib.mkMerge [
@@ -170,7 +170,7 @@ in
 
         # Lutris doesn't say which games are online, and most of its
         # stores' are (Battle.net's all are): the Guide menu leaves them
-        # running. Found on the first box 2026-10-15: it froze Black Ops
+        # running. Found on the first console 2026-10-15: it froze Black Ops
         # Cold War in a multiplayer match.
         guideMenu = "block";
 
@@ -198,9 +198,9 @@ in
         fi
       '';
 
-      # The stores this box runs through Lutris are its services (its
+      # The stores this console runs through Lutris are its services (its
       # sidebar, where a player signs in and installs); the others are
-      # turned off, so a GOG game isn't installed through Lutris on a box
+      # turned off, so a GOG game isn't installed through Lutris on a console
       # whose GOG is Heroic's. Steam's too: Steam games are in the Steam
       # system. Every other service is the player's to turn on. Lutris
       # turns its defaults on only where lutris.conf has no value

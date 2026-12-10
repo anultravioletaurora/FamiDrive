@@ -1,14 +1,16 @@
 # Architecture
 
-How a FamiDrive box is put together: the flake, the module, the packages,
+How a FamiDrive console is put together: the flake, the module, the packages,
 and how they hand off to each other from boot to a game on the TV. See
 [the README's Layout section](../README.md#layout) for the file map this
 expands on, and [USAGE.md](USAGE.md) for every option's exact description.
 
+![A FamiDrive console: the host's flake builds the NixOS system; the console boots through greetd and "Who's playing?" into a player's session, where gamescope shows ES-DE and a game on top; RomM fills the shared library and keeps every save](images/architecture.svg)
+
 ## The flake
 
-[flake.nix](../flake.nix) pins one nixpkgs (`nixos-26.11`) that every box
-is built from, so two boxes built from the same FamiDrive revision run
+[flake.nix](../flake.nix) pins one nixpkgs (`nixos-26.11`) that every console
+is built from, so two consoles built from the same FamiDrive revision run
 bit-identical emulators — not just the same version, the same build. That
 matters for netplay (RetroArch, Dolphin, Eden): lockstep and lobby
 matching both assume identical binaries. A second input,
@@ -16,13 +18,13 @@ matching both assume identical binaries. A second input,
 fast-moving emulators (Eden, RPCS3) and the Jellyfin client come from, and
 where every `pkgs/*` package in this repo is added to `pkgs`.
 
-`lib.mkBox` is the flake's one public entry point for building a box:
+`lib.mkConsole` is the flake's one public entry point for building a console:
 given a host's own module (its hardware config, its `famidrive.*`
 settings), it calls `nixpkgs.lib.nixosSystem` with this flake's pinned
 `nixpkgs` and `nixosModules.default` (the `famidrive` module, home-manager
-and sops-nix wired in). There are no hosts in this repo — every real box
+and sops-nix wired in). There are no hosts in this repo — every real console
 is a small private flake elsewhere that imports this one and calls
-`mkBox` on its own `configuration.nix` (see
+`mkConsole` on its own `configuration.nix` (see
 [INSTALLATION.md](INSTALLATION.md)).
 
 ## The module: one option surface, many imports
@@ -41,19 +43,30 @@ each entry in `famidrive.players` into a full player record (Linux
 account, RomM owner, home directory, ROM folder, RomM token file) and
 adds the guest (no RomM account, saves stay local) when
 `famidrive.guest.enable` is on. Every other module reads `cfg.allPlayers`,
-never `cfg.players`, when it needs "every real account on this box".
+never `cfg.players`, when it needs "every real account on this console".
 
 ```mermaid
 flowchart TB
-    subgraph hostFlake["host's own flake"]
-        hostCfg["configuration.nix\nfamidrive.players, lanes, endpoints..."]
+    subgraph hostFlake["the host's own flake (private)"]
+        hostCfg["configuration.nix<br/>hardware + famidrive.* settings"]:::host
     end
-    hostCfg --> mkBox["flake.nix: lib.mkBox"]
-    mkBox --> nixosSystem["nixpkgs.lib.nixosSystem\n(pinned nixpkgs + overlay)"]
-    nixosSystem --> famidriveModule["modules/famidrive/default.nix"]
-    famidriveModule --> allPlayers["cfg.allPlayers\n(players + guest, each with\nhome, roms, tokenFile)"]
-    famidriveModule --> submodules["session.nix, emulators.nix, frontend.nix,\nromm-agent.nix, generators.nix, controllers.nix,\nmedia.nix, online.nix, clonehero.nix, ..."]
-    allPlayers --> submodules
+    hostCfg --> mkConsole["lib.mkConsole<br/>(flake.nix)"]:::core
+    mkConsole --> nixosSystem["nixpkgs.lib.nixosSystem<br/>pinned nixpkgs + overlays.default"]
+    nixosSystem --> famidriveModule["modules/famidrive/default.nix<br/>the famidrive.* options"]:::core
+    famidriveModule --> allPlayers["cfg.allPlayers<br/>players + guest, each with<br/>home, roms, tokenFile, isGuest"]:::player
+    subgraph subs["submodules (default.nix imports them; a host never does)"]
+        direction LR
+        emulators["emulators.nix<br/>famidrive.systems"]
+        frontend["frontend.nix<br/>es_systems.xml, famidrive-launch"]
+        rommAgent["romm-agent.nix<br/>library and save sync"]
+        session["session.nix<br/>greetd, gamescope, ES-DE"]
+        more["generators.nix, controllers.nix,<br/>media.nix, online.nix, ..."]
+        emulators --> frontend
+        emulators --> rommAgent
+    end
+    famidriveModule --> subs
+    allPlayers --> subs
+    subs --> playerHome["famidrive.playerHome<br/>home-manager config, once per player"]:::player
 ```
 
 ### `famidrive.playerHome`: per-player home-manager config
@@ -75,7 +88,7 @@ player's own copy of X": write a `playerHome` function, not a loop over
 
 [modules/famidrive/lib/seed.nix](../modules/famidrive/lib/seed.nix) is
 the other piece of shared plumbing, used from `playerHome` activation
-scripts throughout the module. Nix and the apps on a box both want to
+scripts throughout the module. Nix and the apps on a console both want to
 write some of the same config files (ES-DE's `es_settings.xml`, Dolphin's
 INIs, RetroArch's `retroarch.cfg`, RPCS3's YAML, Jellyfin MPV Shim's
 `conf.json`), and a plain home-manager symlink into the read-only Nix
@@ -110,25 +123,27 @@ shape of a boot, in order:
 
 ```mermaid
 flowchart TD
-    boot["boot: Plymouth splash (boot.nix)"] --> greetd["greetd"]
-    greetd -->|"more than one player"| picker["famidrive-picker\n(\"Who's playing?\", its own gamescope)"]
+    boot["boot: Plymouth splash (boot.nix)"] --> greetd["greetd"]:::core
+    greetd -->|"more than one player"| picker["famidrive-picker<br/>(#quot;Who's playing?#quot;, its own gamescope)"]:::player
     greetd -->|"one player, no guest"| session
-    picker -->|"pick a player"| session["famidrive-session script\n(session.nix, inside gamescope -e)"]
-    session --> steamIdle["stop famidrive-steam-background.service\n(if the steam lane is on)"]
-    session --> steamCfg["famidrive-steam-config\n(Proton pins, Steam Input, launch options)"]
-    session --> steamStart["steam -silent &"]
-    session --> romm["romm-agent gamelists / avatar / eden-profile /\nfirmware-install / textures / eden-gamedir"]
-    session --> music["mpv: ES-DE/music, shuffled, behind the menu"]
-    session --> quit["famidrive-quit &\n(watches every pad for Select+Start)"]
-    session --> esde["gamescope-fg --frontend es-de"]
-    esde -->|"player picks a game"| launch["famidrive-launch SYSTEM ROM"]
-    launch --> savePull["romm-agent save-pull"]
-    launch --> game["gamescope-fg CMD\n(the emulator / Steam / Heroic / ...)"]
-    game --> savePush["romm-agent save-push"]
-    esde -->|"ES-DE Quit, or Select+Start, or a crash"| endSession["famidrive-end-session"]
-    endSession --> steamShutdown["steam -shutdown, wait"]
-    endSession --> steamBackground["start famidrive-steam-background.service"]
-    endSession --> greetd
+    picker -->|"pick a player"| session["famidrive-session script<br/>(session.nix, inside gamescope -e)"]:::core
+    session --> setup["<b>before the menu, in order</b><br/>stop famidrive-steam-background.service (steam lane)<br/>famidrive-steam-config: Proton pins, Steam Input, launch options<br/>steam -silent &<br/>romm-agent gamelists / avatar / eden-profile /<br/>firmware-install / textures / eden-gamedir<br/>mpv: ES-DE/music, shuffled, behind the menu<br/>famidrive-quit &: watches every pad for Select+Start"]:::steam
+    setup --> esde["gamescope-fg --frontend es-de"]:::core
+    esde -->|"player picks a game"| launch
+    subgraph eachGame["every game"]
+        direction LR
+        launch["famidrive-launch<br/>SYSTEM ROM"]:::core --> savePull["romm-agent<br/>save-pull"]:::romm
+        savePull --> game["gamescope-fg CMD<br/>(the emulator / Steam /<br/>Heroic / ...)"]:::game
+        game --> savePush["romm-agent<br/>save-push"]:::romm
+    end
+    savePush -.->|"back to the menu"| esde
+    esde -->|"ES-DE Quit, or Select+Start, or a crash"| endSession
+    subgraph ending["the session ends"]
+        direction LR
+        endSession["famidrive-end-session"] --> steamShutdown["steam -shutdown,<br/>wait"]:::steam
+        steamShutdown --> steamBackground["start famidrive-steam-<br/>background.service"]:::steam
+    end
+    steamBackground --> greetd
 ```
 
 A few things worth calling out:
@@ -176,10 +191,10 @@ A few things worth calling out:
   and the tree. Any process carrying the mark is the game's, for focus
   and for quitting.
 - **`famidrive-picker`** ([pkgs/famidrive-picker](../pkgs/famidrive-picker))
-  only exists as greetd's greeter on boxes with more than one player (the
+  only exists as greetd's greeter on consoles with more than one player (the
   guest counts). It's a separate gamescope session of its own ES-DE-styled
   UI, and picking a player just asks greetd to start the same
-  `famidrive-session` script a one-player box autologins straight into.
+  `famidrive-session` script a one-player console autologins straight into.
 
 ## Systems, emulators and the library
 
@@ -210,7 +225,7 @@ one core per system) and one controller/save setup; everything else
 Prism, Clone Hero, YARG, Kodi, ...) is its own emulator with its own
 command in the table.
 
-### The RomM agent: the box's only link to RomM
+### The RomM agent: the console's only link to RomM
 
 [pkgs/romm-agent](../pkgs/romm-agent) (Python, wrapped with `dolphin-tool`,
 `7zz` and `rpcs3 --installfw` on its `PATH` for game-ID derivation and
@@ -231,7 +246,7 @@ firmware installs) has two roles, run as different Linux users:
 
 The guest has no RomM token at all, so every RomM-touching step in
 `famidrive-launch` and `session.nix` is skipped for them — their saves
-just stay on the box.
+just stay on the console.
 
 ### Generators: PC lanes without a scan button
 
@@ -286,7 +301,7 @@ input at runtime:
 
 [modules/famidrive/overlays.nix](../modules/famidrive/overlays.nix) is
 the one place that decides where two kinds of on-screen-over-everything
-UI are drawn, box-wide, with each player able to move theirs:
+UI are drawn, console-wide, with each player able to move theirs:
 
 - **[pkgs/famidrive-toast](../pkgs/famidrive-toast)** runs a daemon once
   per player session, before ES-DE, drawing into a transparent window on
@@ -313,7 +328,7 @@ surgery as that player at session start or home-manager activation.
 
 | Module | Package | What it owns |
 |---|---|---|
-| [clonehero.nix](../modules/famidrive/clonehero.nix) | [famidrive-clonehero](../pkgs/famidrive-clonehero) | The box's shared Chorus-Encore song library (downloaded to `dataDir`, not the Nix store); per-player profiles, scores and bindings; sync with a hand-added RomM entry |
+| [clonehero.nix](../modules/famidrive/clonehero.nix) | [famidrive-clonehero](../pkgs/famidrive-clonehero) | The console's shared Chorus-Encore song library (downloaded to `dataDir`, not the Nix store); per-player profiles, scores and bindings; sync with a hand-added RomM entry |
 | [yarg.nix](../modules/famidrive/yarg.nix) | — | Plays the same shared Clone Hero song library; its own scores/profiles sync under its own RomM entry |
 | [minecraft.nix](../modules/famidrive/minecraft.nix) | [famidrive-prism](../pkgs/famidrive-prism) | Declares Prism Launcher instances (MC/Fabric version, mods, servers); Prism still owns worlds and anything added by hand |
 | [thunderstore.nix](../modules/famidrive/thunderstore.nix) | [famidrive-thunderstore](../pkgs/famidrive-thunderstore) | Per-player BepInEx mod packs (Thunderstore ids) unpacked into that player's Steam game folder, with that player's launch options set to load BepInEx |
@@ -326,8 +341,8 @@ surgery as that player at session start or home-manager activation.
 | [online.nix](../modules/famidrive/online.nix) | — | `famidrive.online.enable` fills in every emulator's netplay settings from `endpoints.nix`; RPCN passwords are derived (PBKDF2) the same way RPCS3 itself does, from the player's sops secret |
 | [pc-saves.nix](../modules/famidrive/pc-saves.nix) | — | Syncthing for PC/GOG saves (the one save path RomM can't model yet), on the primary player's account, folder IDs prefixed with their RomM username |
 | [gpu.nix](../modules/famidrive/gpu.nix) | [famidrive-hardware](../pkgs/famidrive-hardware) | `famidrive.gpu` (`auto`/`amd`/`intel`/`nvidia`) picks drivers; a boot-time check warns when the setting doesn't match the hardware |
-| [boot.nix](../modules/famidrive/boot.nix) | — | Plymouth boot splash in place of console text; Secure Boot through Limine with keys made on the box (`famidrive.boot.secureBoot`) |
-| [anticheat.nix](../modules/famidrive/anticheat.nix) | — | `famidrive.antiCheat`, for Fortnite's Easy Anti-Cheat: the box boots CachyOS's signed EAC kernel through CachyOS's signed systemd-boot instead of Limine, with CachyOS's CA added to the firmware's db, plus the kernel cmdline, Flatpak and nix-ld EAC's checks ask for. That kernel only loads modules CachyOS signed, so xpadneo is off. EAC's own service is installed once by an admin over SSH (`famidrive-anticheat-install`) |
+| [boot.nix](../modules/famidrive/boot.nix) | — | Plymouth boot splash in place of console text; Secure Boot through Limine with keys made on the console (`famidrive.boot.secureBoot`) |
+| [anticheat.nix](../modules/famidrive/anticheat.nix) | — | `famidrive.antiCheat`, for Fortnite's Easy Anti-Cheat: the console boots CachyOS's signed EAC kernel through CachyOS's signed systemd-boot instead of Limine, with CachyOS's CA added to the firmware's db, plus the kernel cmdline, Flatpak and nix-ld EAC's checks ask for. That kernel only loads modules CachyOS signed, so xpadneo is off. EAC's own service is installed once by an admin over SSH (`famidrive-anticheat-install`) |
 | [stores.nix](../modules/famidrive/stores.nix) | [famidrive-generators](../pkgs/famidrive-generators), [famidrive-battlenet](../pkgs/famidrive-battlenet) | `famidrive.stores`: Lutris or Heroic (or neither) for each PC store other than Steam; the Lutris system, and the stores Lutris shows as its services; a Battle.net game's launch sent again once Battle.net has signed in, and a Lutris entry for each game Battle.net installs (famidrive-battlenet) |
 | [settings.nix](../modules/famidrive/settings.nix) | — | The Settings and Controllers ES-DE systems: Jellyfin, Wi-Fi/Ethernet and Bluetooth pairing entries, each player's own, rewritten every session; and Steam Settings, Heroic and Lutris, each at the top of its store's system |
 | [endpoints.nix](../modules/famidrive/endpoints.nix) | — | Every server address (`romm`, `jellyfin`, `rpcn`, `edenRoomHost`, `xeniaWebServices`, ...) in one place, no defaults, so a host fails loudly at build time instead of silently pointing nowhere |
@@ -375,9 +390,9 @@ A host's `configuration.nix` only ever sets options under `famidrive.*`
 ([USAGE.md](USAGE.md) lists every one). It never imports a submodule
 directly, never calls a `pkgs/*` tool by hand, and never writes to a
 player's home directory itself — all of that is this module's job, and
-is exactly what moves to a `famidrive.json` read by a future `lib.mkBox`
+is exactly what moves to a `famidrive.json` read by a future `lib.mkConsole`
 once the installer ([AGENTS.md](../AGENTS.md#where-its-going)) exists.
-Keeping that seam clean (plain options in, a running box out) is why a
+Keeping that seam clean (plain options in, a running console out) is why a
 change here should prefer adding a `famidrive.*` option over asking a
 host to drop in its own Nix for something FamiDrive could just ask
 about.

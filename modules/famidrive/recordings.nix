@@ -5,7 +5,7 @@
 # plays one in mpv.
 #
 # Art Book Next (ES-DE edition) has no art for recordings, and its
-# fallback is Controllers' too, so the two looked alike (first box,
+# fallback is Controllers' too, so the two looked alike (first console,
 # 2026-10-16): FamiDrive adds a logo, light red art and colors to it
 # (pkgs/art-book-next-recordings).
 { config, lib, pkgs, ... }:
@@ -30,7 +30,7 @@ in
 
   config = lib.mkIf (cfg.enable && cfg.recordings) {
     # By name from PATH (the Guide menu and the session's end run it), so
-    # a fix to it doesn't restart the TV (box-testing.md).
+    # a fix to it doesn't restart the TV (console-testing.md).
     environment.systemPackages = [ pkgs.famidrive-record ];
 
     # Only for Art Book Next: another theme has its own art, or its own
@@ -46,7 +46,7 @@ in
       # mpv-gamepad: mpv with SDL's gamepad input, as the Jellyfin shim
       # uses (flake.nix), so A pauses and the d-pad seeks. Select + Start
       # leaves it, as it does a game. Decoded on the GPU (mpv's default is
-      # the CPU): playback was choppy on the first box 2026-10-16, and a 4K
+      # the CPU): playback was choppy on the first console 2026-10-16, and a 4K
       # video decoded on the CPU is one likely cause.
       command = ''${pkgs.mpv-gamepad}/bin/mpv --fs --hwdec=auto-safe --input-gamepad=yes --keep-open=no "$ROM"'';
     };

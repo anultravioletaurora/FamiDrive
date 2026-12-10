@@ -4,7 +4,7 @@
 # Wii: the database is one file in Dolphin's NAND,
 # shared2/menu/FaceLib/RFL_DB.dat (room for 100 Miis), and Miis are made
 # in the Mii Channel, a title installed in that NAND with the Wii System
-# Menu, from the owner's own Wii. Seen on the first box 2026-10-08: the
+# Menu, from the owner's own Wii. Seen on the first console 2026-10-08: the
 # file, magic RNOD, 779,968 bytes, and the Mii Channel at
 # title/00010002/48414341, which `dolphin-emu --nand_title` starts by
 # itself.
@@ -46,7 +46,7 @@ in
       description = ''
         The RomM entry each player's Wii Miis are saved under, by name.
         Add it to RomM by hand, on the Wii platform, with "Add Physical
-        Game" (it needs no file). null keeps Miis on this box only.
+        Game" (it needs no file). null keeps Miis on this console only.
       '';
     };
   };

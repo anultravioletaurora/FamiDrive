@@ -27,7 +27,7 @@ follow.
   "Slow download" on the website for every file, and FamiDrive doesn't
   get around that.
 - **Its personal API key** (nexusmods.com → your account → Site
-  preferences → API Keys), in the box's `secrets.yaml` under the player:
+  preferences → API Keys), in the console's `secrets.yaml` under the player:
   ```yaml
   alice:
     nexusmods: <the API key>
@@ -85,7 +85,7 @@ famidrive.players.alice.nexusmods.games."1091500" = {   # Cyberpunk 2077
   `WINEDLLOVERRIDES="winmm,version=n,b" %command% --launcher-skip`, so
   Cyber Engine Tweaks and RED4ext load and its launcher is skipped.
   Set the game's `launchOptions` to use other ones; they go back to the
-  box's when the game is taken out. Other games are listed in
+  console's when the game is taken out. Other games are listed in
   [`lib/steam-games.nix`](../modules/famidrive/lib/steam-games.nix).
 
 ### Single mods
@@ -167,7 +167,7 @@ progress toast on the TV.
   mod's FOMOD installer (with the curator's recorded choices, or the
   player's), and otherwise by the game's own rules, written to match
   Vortex's extension for the game. Cyberpunk 2077 has rules: checked
-  against Vortex on the first box, they put 265 of 268 mods of Welcome to
+  against Vortex on the first console, they put 265 of 268 mods of Welcome to
   Night City where Vortex did, and the other 3 Vortex had failed to install.
   Star Wars Jedi: Fallen Order's mods are Unreal `.pak` files, which go in
   `SwGame/Content/Paks` (readmes and screenshots stay out). A game
@@ -339,7 +339,7 @@ famidrive.players.alice.thunderstore.games = {
   game under Proton loads BepInEx with
   `WINEDLLOVERRIDES="winhttp=n,b" %command%`.
 
-Valheim's mods were once one list for the whole box
+Valheim's mods were once one list for the whole console
 (`famidrive.valheim.mods`); that option is gone, and the build says
 where its mods go now.
 

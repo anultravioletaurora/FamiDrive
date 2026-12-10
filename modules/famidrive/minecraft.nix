@@ -1,10 +1,10 @@
 # Minecraft instances declared in Nix (pc-games.md). Prism Launcher still
 # runs them and owns everything else about them (worlds, settings, mods
-# added by hand); this sets up what a box should come with: the Minecraft
+# added by hand); this sets up what a console should come with: the Minecraft
 # and Fabric versions, the mods, Java, and the servers to show or join.
 #
 # The Microsoft account isn't here: Prism's sign-in is a one-time step on
-# each box, and its tokens aren't something to put in a Nix store.
+# each console, and its tokens aren't something to put in a Nix store.
 { config, lib, pkgs, ... }:
 
 let
@@ -127,7 +127,7 @@ let
       java = "${i.java}/bin/java";
       mods = map toString (lib.optionals i.controller controllerMods.${i.minecraft} ++ i.mods);
     }) (lib.filterAttrs (_: i: lib.elem player i.players) cfg.minecraft.instances);
-    # Every instance this box declares, anyone's: one of these in a
+    # Every instance this console declares, anyone's: one of these in a
     # player's Prism is FamiDrive's, even from before it was marked.
     declared = lib.attrNames cfg.minecraft.instances;
   };
@@ -146,7 +146,7 @@ in
       }
     '';
     description = ''
-      Prism Launcher instances this box comes with, by the name ES-DE shows.
+      Prism Launcher instances this console comes with, by the name ES-DE shows.
       Instances not listed here are left alone.
     '';
   };

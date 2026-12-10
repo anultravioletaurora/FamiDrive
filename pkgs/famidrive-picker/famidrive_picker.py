@@ -1,15 +1,15 @@
 """famidrive-picker SPEC_JSON
 
-"Who's playing?": the screen a box with more than one player starts on.
+"Who's playing?": the screen a console with more than one player starts on.
 It runs as greetd's greeter, inside a gamescope of its own, and is the
 whole login: pick a player and greetd starts their session (the same
-FamiDrive session a one-player box autologins into). Quitting ES-DE
+FamiDrive session a one-player console autologins into). Quitting ES-DE
 ends a session, and greetd brings this back.
 
 SPEC_JSON (session.nix): {"players": [{"user", "displayName",
 "isGuest", "avatar"}], "session": [command...], "last": file remembering
 who played last, "avatars": the folder of RomM pictures, "theme": the
-ES-DE theme's folder or null, "powerOff": the command that turns the box
+ES-DE theme's folder or null, "powerOff": the command that turns the console
 off, or null}.
 
 Each player shows as their picture, cut to a circle: the one set in
@@ -240,7 +240,7 @@ def main() -> None:
     pads: dict[int, controller.Controller] = {}
     # Which sticks are pushed, per controller and axis. One flag for all
     # of them let the other axis's wobble near the middle count as letting
-    # go, so one push went past several players (first box, 2026-10-09).
+    # go, so one push went past several players (first console, 2026-10-09).
     stick_held: set[tuple[int | None, int]] = set()
     error = ""
     busy = ""            # what's happening, while it happens
@@ -255,7 +255,7 @@ def main() -> None:
             r = subprocess.run(power, capture_output=True, text=True)
             if r.returncode != 0:
                 log(f"power off: {r.stderr.strip()}")
-                busy, error = "", "The box couldn't turn off."
+                busy, error = "", "The console couldn't turn off."
             return
         p = players[selected]
         busy, error = "Starting…", ""

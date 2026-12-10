@@ -1,6 +1,6 @@
 # Ryujinx (Ryubing) for the Switch games that need it. Eden runs every
 # other Switch game; a game listed here runs in Ryujinx instead, from the
-# same entry in ES-DE's Switch system. Found on the first box 2026-10-07:
+# same entry in ES-DE's Switch system. Found on the first console 2026-10-07:
 # HewDraw Remix (Smash Ultimate) is built on Skyline plugins, which Eden,
 # like yuzu before it, can't run, and Ryujinx can.
 #
@@ -44,7 +44,7 @@ in
       default = "8GiB";
       description = ''
         The memory Ryujinx gives the Switch it emulates. A real Switch has
-        4 GiB; modded games need more. Found on the first box 2026-10-07:
+        4 GiB; modded games need more. Found on the first console 2026-10-07:
         Smash Ultimate with HewDraw Remix and all its DLC ran out at 4 GiB
         (`MapPhysicalMemory() = LimitReached` in Ryujinx's log) and crashed
         on the character select screen. HDR's own guides ask for 8 GiB.

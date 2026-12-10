@@ -19,7 +19,7 @@ const consoles = sys.filter((s) => s.kind === 'retroarch' || s.kind === 'standal
 const stats = [
   { n: sys.length, label: 'systems and launchers on the menu' },
   { n: optionCount, label: 'famidrive.* options, every one documented' },
-  { n: tested, label: 'games tried on a real box' },
+  { n: tested, label: 'games tried on a real console' },
   { n: pads, label: 'controllers on the books' },
 ];
 
@@ -31,18 +31,18 @@ const ideas = [
   },
   {
     icon: mdiSnowflake,
-    title: 'The whole box is a flake',
+    title: 'The whole console is a flake',
     body: 'Emulators, their settings, the menu and where every game comes from are declared once. Copy the flake to another PC and get the same console.',
   },
   {
     icon: mdiServerNetwork,
     title: 'Your library lives in RomM',
-    body: 'ROMs, firmware, art and saves come from your own RomM server, so every box in or outside the house is just another client. Or point it at folders on its own disks.',
+    body: 'ROMs, firmware, art and saves come from your own RomM server, so every console in or outside the house is just another client. Or point it at folders on its own disks.',
   },
   {
     icon: mdiAccountMultiple,
     title: 'Everyone gets their own profile',
-    body: '“Who’s playing?” picks a player: their own Linux account, Steam login, saves, favorites, RetroAchievements and RomM user. An optional Guest keeps saves on the box.',
+    body: '“Who’s playing?” picks a player: their own Linux account, Steam login, saves, favorites, RetroAchievements and RomM user. An optional Guest keeps saves on the console.',
   },
   {
     icon: mdiCloudSync,
@@ -68,7 +68,7 @@ const ideas = [
 
 const flow = [
   { icon: mdiPower, step: 'Power on', note: 'A boot screen, not console text' },
-  { icon: mdiAccountQuestion, step: 'Who’s playing?', note: 'Skipped on a one-player box' },
+  { icon: mdiAccountQuestion, step: 'Who’s playing?', note: 'Skipped on a one-player console' },
   { icon: mdiMonitorScreenshot, step: 'gamescope', note: 'Up to 4K120 with HDR' },
   { icon: mdiViewGrid, step: 'ES-DE', note: 'Every system, one menu' },
   { icon: mdiPlay, step: 'famidrive-launch', note: 'Save down, game up, save back' },
@@ -84,7 +84,7 @@ const flow = [
         <p class="lede">
           FamiDrive boots a PC under your TV straight into <a href="https://es-de.org">ES-DE</a>. Every console
           emulator, your Steam, GOG, Epic and Amazon games, Minecraft and Jellyfin sit behind one
-          controller-driven menu, and nothing about the box is set up by hand.
+          controller-driven menu, and nothing about the console is set up by hand.
         </p>
         <div class="cta">
           <a class="btn btn-red" href={href('docs/installation/')}><Icon path={mdiDownload} size={18} />Install it</a>
@@ -98,14 +98,14 @@ const flow = [
         <a href="https://youtu.be/Dm0pZZIZaVo" class="screen" aria-label="Watch FamiDrive alpha footage on YouTube">
           <img
             src="https://img.youtube.com/vi/Dm0pZZIZaVo/maxresdefault.jpg"
-            alt="FamiDrive's ES-DE menu on a TV, from a capture card on the first box"
+            alt="FamiDrive's ES-DE menu on a TV, from a capture card on the first console"
             width="1280"
             height="720"
             loading="eager"
           />
           <span class="play" aria-hidden="true"></span>
         </a>
-        <figcaption>Alpha footage, straight from a capture card on the first box.</figcaption>
+        <figcaption>Alpha footage, straight from a capture card on the first console.</figcaption>
       </figure>
     </div>
   </section>
@@ -113,7 +113,7 @@ const flow = [
   <section class="status">
     <div class="wrap">
       <p>
-        <strong>Status: early.</strong> FamiDrive runs on two boxes so far: a gaming PC at 4K120 with HDR, and a small
+        <strong>Status: early.</strong> FamiDrive runs on two consoles so far: a gaming PC at 4K120 with HDR, and a small
         Intel office PC installed fresh from the docs. Most emulators haven’t been tried yet.{' '}
         <a href={href('matrix/')}>See what’s real</a>.
       </p>
@@ -139,7 +139,7 @@ const flow = [
     <p>
       When Steam is the whole interface, everything that isn’t a Steam game is a guest: emulators get imported as
       shortcuts, saves outside Steam Cloud need their own backup scheme, and Steam Input sits in front of every
-      controller whether a game wants it or not. FamiDrive keeps the good part, a box that boots into a console UI and
+      controller whether a game wants it or not. FamiDrive keeps the good part, a console that boots into a controller-driven menu and
       never needs a desktop, and puts everything else on equal footing.
     </p>
   </section>
@@ -202,7 +202,7 @@ const flow = [
       <h2 class="h2">Each player is a few lines of Nix.</h2>
       <p>
         Every player is their own Linux account and their own RomM user. The ROMs, firmware and controller setup belong
-        to the box and are shared. With more than one player, the box starts on “Who’s playing?”, and quitting ES-DE
+        to the console and are shared. With more than one player, the console starts on “Who’s playing?”, and quitting ES-DE
         goes back to it.
       </p>
       <p><a href={href('options/')}>Browse all {optionCount} options →</a></p>
@@ -221,7 +221,7 @@ const flow = [
   <section class="wrap closer">
     <div class="closer-in ribs">
       <Icon path={mdiControllerClassic} size={48} class="closer-mark" />
-      <h2>Ready to put a box under the TV?</h2>
+      <h2>Ready to put a console under the TV?</h2>
       <p>Install fresh on a PC with nothing on it, or move an existing NixOS install over.</p>
       <div class="cta">
         <a class="btn btn-red" href={href('docs/installation/')}><Icon path={mdiDownload} size={18} />Read the install guide</a>

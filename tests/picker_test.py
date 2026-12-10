@@ -137,7 +137,7 @@ class Test(unittest.TestCase):
 
     def test_power_off_below_the_players(self):
         code, reqs = self.play([pygame.K_DOWN, pygame.K_RETURN])
-        self.assertIsNone(code)            # stays up while the box turns off
+        self.assertIsNone(code)            # stays up while the console turns off
         self.assertEqual(reqs, [])         # nobody logged in
         self.assertEqual((self.dir / "off").read_text(), "off")
         self.assertFalse(self.last.exists())

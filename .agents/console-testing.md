@@ -1,15 +1,15 @@
-# Trying a change on a real box
+# Trying a change on a real console
 
-A box is its own private flake that imports this one through
-`famidrive.lib.mkBox`. Its config sits in `/etc/nixos` and is owned by
+A console is its own private flake that imports this one through
+`famidrive.lib.mkConsole`. Its config sits in `/etc/nixos` and is owned by
 root. This repo has no hosts.
 
 ## Build without switching
 
-You can check that a branch builds for a real box without touching the
+You can check that a branch builds for a real console without touching the
 running system.
 
-1. Copy the box's flake to a folder you own, such as `~/famidrive-host`.
+1. Copy the console's flake to a folder you own, such as `~/famidrive-host`.
 2. rsync this repo next to it, such as `~/famidrive-repo`.
 3. Build:
 
@@ -51,7 +51,7 @@ still restarts the TV. Warn the maintainer before they rebuild.
 ## Changes to the boot
 
 A change to the kernel, its cmdline or the bootloader only takes effect
-after a reboot, and a bad one can leave the box unable to start. That
+after a reboot, and a bad one can leave the console unable to start. That
 covers `famidrive.boot.secureBoot` and `famidrive.antiCheat`, which
 swaps Limine for CachyOS's systemd-boot and adds a CA to the firmware's
 Secure Boot db. Before the maintainer reboots:
@@ -60,7 +60,7 @@ Secure Boot db. Before the maintainer reboots:
   playing.
 - Make sure the previous generation is still in the boot menu, so they
   can pick it if the new one stops at "Load Kernel Modules" (2026-12-04,
-  the first box).
+  the first console).
 - After the reboot, check `bootctl status` or `sbctl status`, and
   `cat /proc/cmdline`.
 
@@ -82,7 +82,7 @@ Secure Boot db. Before the maintainer reboots:
   `romm-agent favorites --push`. The full favorites sync, both ways, runs
   at session start. Don't run it by hand while ES-DE is open: ES-DE
   writes its own game lists back over the ones the sync changed.
-- **There's no `python3` on a box's PATH.** Borrow a FamiDrive tool's
+- **There's no `python3` on a console's PATH.** Borrow a FamiDrive tool's
   Python environment, which has its libraries: famidrive-quit's has
   `evdev`, famidrive-toast's has `pygame` and `Xlib`. Find the path in
   `ps -eo args` (the first word of the tool's command line). The
@@ -90,7 +90,7 @@ Secure Boot db. Before the maintainer reboots:
 - **Don't trust SSH to stay up for big transfers.** On one network, a
   copy of a few MB kept dying partway, and then new connections were
   refused for minutes (ping still worked). Keep transfers small: crop or
-  shrink on the box first, or `base64` a small file through a command.
+  shrink on the console first, or `base64` a small file through a command.
 
 ## Seeing what's on the TV
 
@@ -124,7 +124,7 @@ Secure Boot db. Before the maintainer reboots:
 
 Put the save files where the emulator keeps them, in the player's home,
 as that player. The next reconcile finds and uploads each one that
-belongs to a game in the box's library. That means a game listed in
+belongs to a game in the console's library. That means a game listed in
 `/var/lib/famidrive/index.json`, the library's index; a game that isn't
 in it is skipped. Check the player's `saves.json` afterwards.
 
@@ -132,21 +132,21 @@ in it is skipped. Check the player's `saves.json` afterwards.
   `~/.local/share/dolphin-emu/GC/<region>/Card A/`, where region is
   `USA`, `EUR` or `JAP` from the disc's header. Batocera keeps GameCube
   saves as `.gci` files too; they copy straight in. Done for one player
-  on the second box 2026-10-08 (9 games).
+  on the second console 2026-10-08 (9 games).
 - Check the folder is empty first, or move what's there aside: never
   overwrite a player's saves.
 
 ## Secrets
 
 RomM tokens and other secrets are in `/run/secrets` (sops-nix). Read
-them only on the box, for example:
+them only on the console, for example:
 
 ```sh
 T=$(cat /run/secrets/romm-token-<user>)
 curl -H "Authorization: Bearer $T" …
 ```
 
-Never copy a secret off the box or print it.
+Never copy a secret off the console or print it.
 
 ## Testing against RomM
 

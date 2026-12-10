@@ -8,7 +8,7 @@ appimageTools.wrapType2 rec {
   version = "3.5.0";
 
   # The AppImage runs in a bubblewrap sandbox with an /etc of its own, and
-  # every game ES-DE starts inherits it. Found on the first box
+  # every game ES-DE starts inherits it. Found on the first console
   # 2026-10-06: /etc/famidrive (each player's RomM agent config) wasn't
   # there, so famidrive-launch quietly skipped save sync.
   extraBwrapArgs = [ "--ro-bind-try /etc/famidrive /etc/famidrive" ];

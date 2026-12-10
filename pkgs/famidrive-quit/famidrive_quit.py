@@ -21,13 +21,13 @@ Which buttons are Select and Start: a pad with a kernel driver of its own
 A pad the kernel only knows as a generic HID gamepad (hid-generic) gets
 its buttons named in order instead, whatever they are. For those, SDL's
 community controller database (SDL_GameControllerDB) says which numbered
-buttons are back and start. Found on the second box 2026-10-08: on a
+buttons are back and start. Found on the second console 2026-10-08: on a
 Razer Raiju Tournament Edition, "BTN_SELECT" and "BTN_START" were the
 stick clicks, and Share + Options did nothing. A pad that gives no
 USB ids (vendor and product 0, as a PowerA GameCube-style controller
 for the Switch does over Bluetooth, named "Lic Pro Controller") is in
 the database under its name instead, as SDL looks it up. Found on the
-first box 2026-10-09: its - and + did nothing.
+first console 2026-10-09: its - and + did nothing.
 
 Guide (the Xbox button, the PS button, the 8BitDo's heart: BTN_MODE
 under the pad's own driver) opens FamiDrive's menu when it's let go. The
@@ -292,7 +292,7 @@ def let_go(held: Iterable[int], axes: dict[int, tuple[int, int, int]], driver: s
 class Activity:
     """Whether a pad's events are someone using it. Every button counts,
     and a hat; a stick or trigger only when it has moved a real distance
-    since it last counted. Found on the first box 2026-10-13: a held
+    since it last counted. Found on the first console 2026-10-13: a held
     8BitDo Ultimate 2 reported its sticks' jitter many times a second."""
 
     MOVE = 0.15   # of the axis's range
@@ -422,7 +422,7 @@ def tree(*roots: int, proc: Path = Path("/proc")) -> list[int]:
 def marked(mark: str, proc: Path = Path("/proc")) -> list[int]:
     """Processes started with mark (NAME=value) in their environment. One
     whose environment can't be read isn't listed, but it's still closed
-    with its parent's tree: found on the first box 2026-12-04, Fortnite's
+    with its parent's tree: found on the first console 2026-12-04, Fortnite's
     render process can't be read (Easy Anti-Cheat), and its parent can."""
     want = mark.encode()
     out = []
@@ -499,7 +499,7 @@ def freeze_game(on: bool) -> None:
     (SIGCONT) after: a "freeze" game's pause (an emulator, an offline PC
     game). Whatever the game had open, its own pause menu included, stays
     as it was: FamiDrive can't see a game's menus, and pressing its pause
-    key (tried first, on the first box 2026-10-13) closed one already open.
+    key (tried first, on the first console 2026-10-13) closed one already open.
     Stopped, it reads no pad either: Dolphin had kept reading a DualShock 4
     under the menu, through its hidraw device, which no grab covers."""
     targets = game_targets()
@@ -672,7 +672,7 @@ def main() -> None:
                         # the release, so Guide isn't left held down in it.
                         # Only a press that began with the menu closed: the
                         # Guide press that closed it lets go here too, and
-                        # opened it again. Found on the first box
+                        # opened it again. Found on the first console
                         # 2026-10-12: Guide flickered the menu instead of
                         # closing it.
                         guide_down.discard(fd)

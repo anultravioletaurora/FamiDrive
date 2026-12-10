@@ -12,6 +12,13 @@ the docs: every page is built from the repo's own Markdown.
   [CONTROLLERS.md](../docs/CONTROLLERS.md) ("At a glance").
 - `/options/`: [USAGE.md](../docs/USAGE.md), as a searchable table.
 
+Diagrams: a doc's ` ```mermaid ` blocks become `<pre class="mermaid">`
+([`src/lib/remark-mermaid.ts`](src/lib/remark-mermaid.ts)), which the docs
+page draws in the browser in the site's colours, loading mermaid only
+when there's one. An image alone in its paragraph (the SVGs in
+`docs/images/`) becomes a figure that opens at full size
+([`src/lib/rehype-figures.ts`](src/lib/rehype-figures.ts)).
+
 The parsers are in [`src/lib/data.ts`](src/lib/data.ts). They read the
 Markdown's own shape (a table under a heading, a `**Lane: ✅ Verdict.**`
 line under a game), so a doc that changes shape fails the build rather

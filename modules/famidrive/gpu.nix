@@ -1,11 +1,11 @@
-# The box's graphics card. A build can't look at the hardware it will
+# The console's graphics card. A build can't look at the hardware it will
 # run on, so the driver can't be picked by looking; but AMD and Intel
-# cards both use Mesa, which every box has, so "auto" drives both and
+# cards both use Mesa, which every console has, so "auto" drives both and
 # only Nvidia, whose driver is proprietary and built into the system, has
-# to be chosen. famidrive-hardware lists a box's cards, and a check at
+# to be chosen. famidrive-hardware lists a console's cards, and a check at
 # boot says so in the journal when an Nvidia card has no driver.
 #
-# Tested: AMD (the first box, Radeon RX 7900 XTX). Intel should just
+# Tested: AMD (the first console, Radeon RX 7900 XTX). Intel should just
 # work (Mesa, the same as AMD). Nvidia is untested: help wanted.
 { config, lib, pkgs, ... }:
 
@@ -19,8 +19,8 @@ in
     type = types.enum [ "auto" "amd" "intel" "nvidia" ];
     default = "auto";
     description = ''
-      The box's graphics card, for its drivers. `famidrive-hardware` on
-      the box lists its cards and the setting to use.
+      The console's graphics card, for its drivers. `famidrive-hardware` on
+      the console lists its cards and the setting to use.
 
       - `"auto"` (the default): AMD and Intel cards, both through Mesa,
         plus Intel's video decoder for Kodi. Nothing to choose for either.
@@ -60,7 +60,7 @@ in
       # Says in the journal when the card and famidrive.gpu don't match
       # (an Nvidia card without its driver), with the line to set.
       systemd.services.famidrive-hardware-check = {
-        description = "Check famidrive.gpu against the box's graphics cards";
+        description = "Check famidrive.gpu against the console's graphics cards";
         wantedBy = [ "multi-user.target" ];
         serviceConfig = {
           Type = "oneshot";

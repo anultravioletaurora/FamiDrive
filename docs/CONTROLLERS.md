@@ -1,15 +1,15 @@
 # Controllers
 
-This page records which controllers have been tried on a FamiDrive box,
+This page records which controllers have been tried on a FamiDrive console,
 how each one connects, and how it did in each place it can be used. It
 works like [COMPATIBILITY.md](COMPATIBILITY.md): add results whenever you
 test, and keep the old notes when a status changes.
 
-Every result comes from the test box in COMPATIBILITY.md unless an entry
+Every result comes from the test console in COMPATIBILITY.md unless an entry
 says otherwise.
 
 The goal: if a controller exists, within reason, it should work on a
-FamiDrive box and feel welcome there. Half the fun of a PC under the TV
+FamiDrive console and feel welcome there. Half the fun of a PC under the TV
 is the range of things you can plug into it: arcade sticks, guitars,
 wheels, old consoles' pads on adapters. A controller nobody has tried
 yet is listed below as ❔ until someone does.
@@ -187,7 +187,7 @@ This is the house controller, and FamiDrive knows it by name
   battery level".
 - **Sleep:** 2026-10-13, it switched itself off after a few minutes idle
   mid-game, and Cyberpunk 2077 showed "Controller disconnected" until it
-  was woken. The dongle stays, so the box can't switch it off or warn
+  was woken. The dongle stays, so the console can't switch it off or warn
   first (#204 does that for Bluetooth pads only).
 - **Its reports:** held in the hand, it reports its sticks' jitter many
   times a second, with every button's state each time. A button pressed
@@ -256,12 +256,12 @@ generic HID pad with numbered buttons.
 ## Manba One
 
 In PC mode, on its 2.4 GHz USB receiver. The receiver says it's a wired
-Xbox 360 pad (`045e:028e`, "Microsoft X-Box 360 pad"), so the kernel's
+Xbox 360 pad (`045e:028e`, "Microsoft X-Console 360 pad"), so the kernel's
 `xpad` driver handles it and SDL calls it "X360 Controller". It shows up
 a second time as `1a34:f517`, "Receiver Update", under `hid-generic`:
 the receiver's firmware-update interface, not a pad.
 
-- **2026-12-04, the first box:** ✅ drove ES-DE and Select + Start quit
+- **2026-12-04, the first console:** ✅ drove ES-DE and Select + Start quit
   a game, with no setup. Played a whole match of
   [Fortnite](COMPATIBILITY.md#fortnite) with it, on CachyOS's EAC kernel,
   which has no xpadneo (`xpad` is part of the kernel).
@@ -286,7 +286,7 @@ Which of the two the result below was from isn't recorded.
 
 - **Driver:** xpadneo, which FamiDrive turns on
   ([`famidrive.controllers.xpadneo`](USAGE.md#famidrivecontrollersxpadneo)).
-  The result above was from before that, with the test box's host config
+  The result above was from before that, with the test console's host config
   turning it on (`hardware.xpadneo.enable`). Under xpadneo the pad
   reports as `045e:028e`.
 - **Kodi:** ❌ at first. Kodi saw it ("Xbox Wireless Controller", 11
@@ -309,7 +309,7 @@ xpadneo, so test those first.
 Over Bluetooth, under xpadneo, like the [Xbox Wireless
 Controller](#xbox-wireless-controller).
 
-- **2026-10-22, first box:** ❌ in "Who's playing?", where it did
+- **2026-10-22, first console:** ❌ in "Who's playing?", where it did
   nothing, and in Rocket League, Cyberpunk 2077, Call of Duty: Black Ops
   Cold War (Lutris), Fallout: New Vegas and Super Smash Bros. Melee. ✅
   in ES-DE and Minecraft. Those two read pads with SDL's own HID drivers
@@ -317,7 +317,7 @@ Controller](#xbox-wireless-controller).
   driver take the pad's raw HID device. FamiDrive now turns that driver
   off everywhere (`SDL_JOYSTICK_HIDAPI_XBOX=0`, session.nix), so Xbox
   pads go through xpadneo or `xpad`. Not yet tried that way.
-- **2026-12-04, first box, without xpadneo** (CachyOS's EAC kernel for
+- **2026-12-04, first console, without xpadneo** (CachyOS's EAC kernel for
   [Fortnite](COMPATIBILITY.md#fortnite), which can't load it): ❌ then
   ✅ in ES-DE. The kernel's `hid-microsoft` took it as `045e:0b22`, and
   it connected but did nothing anywhere: its one input device has the
@@ -328,9 +328,9 @@ Controller](#xbox-wireless-controller).
   Bluetooth when xpadneo is off, since #265), ES-DE
   took it as "Xbox One Elite 2 Controller" (GUID
   `050018dc5e040000220b000013050000`).
-- **2026-12-04, first box, without xpadneo, with that rule:** ✅ in
+- **2026-12-04, first console, without xpadneo, with that rule:** ✅ in
   Rocket League (Steam), rumble included. The paddles not yet tried.
-- **2026-12-05, first box, after a reboot:** ✅ in ES-DE with FamiDrive's
+- **2026-12-05, first console, after a reboot:** ✅ in ES-DE with FamiDrive's
   own rule (`70-famidrive-xbox-bluetooth.rules`, #265), the test rule gone.
 - **Chatpad:** Xbox pads don't carry what's plugged into their
   expansion port (the chatpad, a headset adapter) over Bluetooth;
@@ -349,11 +349,11 @@ Controller](#xbox-wireless-controller).
 
 ## Xbox 360 controller, wired
 
-The kernel's `xpad` driver handles it (`045e:028e`, "Microsoft X-Box
+The kernel's `xpad` driver handles it (`045e:028e`, "Microsoft X-Console
 360 pad"), and almost every PC game and emulator expects its layout.
 Kodi's map for the 8BitDo Ultimate 2 is this pad's layout.
 
-- **2026-10-08, a generic third-party pad on the second box:** ✅ The
+- **2026-10-08, a generic third-party pad on the second console:** ✅ The
   toasts came up, it drove ES-DE, played a whole Grand Prix in
   [Mario Kart: Double Dash!!](COMPATIBILITY.md#mario-kart-double-dash) in Dolphin, and
   Select + Start quit the game. No setup.
@@ -381,7 +381,7 @@ the black and white buttons come through.
 
 ## DualShock 4
 
-Over Bluetooth, on the first box.
+Over Bluetooth, on the first console.
 
 - **2026-10-12, Steam games, Steam Input off (FamiDrive's default):** ✅
   [Rocket League](COMPATIBILITY.md#rocket-league): every control right,
@@ -414,7 +414,7 @@ Still to check:
 The Raiju Tournament Edition, Razer's PS4-style pad, over a USB
 cable. It also has Bluetooth, untested.
 
-- **2026-10-08, ES-DE:** ✅ On the second box, FamiDrive's toast
+- **2026-10-08, ES-DE:** ✅ On the second console, FamiDrive's toast
   announced it when it was plugged in, and it drove ES-DE's menus.
 - **USB ID** `1532:1007`. The kernel names it "Razer Razer Raiju
   Tournament Edition Wired".
@@ -426,12 +426,12 @@ cable. It also has Bluetooth, untested.
   "Select" and "Start" were the stick clicks. famidrive-quit now finds
   Share and Options through SDL's controller database.
 - **2026-10-09, Select + Start:** ✅ Share + Options closed the Mii
-  Channel on the second box.
+  Channel on the second console.
 - **2026-10-09, Dolphin (Wii):** ❌ for this one controller, a hardware
   fault. In Mario Kart Wii the camera looked backwards the whole race.
   The pad sends R1 as held in every report, even untouched, and pressing
   R1 never changes it. Dolphin maps R1 to the GameCube's Z, which is
-  look-behind in that game. A wired Xbox 360 pad on the same box raced
+  look-behind in that game. A wired Xbox 360 pad on the same console raced
   normally. To check a pad for a stuck button: `evtest --query
   /dev/input/eventN EV_KEY BTN_Z` exits 10 while the button is held.
 - **SDL:** it reaches SDL through HIDAPI's PS4 driver as "Razer Raiju
@@ -471,7 +471,7 @@ Record the adapter's USB ID, and whether both ports show up.
 Same notes as the DualShock 4, plus the adaptive triggers and haptics,
 which need USB or game support over Bluetooth.
 
-- **2026-10-09, Bluetooth, on the first box:** ✅ Paired from the couch
+- **2026-10-09, Bluetooth, on the first console:** ✅ Paired from the couch
   with Settings → Pair a Controller, then drove ES-DE and played
   [Super Smash Bros. Melee](COMPATIBILITY.md#super-smash-bros-melee)
   in Dolphin, [Rocket League](COMPATIBILITY.md#rocket-league) and
@@ -492,7 +492,7 @@ which need USB or game support over Bluetooth.
 
 ## Joy-Cons
 
-❔ Untested, and they need Bluetooth (the second box has none). The plan
+❔ Untested, and they need Bluetooth (the second console has none). The plan
 for them is [#133](https://github.com/anultravioletaurora/FamiDrive/issues/133).
 
 - **In Switch games:** Eden has its own Joy-Con driver, on by default,
@@ -525,7 +525,7 @@ protocol, so it shows up as a Switch controller rather than a GameCube
 one, with Nintendo's labels (B at the bottom, A on the right).
 
 - **2026-10-09/10, the wireless model (NSGCWLAA), over Bluetooth on the
-  first box:** ✅ It pairs as "Lic Pro Controller", with no USB ids
+  first console:** ✅ It pairs as "Lic Pro Controller", with no USB ids
   (vendor and product 0), so the kernel's generic HID driver takes it,
   not `hid-nintendo`.
   - **Dolphin (GameCube):** ✅ [Super Smash Bros. Melee](COMPATIBILITY.md#super-smash-bros-melee)
@@ -553,9 +553,9 @@ remote does:
 - **In Dolphin (Wii):** the remote connects to Dolphin directly, and
   the Classic Controller Pro is the game's extension. Check games that
   use it (Mario Kart Wii, Smash Bros. Brawl).
-- **Everywhere else:** paired with the box itself, `hid-wiimote` shows
+- **Everywhere else:** paired with the console itself, `hid-wiimote` shows
   the extension as its own pad. Then it could be a general controller,
-  but a remote can't be paired with the box and with Dolphin at once.
+  but a remote can't be paired with the console and with Dolphin at once.
 
 ## Wii U GamePad
 
@@ -593,13 +593,13 @@ closed, and with Steam running.
 ❔ Untested. A Deck isn't a controller over USB or Bluetooth, but it
 can be one over the network:
 
-- **Steam Remote Play** from the Deck to the box streams a Steam game
-  to the Deck, and the Deck's controls reach the game on the box.
-- **Remote Play Together** lets the Deck join a game running on the box
+- **Steam Remote Play** from the Deck to the console streams a Steam game
+  to the Deck, and the Deck's controls reach the game on the console.
+- **Remote Play Together** lets the Deck join a game running on the console
   as another player, if the game supports it.
 
-Both need Steam running on the box, and neither reaches ES-DE or the
-emulators. Check what the box's Steam allows over its network.
+Both need Steam running on the console, and neither reaches ES-DE or the
+emulators. Check what the console's Steam allows over its network.
 
 ## USB NES and SNES pads
 
@@ -630,7 +630,7 @@ extension plug, so they need one of:
   Classics, and others). Each presents them differently: record which
   adapter, and its USB ID.
 - **A Wii Remote:** in Dolphin they act as a Classic Controller. Paired
-  with the box, `hid-wiimote` may show them as their own pad. See the
+  with the console, `hid-wiimote` may show them as their own pad. See the
   [Wii Classic Controller Pro](#wii-classic-controller-pro).
 
 The NES pad has only A, B, Select and Start, so it's a pad for NES
@@ -659,8 +659,8 @@ FamiDrive yet.
 
 - Wii Sports bowling worked with two remotes as two players
   (`controllers.wii.remotes = [ "real" … ]`).
-- **Paired with the box, the way to use them:** pair each remote with the
-  box's own Bluetooth once (`bluetoothctl`: `scan on`, press the red
+- **Paired with the console, the way to use them:** pair each remote with the
+  console's own Bluetooth once (`bluetoothctl`: `scan on`, press the red
   sync button inside the battery cover, then `pair`, `trust` and
   `connect` with its address). It shows up as `Nintendo RVL-CNT-01`
   (`-TR` for a Wii Remote Plus). From then on, any button turns it on
@@ -668,8 +668,8 @@ FamiDrive yet.
   open it, so Dolphin takes it as a real remote about 6 seconds after a
   game starts (it buzzes when that happens). A controller-friendly
   pairing screen is planned (#144).
-- **2026-10-08, the Mii Channel on the first box:** ✅ with a remote
-  paired that way, pointer and all. Without the box's permission rule,
+- **2026-10-08, the Mii Channel on the first console:** ✅ with a remote
+  paired that way, pointer and all. Without the console's permission rule,
   Dolphin couldn't open the remote and never took it. Dolphin's own
   rules only cover remotes on USB.
 - **2026-10-09, after the rebuild with that rule (#146):** ✅ the Mii
@@ -699,7 +699,7 @@ the official Smash Ultimate ones.
 
 ❔ Untested. A GameCube port set to `"adapter"` passes the controller
 through to Dolphin, and FamiDrive installs Dolphin's udev rules for it.
-The adapter has been plugged into the test box but not used.
+The adapter has been plugged into the test console but not used.
 
 To test:
 
@@ -718,7 +718,7 @@ To test:
 
 ❌ Not set up yet: FamiDrive can't tell Dolphin about them
 ([#131](https://github.com/anultravioletaurora/FamiDrive/issues/131)).
-No one has tried a set on a FamiDrive box.
+No one has tried a set on a FamiDrive console.
 
 The GameCube's bongo controller, for Donkey Konga 1, 2 and 3 and
 Donkey Kong Jungle Beat. How it's meant to work:
@@ -753,7 +753,7 @@ presents the guitar as an ordinary USB gamepad.
 - **Hub:** the adapter failed with "Cannot enable" on a VIA USB hub and
   worked on another hub, so the hub was the problem.
 - **Clone Hero:** ✅ Bound and played on Expert, 2026-10-06. FamiDrive
-  saves bindings for the whole box (`cloneHero.sharedBindings`), so one
+  saves bindings for the whole console (`cloneHero.sharedBindings`), so one
   player binding the guitar binds it for everyone. A second player's
   Clone Hero found the guitar with no setup.
 - **Quitting:** ❌ holding minus + plus doesn't quit. famidrive-quit only
@@ -792,7 +792,7 @@ To check with each one:
   A/B/X/Y and shoulder buttons. Check that each game's default layout
   makes sense, especially in emulators, where the console's own layout
   may differ from the stick's labels.
-- **Leverless sticks** (all buttons, like a Hit Box) send the
+- **Leverless sticks** (all buttons, like a Hit Console) send the
   direction buttons as a d-pad. Check how each game resolves left and
   right held at once (SOCD).
 - **Games to try:** [Street Fighter 6](COMPATIBILITY.md#street-fighter-6)
@@ -805,7 +805,7 @@ To check with each one:
 [DiRT Rally](COMPATIBILITY.md#dirt-rally) and
 [Need for Speed Heat](COMPATIBILITY.md#need-for-speed-heat).
 
-How a wheel is expected to work on a FamiDrive box, until one has:
+How a wheel is expected to work on a FamiDrive console, until one has:
 
 - **Steering, pedals and buttons** reach games as a plain joystick on any
   wheel, with no driver needed. Racing games read wheels directly, which
@@ -824,7 +824,7 @@ How a wheel is expected to work on a FamiDrive box, until one has:
     in the kernel since 6.15.
 
   nixpkgs packages the out-of-tree drivers, so FamiDrive can turn each
-  one on for the box. That option doesn't exist yet (#58): it's worth
+  one on for the console. That option doesn't exist yet (#58): it's worth
   adding once a wheel of that kind has been tried.
 - **Shifters, pedals and handbrakes:** a Logitech shifter and pedals
   plug into the wheel and come through as part of it. A handbrake (and
@@ -844,7 +844,7 @@ How a wheel is expected to work on a FamiDrive box, until one has:
   - Fanatec's wheel rims are read through the base.
   - Record each device's USB ID and what the game sees.
 - **Rotation range, centering and other settings** are usually set with
-  Oversteer, a desktop app. A TV box has no desktop, so FamiDrive would
+  Oversteer, a desktop app. A TV console has no desktop, so FamiDrive would
   set them from Nix.
 - **Emulators:** Dolphin can present a wheel to the GameCube as its
   steering wheel accessory, for the few games that support it. Wii
@@ -914,22 +914,22 @@ focus moves, but the EA app's installer for Star Wars Jedi: Survivor kept
 its focus on the close button, so its "Let's Go" needs the pointer
 (left stick to it, then A).
 
-Tested on the first box: Ghost Recon Wildlands' EULA, accepted with an
+Tested on the first console: Ghost Recon Wildlands' EULA, accepted with an
 8BitDo Ultimate 2 (left stick to the Accept button, then A). Steam then
 went on to process the game's shaders.
 
 Steam's own "use a controller with this game" prompt is answered the same
 way, and can be turned off for every game from it. Found on the first
-box 2026-10-10, before Star Wars Jedi: Fallen Order.
+console 2026-10-10, before Star Wars Jedi: Fallen Order.
 
 ## Typing on the TV
 
-Sign-ins and search boxes are the hardest part of a box with no
+Sign-ins and search boxes are the hardest part of a console with no
 keyboard. What works today:
 
 - **On-screen keyboards:** Steam's (in Steam and in games started from
   Steam), Kodi's, and ES-DE's own.
-- **A phone or another device:** most sign-ins on the box show a code to
+- **A phone or another device:** most sign-ins on the console show a code to
   enter elsewhere instead of a password: Prism (Minecraft) and Jellyfin's
   Quick Connect do this. The phone apps for Steam and RomM handle a lot
   without the TV at all: installing and removing Steam games, and

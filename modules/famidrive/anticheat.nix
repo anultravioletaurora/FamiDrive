@@ -1,18 +1,18 @@
-# What Easy Anti-Cheat v2 on Linux asks of the box, for Fortnite (#258).
+# What Easy Anti-Cheat v2 on Linux asks of the console, for Fortnite (#258).
 # Its checks are the Linux messages in the game's own
 # EasyAntiCheat/Localization/en_us.cfg: Secure Boot, measured boot, a TPM
 # 2.0, the IOMMU, the BPF LSM, kexec loading turned off, and lockdown at
-# integrity. Found on the first box 2026-12-04, one at a time: each
+# integrity. Found on the first console 2026-12-04, one at a time: each
 # missing piece is an "Action Required" window in front of the game.
 #
 # Secure Boot alone isn't enough: EAC reads from the TPM's event log which
 # certificates the firmware checked the boot menu and kernel against, and
-# only accepts keys Epic trusts. Keys sbctl makes on the box aren't among
+# only accepts keys Epic trusts. Keys sbctl makes on the console aren't among
 # them, so Limine (famidrive.boot.secureBoot) can't boot a game-ready
 # kernel. CachyOS's EAC kernel and systemd-boot are signed with a CA Epic
-# does accept (CachyOS's November 2026 release), so with this on the box
+# does accept (CachyOS's November 2026 release), so with this on the console
 # boots those, unchanged, and the CA goes into the firmware's db beside
-# the box's own keys and Microsoft's. The kernel's modules are signed with
+# the console's own keys and Microsoft's. The kernel's modules are signed with
 # CachyOS's build key, so only in-tree modules (and CachyOS's own signed
 # extras) load: no xpadneo, no xone.
 #
@@ -84,10 +84,10 @@ let
     '';
   };
 
-  # Adds CachyOS's CA to the firmware's db, once, signed with the box's
+  # Adds CachyOS's CA to the firmware's db, once, signed with the console's
   # own KEK (sbctl's, from famidrive.boot.secureBoot). --append keeps
-  # what's there: the box's keys, Microsoft's, the firmware's. This is
-  # what CachyOS's eac-setup does for a box that already has its own
+  # what's there: the console's keys, Microsoft's, the firmware's. This is
+  # what CachyOS's eac-setup does for a console that already has its own
   # Secure Boot keys. sbctl doesn't check for duplicates, hence the check
   # first.
   enroll = pkgs.writeShellApplication {
@@ -130,16 +130,16 @@ in
       default = false;
       example = true;
       description = ''
-        Set the box up for Easy Anti-Cheat v2 on Linux, which Fortnite
-        uses. The box then boots CachyOS's EAC kernel through CachyOS's
+        Set the console up for Easy Anti-Cheat v2 on Linux, which Fortnite
+        uses. The console then boots CachyOS's EAC kernel through CachyOS's
         signed systemd-boot, both as CachyOS ships them: EAC only
-        accepts a boot signed with keys Epic trusts, and the box's own
+        accepts a boot signed with keys Epic trusts, and the console's own
         Secure Boot keys aren't. systemd-boot takes Limine's place as the
         boot menu, and still lists generations to roll back to.
 
         It needs Secure Boot (`famidrive.boot.secureBoot.enable`) set up
         first: rebuilding adds CachyOS's CA to the firmware's db with
-        the box's own keys, beside them. It also turns on what else EAC
+        the console's own keys, beside them. It also turns on what else EAC
         checks for: kernel lockdown at "integrity", module signatures
         enforced, the BPF LSM, kexec loading off, the IOMMU translating
         (not passing through), Flatpak (EAC's installer gets out of the

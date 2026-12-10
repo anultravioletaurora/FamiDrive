@@ -1,6 +1,6 @@
 # Compatibility
 
-What's been tried on a FamiDrive box, what happened, and what's being done
+What's been tried on a FamiDrive console, what happened, and what's being done
 about it. Add to a game whenever you test it, and keep the old notes when
 its status changes: knowing what broke before is half the point.
 
@@ -17,7 +17,7 @@ behave differently in each. For a console game it's the emulator.
 
 ## Contents
 
-- [Test boxes](#test-boxes)
+- [Test consoles](#test-consoles)
 - [Graphics cards](#graphics-cards)
 - **Games**
   - [Animal Crossing](#animal-crossing) (GameCube)
@@ -75,12 +75,12 @@ behave differently in each. For a console game it's the emulator.
   - [Wii Sports](#wii-sports) (Wii)
 - [Known problems across games](#known-problems-across-games)
 
-## Test boxes
+## Test consoles
 
-Every result below comes from the first box, unless a game says
+Every result below comes from the first console, unless a game says
 otherwise.
 
-**The first box:**
+**The first console:**
 
 | | |
 |---|---|
@@ -90,7 +90,7 @@ otherwise.
 | Controllers | 8BitDo Ultimate 2 (2.4 GHz dongle), Manba One (2.4 GHz receiver), Xbox Wireless Controller (Bluetooth), DualSense (Bluetooth), DualShock 4 (Bluetooth), a PowerA GameCube-style pad for Switch (USB), first-party Wii Remotes, a Wii guitar on a Raphnet adapter ([CONTROLLERS.md](CONTROLLERS.md)) |
 | FamiDrive | `f2b8769` and later, October 2026 |
 
-**The second box:** a small office PC, installed fresh from
+**The second console:** a small office PC, installed fresh from
 [INSTALLATION.md](INSTALLATION.md).
 
 | | |
@@ -105,7 +105,7 @@ otherwise.
 
 ## Graphics cards
 
-Which cards FamiDrive has run on, set with `famidrive.gpu`. On a box,
+Which cards FamiDrive has run on, set with `famidrive.gpu`. On a console,
 `famidrive-hardware` lists its cards and the setting to use. AMD and
 Intel need nothing chosen (`"auto"`): both use Mesa. Nvidia's driver is
 proprietary and has to be set (`"nvidia"`), and a check at boot says so
@@ -113,8 +113,8 @@ in the journal when an Nvidia card has no driver.
 
 | Vendor | Driver | Status |
 |---|---|---|
-| AMD | Mesa (RADV), `amdgpu` | ✅ **Tested.** Radeon RX 7900 XTX on the [first box](#test-boxes): 4K120, HDR, VRR, Steam, every emulator so far. |
-| Intel integrated | Mesa (ANV, iris), `i915` | ✅ **Tested** for GameCube. UHD Graphics 630 on the [second box](#test-boxes), at 1080p: ES-DE, and GameCube games played start to finish. Newer consoles and PC games untried; expect it to be too slow for Switch and most Steam games. |
+| AMD | Mesa (RADV), `amdgpu` | ✅ **Tested.** Radeon RX 7900 XTX on the [first console](#test-consoles): 4K120, HDR, VRR, Steam, every emulator so far. |
+| Intel integrated | Mesa (ANV, iris), `i915` | ✅ **Tested** for GameCube. UHD Graphics 630 on the [second console](#test-consoles), at 1080p: ES-DE, and GameCube games played start to finish. Newer consoles and PC games untried; expect it to be too slow for Switch and most Steam games. |
 | Intel Arc | Mesa (ANV), `i915` or `xe`, plus Intel's video decoder | ❔ **Untested, should just work.** The same Mesa path as AMD. Some DirectX 12 games run slower on Arc under Proton than on AMD. |
 | Nvidia | Nvidia's driver (open kernel module), modesetting, the long-term kernel | ❔ **Untested. Help wanted:** #77 lists what to try. Gamescope, HDR and VRR on Nvidia are the least certain parts. |
 
@@ -190,33 +190,33 @@ installer for it is a "script for existing install of Battle.net", so
 Battle.net goes in through Lutris first. Launched from ES-DE, Battle.net
 signs in and starts the game by itself (`famidrive-battlenet`, #225).
 
-- **2026-10-15, the first box, installing:** Battle.net installed
+- **2026-10-15, the first console, installing:** Battle.net installed
   through Lutris and showed up in the Lutris system. Lutris's Cold War
   installer then failed: it couldn't use FamiDrive's "custom" Wine
   (umu) to add to Battle.net's prefix. Fixed in #220, and the installer
   finished. Cold War itself was installed from Battle.net's Install
   button, with the controller.
-- **2026-10-15, the first box, Battle.net with the 8BitDo Ultimate 2:**
+- **2026-10-15, the first console, Battle.net with the 8BitDo Ultimate 2:**
   ✅ the d-pad moves between Battle.net's controls and A presses them.
   Once, a dialog Battle.net opened (Install, then the game's settings)
   took the controller but wasn't shown on the TV; the next time it was.
   `gamescope-fg` now brings up a Wine app's dialog over the window it
   belongs to (#221, #222).
-- **2026-10-15, the first box, launching:** ❌ then ✅. At first,
+- **2026-10-15, the first console, launching:** ❌ then ✅. At first,
   Battle.net opened on Cold War's page and waited for Play: it ignores
   Lutris's `--exec="launch ZEUS"` when it starts cold. FamiDrive now
   sends the launch again once Battle.net has signed in (#225), and the
   game started by itself.
-- **2026-10-15, the first box, playing with the 8BitDo Ultimate 2:** ✅
+- **2026-10-15, the first console, playing with the 8BitDo Ultimate 2:** ✅
   gameplay worked great, with controller glyphs in the game's UI. The Guide
   menu said it would pause the game, even in multiplayer; Lutris and
   Epic games are now left running behind it (#223).
-- **2026-10-17, the first box, other controllers:** ✅ the Xbox
+- **2026-10-17, the first console, other controllers:** ✅ the Xbox
   Wireless Controller plays as well as the 8BitDo. ❌ the game doesn't
   see the DualShock 4 at all. It runs in Wine (Lutris), not through
   Steam, so Steam Input can't turn the DualShock into an Xbox pad for
   it, and Call of Duty may only look for Xbox pads.
-- **2026-10-15, the first box, online:** ✅ multiplayer and Zombies
+- **2026-10-15, the first console, online:** ✅ multiplayer and Zombies
   online both worked, with no anti-cheat refusal or kick, against what
   was expected below. One night's play; see the ban risk note.
 
@@ -303,7 +303,7 @@ Warfare's Legacy Edition.
 
 - **Runs on:** GE-Proton7-50, set in Steam.
 - **Mods:** ✅ from Nexus Mods collections, installed by FamiDrive
-  ([MODDING.md](MODDING.md)). 2026-10-10, on the first box: first
+  ([MODDING.md](MODDING.md)). 2026-10-10, on the first console: first
   Welcome to Night City 2.31a (revision 481) in place of Vortex's install,
   then NCR Core 2.31a + NCR – Extras + High-Res Graphics Pack – MAXIMUM
   (5,575 files, 23 GB of archives): "looks preem". redscript compiled
@@ -320,7 +320,7 @@ Warfare's Legacy Edition.
   it starts for another, three times in 40 s, and FamiDrive followed only
   the first. Fixed in `ac82a59`. The status screen now covers the wait
   with "Starting" (see [Steam launches](#steam-launches)).
-- **REDlauncher:** 2026-10-12, on the first box: a black screen and no
+- **REDlauncher:** 2026-10-12, on the first console: a black screen and no
   game. CD Projekt's launcher (REDlauncher 5.0) was up and waiting for
   Play to be clicked, but its window draws nothing under gamescope. The
   game hadn't started since 2026-10-10 03:49, and that launch only got
@@ -328,7 +328,7 @@ Warfare's Legacy Edition.
   REDlauncher is running, and not responding. Will run the game").
   `--launcher-skip` fixed it, and is now FamiDrive's default.
 - **Performance:** 2026-10-10, the game's own benchmark on the first
-  box, with NCR and the High-Res Graphics Pack – MAXIMUM installed, at
+  console, with NCR and the High-Res Graphics Pack – MAXIMUM installed, at
   4K on the TV with every graphics setting at its highest (a custom
   preset) and FSR frame generation on:
 
@@ -341,7 +341,7 @@ Warfare's Legacy Edition.
   50–70% busy at 1.5 GHz and 105 W, 9 GB of video memory, about 7 CPU
   cores busy.
 
-- **2026-10-13, the Guide menu, on the first box:** ✅ the game freezes
+- **2026-10-13, the Guide menu, on the first console:** ✅ the game freezes
   while the menu is open (it's on FamiDrive's list of offline games), and
   whatever it had open, its pause menu or the character screen, is still
   there after. On a pad, Start opens its hub (inventory, map) and Select
@@ -358,7 +358,7 @@ same REDmod support.
 be noted when it's tried.
 
 - **Racing wheels:** the reason to test it. Both games support wheels
-  with force feedback. How wheels work on a FamiDrive box is in
+  with force feedback. How wheels work on a FamiDrive console is in
   [CONTROLLERS.md](CONTROLLERS.md#racing-wheels).
 - **To check:** a controller first (triggers for throttle and brake,
   rumble), then a wheel if one is around.
@@ -383,23 +383,23 @@ it (`famidrive.steam.steamInputGames`).
 ### Fallout: New Vegas
 
 **Steam: ✅ Works.** Proton Experimental (Steam's choice), unmodded. The
-copy on the first box is the base game only, without the DLC.
+copy on the first console is the base game only, without the DLC.
 
 **GOG, through Lutris, with NakeyJakey's New Vegas: 🟡 Starts, after a
 fix by hand.** The same Ultimate Edition, moved from Heroic to Lutris
 (GOG's games are Lutris's by default).
 
-- **2026-10-15, the first box, installing:** Lutris downloaded GOG's
+- **2026-10-15, the first console, installing:** Lutris downloaded GOG's
   installer (7.9 GB in three parts) and made the prefix, then GOG's
   setup quit within 3 seconds (`Command exited with code 256`), before
   it wrote its own log. The same setup, with the same Proton, started
   fine run by hand, in and out of Lutris's sandbox. Installing again
   from Lutris, with the prefix already there, worked.
-- **2026-10-15, the first box, mods:** FamiDrive found the game in
+- **2026-10-15, the first console, mods:** FamiDrive found the game in
   Lutris (#231) and moved the list over from the Heroic copy: 58,770
   files, the 4 GB patch and xNVSE in 1 minute 20 seconds, from the
   downloads and build it already had.
-- **2026-10-15, the first box, first launch:** ❌ a restart loop. The
+- **2026-10-15, the first console, first launch:** ❌ a restart loop. The
   game loaded xNVSE and all 43 plugins, then started its launcher,
   which is the patched game: it started again about once a second.
   FamiDrive's `FalloutPrefs.ini` had no `sD3DDevice`. Bethesda's
@@ -412,7 +412,7 @@ fix by hand.** The same Ultimate Edition, moved from Heroic to Lutris
   defaults, so it was put back from the list.
 
 **GOG, through Heroic, with NakeyJakey's New Vegas: 🟡 Plays.**
-2026-10-10, on the first box: the Ultimate Edition (GOG id
+2026-10-10, on the first console: the Ultimate Edition (GOG id
 `1454587428`, version 1.4.0.525) with every DLC and the list's 336
 mods, on Proton Experimental, reached the main menu and character
 creation. The controller worked right away.
@@ -456,23 +456,23 @@ creation. The controller worked right away.
   [MODDING.md](MODDING.md)). It needs every DLC, so the GOG copy. On
   2026-10-10 its download (26 GB), build (45 GB) and install (58,770
   files, with the 4 GB patch and xNVSE) took 21 minutes on the first
-  box, all from a rebuild (#5).
+  console, all from a rebuild (#5).
 
 ### Fortnite
 
 **Epic, through Heroic: ✅ Works, with `famidrive.antiCheat`.**
 Its anti-cheat, Easy Anti-Cheat v2, checks
-the box before the game starts: Secure Boot, a TPM, lockdown, the IOMMU,
+the console before the game starts: Secure Boot, a TPM, lockdown, the IOMMU,
 and who signed the boot. It only trusts some keys, and keys made on the
-box aren't among them, so the box boots CachyOS's EAC kernel through
+console itself aren't among them, so the console boots CachyOS's EAC kernel through
 CachyOS's signed systemd-boot, with CachyOS's CA in the Secure Boot db.
 The steps are in [INSTALLATION.md](INSTALLATION.md#fortnite). Its
 issue is #258.
 
-- **2026-12-04, the first box, the first try:** Limine, Secure Boot with
-  the box's own keys, and nixpkgs' kernel under lockdown. That didn't
+- **2026-12-04, the first console, the first try:** Limine, Secure Boot with
+  the console's own keys, and nixpkgs' kernel under lockdown. That didn't
   get Fortnite running, and led to CachyOS's kernel.
-- **2026-12-04, the first box, on CachyOS's EAC kernel 7.3.5-2:** ✅ the
+- **2026-12-04, the first console, on CachyOS's EAC kernel 7.3.5-2:** ✅ the
   game started, signed in, and played a whole match online (6th place),
   with GE-Proton11-15 and a Manba One on its 2.4 GHz receiver. EAC's
   service ran with no errors. Its service was installed once over SSH
@@ -487,7 +487,7 @@ issue is #258.
     again, the new copy was signed out a couple of minutes later ("Login
     Expired or Logged In Elsewhere"), when the old copy's sign-in was
     revoked. A reboot cleared it.
-- **2026-12-05, the first box, after a reboot on #265:** ✅ launched from
+- **2026-12-05, the first console, after a reboot on #265:** ✅ launched from
   ES-DE, the game came up on the TV by itself, and Select + Start quit
   back to ES-DE with nothing of Fortnite's left running.
 
@@ -605,7 +605,7 @@ options.
 - **First run:** brightness pulsing, from the TV's variable refresh.
   VRR is now off by default (`display.vrr`).
 - **Second run:** graphical glitches, then a green screen, then the
-  whole box reset itself. Nothing was logged; the cause is unknown.
+  whole console reset itself. Nothing was logged; the cause is unknown.
 
 Don't test it without being ready for a reboot.
 
@@ -640,7 +640,7 @@ content loads.
 
 **GameCube, Dolphin: ✅ Works.** The 8BitDo's rumble works.
 
-- **2026-10-08, the second box (Intel UHD 630):** ✅ A whole Grand Prix
+- **2026-10-08, the second console (Intel UHD 630):** ✅ A whole Grand Prix
   with a generic wired Xbox 360 pad, then Select + Start back to ES-DE.
 
 ### Mario Kart 8 Deluxe
@@ -673,7 +673,7 @@ right away.
 Its ID is `GMPDX2`, but its saves are in Dolphin's `GC/USA`, since that's
 what its disc header says.
 
-- **2026-10-08, the second box (Intel UHD 630):** ✅ A save brought over
+- **2026-10-08, the second console (Intel UHD 630):** ✅ A save brought over
   from Batocera loaded, with a party in progress on Koopa's Seaside
   Soiree, played with a Razer Raiju. The Raiju stopped responding partway
   through ([CONTROLLERS.md](CONTROLLERS.md#razer-raiju)).
@@ -686,10 +686,10 @@ joins the server straight from launch.
 - **Controller:** Controlify, added by FamiDrive. Works perfectly, with
   button prompts that match the pad.
 - **Sign-in:** Prism asked to sign in again and showed a code to enter in
-  a browser on another device. No keyboard or browser needed on the box.
+  a browser on another device. No keyboard or browser needed on the console.
 - **Fullscreen:** opened in a window at first. FamiDrive now starts
   every Prism instance fullscreen; confirmed.
-- **2026-10-13, the Guide menu, on the first box:** ✅ the game keeps
+- **2026-10-13, the Guide menu, on the first console:** ✅ the game keeps
   running under the menu (it's online), and no pad reaches it. With a
   DualShock 4 it did at first: Controlify read the pad's raw HID device,
   which the menu can't take. FamiDrive now starts Minecraft with
@@ -749,7 +749,7 @@ on first launch, but not the Battle.net app.
 session.** Co-op climbing, for up to four players online. Proton
 Experimental.
 
-- **2026-10-12, the first box, 8BitDo Ultimate 2 (2.4 GHz), Steam Input
+- **2026-10-12, the first console, 8BitDo Ultimate 2 (2.4 GHz), Steam Input
   off:** ✅ controls were perfect.
 - **2026-10-12, inviting a friend:** ❌ the game's invite menu doesn't
   open when Peak is launched from ES-DE. It's Steam's own invite
@@ -758,7 +758,7 @@ Experimental.
   "Overlay Disabled"). Opening Steam Settings first and launching Peak
   from Big Picture works: the invite dialog shows. Steam chat invites
   from friends arrive in the same overlay, so they're missed too.
-- **2026-10-12, the first box:** green screen and a hard reboot
+- **2026-10-12, the first console:** green screen and a hard reboot
   mid-game. The GPU was overclocked at the time (LACT, core and memory
   clocks raised), the likeliest cause; not a Peak problem until it
   happens at stock clocks.
@@ -773,7 +773,7 @@ Experimental.
   `famidrive.players.<name>.thunderstore.games."632360".mods`
   ([MODDING.md](MODDING.md#thunderstore)), which installs BepInEx, the
   mods, and the launch options `WINEDLLOVERRIDES="winhttp=n,b" %command%`
-  for that player. Not yet run on a box.
+  for that player. Not yet run on a console.
 - **To check:** controllers and rumble, online co-op through Steam, and
   modded play with friends who use r2modman.
 
@@ -827,11 +827,11 @@ Tracked with the other launchers in #57.
   Easy Anti-Cheat allows Linux for it.
 - **Controllers:** it's built for keyboard and mouse or flight sticks. A
   gamepad works but isn't comfortable, so this is a test of how far a
-  controller-only box goes.
+  controller-only console goes.
 
 ### Star Wars Jedi: Fallen Order
 
-**Steam: ✅ Works.** 2026-10-10, on the first box: plays really well.
+**Steam: ✅ Works.** 2026-10-10, on the first console: plays really well.
 
 - **EA app:** Steam's copy runs the EA app first, which wants a sign-in
   (a mouse or keyboard for now, #119). The account was already signed in
@@ -845,14 +845,14 @@ Tracked with the other launchers in #57.
 - **Mods:** Nexus Mods collections, installed by FamiDrive
   ([MODDING.md](MODDING.md)): each mod is a `.pak` file, put in
   `SwGame/Content/Paks`. 2026-10-10: "Better Jedi Fallen Order" (`d3rtf0`,
-  revision 2) planned on the first box without its two adult character
+  revision 2) planned on the first console without its two adult character
   mods (`skip`): 14 files, each where its author says. Not yet played
   modded.
 
 ### Star Wars Jedi: Survivor
 
 **Steam: ❔ Untested past its first launch.** Installed remotely through
-Steam while the box was in use; ES-DE listed it after the next session
+Steam while the console was in use; ES-DE listed it after the next session
 start.
 
 - **First launch:** Steam runs the game's install script first, which
@@ -873,7 +873,7 @@ start.
 **Steam: ❔ Untested.** Native Linux build.
 
 - **Couch co-op:** up to four players on one screen (split-screen),
-  which makes it a good fit for a TV box.
+  which makes it a good fit for a TV console.
 - **Mods:** SMAPI, the community's mod loader, also native. Declaring
   SMAPI and mods in Nix, like Valheim's, is worth an issue once the
   plain game is tested.
@@ -892,7 +892,7 @@ Every move also works with buttons, so it should play without them.
 **Switch, Eden: 🟡 Playable, barely.** Each player is meant to hold one
 Joy-Con sideways.
 
-- **2026-10, the first box, an 8BitDo Ultimate 2:** the controls came
+- **2026-10, the first console, an 8BitDo Ultimate 2:** the controls came
   up rotated, and the menus were hard to get around. FamiDrive makes
   every player a Pro Controller, and Eden switches a player to a single
   Joy-Con when a game won't take that, so the pad drives a sideways
@@ -916,14 +916,14 @@ works.
   excellent, and its − + quit shortcut worked
   ([CONTROLLERS.md](CONTROLLERS.md#powera-gamecube-style-controller-for-switch)).
 
-- **2026-10-13, the Guide menu, on the first box:** ✅ Dolphin freezes
+- **2026-10-13, the Guide menu, on the first console:** ✅ Dolphin freezes
   while the menu is open, so the match pauses, and picks up where it was.
   With a DualShock 4, Dolphin had kept reading the pad under the menu
   (through its raw HID device); frozen, it can't. Xbox controller too.
 
 - **RetroAchievements:** ✅ achievements unlock, with their toasts
   (2026-10-08). It needs a copy that matches one of RetroAchievements'
-  hashes for the game: the first copy on the box didn't ("Unsupported
+  hashes for the game: the first copy on the console didn't ("Unsupported
   Game Version"), and a fresh copy from RomM did.
 
 ### Super Smash Bros. Ultimate
@@ -1053,7 +1053,7 @@ update 1.0.3 from RomM.
   (Thunderstore ids and hashes, [MODDING.md](MODDING.md#thunderstore)),
   which installs BepInEx, the mods, and the launch options
   `./start_game_bepinex.sh %command%` for that player. Tested on a copy
-  of the first box's install; not yet played that way.
+  of the first console's install; not yet played that way.
 - **Graphics:** runs on Vulkan, which the game picks on its own.
 - **2026-10-12, controllers, Steam Input off:** ✅ the DualShock 4
   (Bluetooth) and the 8BitDo both worked.
@@ -1095,7 +1095,7 @@ again. Select + Start gives up at any time. Steam's "Allow background
 processing" (Settings → Downloads → Shader Pre-Caching) should mean fewer
 shader waits at launch.
 
-- **2026-10-12, first box:** ❌ Rocket League and Cyberpunk 2077 each sat
+- **2026-10-12, first console:** ❌ Rocket League and Cyberpunk 2077 each sat
   on "Asking Steam" for over five minutes, then went back to ES-DE. Steam
   had taken the launch through its pipe and logged nothing back, for
   every game, until it was restarted. Cause: the idle background Steam
@@ -1107,7 +1107,7 @@ shader waits at launch.
 ### Controllers in Steam games
 
 Steam Input sits between the pad and a game: it hides the real pad and
-shows the game a virtual "Microsoft X-Box 360 pad" instead.
+shows the game a virtual "Microsoft X-Console 360 pad" instead.
 
 **Steam Input is off for every game by default** (`steam.steamInput =
 false`): each game reads the pad itself, the same as every emulator does.
@@ -1127,7 +1127,7 @@ of each session. Games that do better with it are listed in
 MangoHud's performance overlay draws over every game and the menu,
 through gamescope's `--mangoapp` (as on the Steam Deck). Each player
 turns it on in the config (`players.<name>.overlays.performance`, or
-`overlays.performance` for the whole box) and picks what it shows (frame
+`overlays.performance` for the whole console) and picks what it shows (frame
 rate, frame time, CPU and GPU load and temperatures, memory and graphics
 memory), where, and whether as a column or one row (#165). It takes
 effect at their next session.

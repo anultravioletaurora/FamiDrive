@@ -1,7 +1,7 @@
-# Online play, opt-in per box (roms.md "Online play").
+# Online play, opt-in per console (roms.md "Online play").
 # Flipping famidrive.online.enable fills in every emulator's netplay settings,
 # pointed at your backends in endpoints.nix. Off by default,
-# so a box only talks to these servers once it opts in.
+# so a console only talks to these servers once it opts in.
 { config, lib, pkgs, ... }:
 
 let
@@ -34,7 +34,7 @@ in
   ];
 
   options.famidrive.online = {
-    enable = mkEnableOption "online play for this box's emulators";
+    enable = mkEnableOption "online play for this console's emulators";
     ps3.enable = mkOption {
       type = types.bool;
       default = cfg.online.enable;
@@ -106,7 +106,7 @@ in
       '';
     };
   }) (lib.mkIf (cfg.enable && cfg.online.enable) {
-    # Inbound for peer-to-peer play when this box hosts. Dolphin's
+    # Inbound for peer-to-peer play when this console hosts. Dolphin's
     # traversal server usually makes this unnecessary.
     networking.firewall.allowedUDPPorts = lib.optionals (has "gc" || has "wii") [ 2626 ];
 
