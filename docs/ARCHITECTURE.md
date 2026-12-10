@@ -5,6 +5,8 @@ and how they hand off to each other from boot to a game on the TV. See
 [the README's Layout section](../README.md#layout) for the file map this
 expands on, and [USAGE.md](USAGE.md) for every option's exact description.
 
+![A FamiDrive box: the host's flake builds the NixOS system; the box boots through greetd and "Who's playing?" into a player's session, where gamescope shows ES-DE and a game on top; RomM fills the shared library and keeps every save](images/architecture.svg)
+
 ## The flake
 
 [flake.nix](../flake.nix) pins one nixpkgs (`nixos-26.11`) that every box
@@ -45,15 +47,26 @@ never `cfg.players`, when it needs "every real account on this box".
 
 ```mermaid
 flowchart TB
-    subgraph hostFlake["host's own flake"]
-        hostCfg["configuration.nix\nfamidrive.players, lanes, endpoints..."]
+    subgraph hostFlake["the host's own flake (private)"]
+        hostCfg["configuration.nix<br/>hardware + famidrive.* settings"]:::host
     end
-    hostCfg --> mkBox["flake.nix: lib.mkBox"]
-    mkBox --> nixosSystem["nixpkgs.lib.nixosSystem\n(pinned nixpkgs + overlay)"]
-    nixosSystem --> famidriveModule["modules/famidrive/default.nix"]
-    famidriveModule --> allPlayers["cfg.allPlayers\n(players + guest, each with\nhome, roms, tokenFile)"]
-    famidriveModule --> submodules["session.nix, emulators.nix, frontend.nix,\nromm-agent.nix, generators.nix, controllers.nix,\nmedia.nix, online.nix, clonehero.nix, ..."]
-    allPlayers --> submodules
+    hostCfg --> mkBox["lib.mkBox<br/>(flake.nix)"]:::core
+    mkBox --> nixosSystem["nixpkgs.lib.nixosSystem<br/>pinned nixpkgs + overlays.default"]
+    nixosSystem --> famidriveModule["modules/famidrive/default.nix<br/>the famidrive.* options"]:::core
+    famidriveModule --> allPlayers["cfg.allPlayers<br/>players + guest, each with<br/>home, roms, tokenFile, isGuest"]:::player
+    subgraph subs["submodules (default.nix imports them; a host never does)"]
+        direction LR
+        emulators["emulators.nix<br/>famidrive.systems"]
+        frontend["frontend.nix<br/>es_systems.xml, famidrive-launch"]
+        rommAgent["romm-agent.nix<br/>library and save sync"]
+        session["session.nix<br/>greetd, gamescope, ES-DE"]
+        more["generators.nix, controllers.nix,<br/>media.nix, online.nix, ..."]
+        emulators --> frontend
+        emulators --> rommAgent
+    end
+    famidriveModule --> subs
+    allPlayers --> subs
+    subs --> playerHome["famidrive.playerHome<br/>home-manager config, once per player"]:::player
 ```
 
 ### `famidrive.playerHome`: per-player home-manager config
@@ -110,25 +123,27 @@ shape of a boot, in order:
 
 ```mermaid
 flowchart TD
-    boot["boot: Plymouth splash (boot.nix)"] --> greetd["greetd"]
-    greetd -->|"more than one player"| picker["famidrive-picker\n(\"Who's playing?\", its own gamescope)"]
+    boot["boot: Plymouth splash (boot.nix)"] --> greetd["greetd"]:::core
+    greetd -->|"more than one player"| picker["famidrive-picker<br/>(#quot;Who's playing?#quot;, its own gamescope)"]:::player
     greetd -->|"one player, no guest"| session
-    picker -->|"pick a player"| session["famidrive-session script\n(session.nix, inside gamescope -e)"]
-    session --> steamIdle["stop famidrive-steam-background.service\n(if the steam lane is on)"]
-    session --> steamCfg["famidrive-steam-config\n(Proton pins, Steam Input, launch options)"]
-    session --> steamStart["steam -silent &"]
-    session --> romm["romm-agent gamelists / avatar / eden-profile /\nfirmware-install / textures / eden-gamedir"]
-    session --> music["mpv: ES-DE/music, shuffled, behind the menu"]
-    session --> quit["famidrive-quit &\n(watches every pad for Select+Start)"]
-    session --> esde["gamescope-fg --frontend es-de"]
-    esde -->|"player picks a game"| launch["famidrive-launch SYSTEM ROM"]
-    launch --> savePull["romm-agent save-pull"]
-    launch --> game["gamescope-fg CMD\n(the emulator / Steam / Heroic / ...)"]
-    game --> savePush["romm-agent save-push"]
-    esde -->|"ES-DE Quit, or Select+Start, or a crash"| endSession["famidrive-end-session"]
-    endSession --> steamShutdown["steam -shutdown, wait"]
-    endSession --> steamBackground["start famidrive-steam-background.service"]
-    endSession --> greetd
+    picker -->|"pick a player"| session["famidrive-session script<br/>(session.nix, inside gamescope -e)"]:::core
+    session --> setup["<b>before the menu, in order</b><br/>stop famidrive-steam-background.service (steam lane)<br/>famidrive-steam-config: Proton pins, Steam Input, launch options<br/>steam -silent &<br/>romm-agent gamelists / avatar / eden-profile /<br/>firmware-install / textures / eden-gamedir<br/>mpv: ES-DE/music, shuffled, behind the menu<br/>famidrive-quit &: watches every pad for Select+Start"]:::steam
+    setup --> esde["gamescope-fg --frontend es-de"]:::core
+    esde -->|"player picks a game"| launch
+    subgraph eachGame["every game"]
+        direction LR
+        launch["famidrive-launch<br/>SYSTEM ROM"]:::core --> savePull["romm-agent<br/>save-pull"]:::romm
+        savePull --> game["gamescope-fg CMD<br/>(the emulator / Steam /<br/>Heroic / ...)"]:::game
+        game --> savePush["romm-agent<br/>save-push"]:::romm
+    end
+    savePush -.->|"back to the menu"| esde
+    esde -->|"ES-DE Quit, or Select+Start, or a crash"| endSession
+    subgraph ending["the session ends"]
+        direction LR
+        endSession["famidrive-end-session"] --> steamShutdown["steam -shutdown,<br/>wait"]:::steam
+        steamShutdown --> steamBackground["start famidrive-steam-<br/>background.service"]:::steam
+    end
+    steamBackground --> greetd
 ```
 
 A few things worth calling out:

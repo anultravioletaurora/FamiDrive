@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" role="img" aria-labelledby="t d">
+  <title id="t">A FamiDrive box</title>
+  <desc id="d">Build time: the host's own flake calls lib.mkBox, which builds the NixOS system. On the box: boot, greetd, "Who's playing?" (only with more than one player), then a player's session. The session runs gamescope, with ES-DE as the menu and a game on top: emulators, PC games, apps. Select+Start, toasts, the performance overlay and the pad-as-mouse run over everything. Each player has their own home with their saves; the shared library holds ROMs, art and firmware. RomM fills the library and keeps every save; Jellyfin, Syncthing, netplay servers and RetroAchievements are the other servers a box can use.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 1 L9 5 L0 9 z" fill="#a6a39e"/>
+    </marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 1 L9 5 L0 9 z" fill="#9a7fd1"/>
+    </marker>
+    <pattern id="ribs" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="#141415"/>
+      <rect width="6" height="1" fill="#1a1a1c"/>
+    </pattern>
+  </defs>
+  <style>
+    text { font-family: Mulish, 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #ecebe8; }
+    .h { font-size: 26px; font-weight: 800; font-style: italic; }
+    .lede { font-size: 13px; fill: #a6a39e; }
+    .cap { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; fill: #7d7a76; }
+    .capr { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; fill: #ff6b7f; }
+    .t { font-size: 14px; font-weight: 800; }
+    .big { font-size: 19px; font-weight: 800; font-style: italic; }
+    .s { font-size: 12px; fill: #a6a39e; }
+    .n { font-size: 11px; fill: #7d7a76; }
+    .m { font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 11px; fill: #a6a39e; }
+    .card { fill: #232326; stroke: #36363b; }
+    .frame { fill: #1b1b1d; stroke: #36363b; }
+    .dash { fill: none; stroke: #36363b; stroke-dasharray: 5 4; }
+    .core { fill: #3a1219; stroke: #c8102e; stroke-width: 1.5; }
+    .player { fill: #2d2614; stroke: #d9ae55; }
+    .game { fill: #15291f; stroke: #5cc98a; }
+    .romm { fill: #241a33; stroke: #9a7fd1; stroke-width: 1.5; }
+    .host { fill: #1f2a33; stroke: #4a6a80; }
+    .pill { fill: #2b2b2f; stroke: #36363b; }
+    .ln { fill: none; stroke: #a6a39e; stroke-width: 1.5; }
+    .lr { fill: none; stroke: #9a7fd1; stroke-width: 1.5; }
+  </style>
+
+  <rect width="1000" height="700" rx="12" fill="url(#ribs)"/>
+
+  <!-- Title -->
+  <text class="h" x="28" y="44">A FamiDrive box</text>
+  <text class="lede" x="972" y="44" text-anchor="end">from the power button to a game on the TV, and what it talks to</text>
+
+  <!-- ============ The box ============ -->
+  <rect class="frame" x="24" y="68" width="676" height="502" rx="10"/>
+  <text class="capr" x="40" y="90">THE BOX · NIXOS</text>
+
+  <!-- Row: boot to session -->
+  <path class="ln" d="M284 104 C284 70 616 70 616 100" stroke-dasharray="4 3" marker-end="url(#a)"/>
+  <text class="n" x="450" y="99" text-anchor="middle">one player, no guest: straight in</text>
+
+  <rect class="card" x="48" y="104" width="140" height="64" rx="7"/>
+  <text class="t" x="62" y="130">Boot</text>
+  <text class="s" x="62" y="151">Plymouth splash</text>
+
+  <rect class="card" x="214" y="104" width="140" height="64" rx="7"/>
+  <text class="t" x="228" y="130">greetd</text>
+  <text class="s" x="228" y="151">starts the session</text>
+
+  <rect class="player" x="380" y="104" width="140" height="64" rx="7"/>
+  <text class="t" x="394" y="130">Who's playing?</text>
+  <text class="m" x="394" y="151">famidrive-picker</text>
+  <text class="n" x="450" y="184" text-anchor="middle">with two or more players</text>
+
+  <rect class="core" x="546" y="104" width="140" height="64" rx="7"/>
+  <text class="t" x="560" y="130">Their session</text>
+  <text class="s" x="560" y="151">sync, Steam, music</text>
+
+  <path class="ln" d="M188 136 H211" marker-end="url(#a)"/>
+  <path class="ln" d="M354 136 H377" marker-end="url(#a)"/>
+  <path class="ln" d="M520 136 H543" marker-end="url(#a)"/>
+  <path class="ln" d="M616 168 V197" marker-end="url(#a)"/>
+
+  <!-- gamescope -->
+  <rect fill="#18181a" stroke="#4a4a50" x="48" y="200" width="638" height="240" rx="9"/>
+  <text class="capr" x="64" y="222">GAMESCOPE</text>
+  <text class="n" x="670" y="222" text-anchor="end">gamescope-fg keeps the right window on top</text>
+
+  <rect class="core" x="68" y="236" width="404" height="62" rx="7"/>
+  <text class="big" x="84" y="264">ES-DE</text>
+  <text class="s" x="84" y="285">the menu: each player's own systems, art and settings</text>
+
+  <path class="ln" d="M150 298 V321" marker-end="url(#a)"/>
+  <text class="m" x="158" y="314">famidrive-launch</text>
+  <text class="n" x="464" y="314" text-anchor="end">a game runs on top until it exits</text>
+
+  <rect class="game" x="68" y="324" width="128" height="100" rx="7"/>
+  <text class="t" x="80" y="346">Emulators</text>
+  <text class="s" x="80" y="368">RetroArch, Dolphin,</text>
+  <text class="s" x="80" y="386">Eden, PCSX2,</text>
+  <text class="s" x="80" y="404">RPCS3 and more</text>
+
+  <rect class="game" x="206" y="324" width="128" height="100" rx="7"/>
+  <text class="t" x="218" y="346">PC games</text>
+  <text class="s" x="218" y="368">Steam</text>
+  <text class="s" x="218" y="386">Heroic: GOG, Epic</text>
+  <text class="s" x="218" y="404">Lutris</text>
+
+  <rect class="game" x="344" y="324" width="128" height="100" rx="7"/>
+  <text class="t" x="356" y="346">Apps</text>
+  <text class="s" x="356" y="368">Minecraft</text>
+  <text class="s" x="356" y="386">Clone Hero, YARG</text>
+  <text class="s" x="356" y="404">Kodi</text>
+
+  <rect class="dash" x="490" y="236" width="180" height="188" rx="7"/>
+  <text class="cap" x="504" y="256">OVER EVERYTHING</text>
+  <rect class="pill" x="504" y="266" width="152" height="32" rx="16"/>
+  <text class="s" x="580" y="286" text-anchor="middle">Select+Start quits</text>
+  <rect class="pill" x="504" y="306" width="152" height="32" rx="16"/>
+  <text class="s" x="580" y="326" text-anchor="middle">Toasts</text>
+  <rect class="pill" x="504" y="346" width="152" height="32" rx="16"/>
+  <text class="s" x="580" y="366" text-anchor="middle">Performance overlay</text>
+  <rect class="pill" x="504" y="386" width="152" height="32" rx="16"/>
+  <text class="s" x="580" y="406" text-anchor="middle">The pad as a mouse</text>
+
+  <!-- Disks -->
+  <rect class="player" x="48" y="462" width="310" height="60" rx="7"/>
+  <text class="t" x="62" y="486">Each player's home</text>
+  <text class="s" x="62" y="507">saves, settings, their own ES-DE folder</text>
+
+  <rect class="card" x="376" y="462" width="310" height="60" rx="7"/>
+  <text class="t" x="390" y="486">The shared library</text>
+  <text class="s" x="390" y="507">ROMs, box art, firmware (dataDir)</text>
+
+  <!-- ============ Servers ============ -->
+  <rect class="dash" x="740" y="68" width="236" height="502" rx="10"/>
+  <text class="cap" x="756" y="90">YOUR SERVERS</text>
+
+  <rect class="card" x="756" y="104" width="204" height="56" rx="7"/>
+  <text class="t" x="770" y="127">Jellyfin</text>
+  <text class="s" x="770" y="147">movies and shows, in Kodi</text>
+
+  <rect class="card" x="756" y="172" width="204" height="56" rx="7"/>
+  <text class="t" x="770" y="195">Syncthing</text>
+  <text class="s" x="770" y="215">PC game saves</text>
+
+  <rect class="card" x="756" y="240" width="204" height="56" rx="7"/>
+  <text class="t" x="770" y="263">Netplay servers</text>
+  <text class="s" x="770" y="283">RPCN, Eden rooms, lobbies</text>
+
+  <rect class="card" x="756" y="308" width="204" height="56" rx="7"/>
+  <text class="t" x="770" y="331">RetroAchievements</text>
+  <text class="s" x="770" y="351">unlocks become toasts</text>
+
+  <text class="n" x="858" y="400" text-anchor="middle">each address is set</text>
+  <text class="n" x="858" y="416" text-anchor="middle">in the host's own flake</text>
+
+  <rect class="romm" x="756" y="446" width="204" height="88" rx="7"/>
+  <text class="big" x="770" y="474">RomM</text>
+  <text class="s" x="770" y="496">the library and every save,</text>
+  <text class="s" x="770" y="514">one account per player</text>
+
+  <!-- RomM to the box -->
+  <path class="lr" d="M754 480 H690" marker-end="url(#ar)"/>
+  <text class="n" x="722" y="472" text-anchor="middle">library</text>
+  <path class="lr" d="M754 520 H724 V548 H203 V525" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <text class="n" x="450" y="542" text-anchor="middle">saves: pulled before each game, pushed after it</text>
+
+  <!-- ============ Build time ============ -->
+  <text class="cap" x="28" y="600">BUILD TIME</text>
+  <rect class="host" x="48" y="612" width="220" height="56" rx="7"/>
+  <text class="t" x="62" y="635">The host's own flake</text>
+  <text class="m" x="62" y="655">famidrive.* settings</text>
+
+  <rect class="core" x="300" y="612" width="180" height="56" rx="7"/>
+  <text class="t" x="314" y="635">lib.mkBox</text>
+  <text class="s" x="314" y="655">FamiDrive's flake</text>
+
+  <rect class="card" x="512" y="612" width="174" height="56" rx="7"/>
+  <text class="t" x="526" y="635">The NixOS system</text>
+  <text class="s" x="526" y="655">one pinned nixpkgs</text>
+
+  <path class="ln" d="M268 640 H297" marker-end="url(#a)"/>
+  <path class="ln" d="M480 640 H509" marker-end="url(#a)"/>
+  <path class="ln" d="M599 612 V573" marker-end="url(#a)"/>
+  <text class="m" x="608" y="596">nixos-rebuild switch</text>
+</svg>
