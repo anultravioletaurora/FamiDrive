@@ -178,6 +178,16 @@ twice a year, soon after each one comes out. In one pull request:
   CONTROLLERS.md's "At a glance" and COMPATIBILITY.md's
   `**Lane: ✅ Verdict.**` lines, so keep those shapes; the Site workflow
   fails when a parser finds nothing or a link or #anchor goes nowhere.
+- **Diagrams** are one of two things, and both show the same on GitHub
+  and the site:
+  - A ` ```mermaid ` block, for flows that follow the code. The site
+    draws it in its own colours. Tag a node `:::core`, `:::player`,
+    `:::game`, `:::romm`, `:::steam` or `:::host` to colour it there;
+    GitHub ignores the tags. Write line breaks as `<br/>` and quotes as
+    `#quot;`.
+  - A hand-drawn SVG in `docs/images/`, for an overview. Give it its own
+    dark background, since GitHub shows it on a light page too, and
+    keep it in step with the text when the thing it shows changes.
 - **Recording a result:** a dated bullet that says which console, what was
   tried and what happened, with ✅ 🟡 ❌ ❔ as each page defines them.
   Keep the old bullets when a status changes.

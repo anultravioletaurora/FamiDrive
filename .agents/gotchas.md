@@ -464,6 +464,16 @@ knows where to look:
   after rebasing a PR over another that changed options (merges can
   leave it stale). Write the build output to a temp file and check it's
   non-empty before copying, or a failed build empties USAGE.md.
+- **The site can build from stale docs.** Astro caches the content
+  collection, so after a change to a remark or rehype plugin the pages
+  can keep the old output. `rm -rf .astro node_modules/.astro dist` in
+  `site/` before building. Found 2026-12-10, when a plugin fix still
+  failed `bun run test` until the cache went.
+- **A doc's image path is relative until Astro builds it,** so a rehype
+  plugin that copies an `<img>`'s `src` into a link gets
+  `images/x.svg`, which the site's link check rejects. Fill the link in
+  from the built image in the page's script
+  (`rehype-figures.ts`, `[...slug].astro`).
 - **Testing a branch on the console** without merging:
   `nixos-rebuild switch --flake /etc/nixos#<host> --override-input
   famidrive github:<owner>/FamiDrive/<branch>`.
