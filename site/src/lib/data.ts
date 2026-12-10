@@ -10,7 +10,7 @@ import { REPO_ROOT, resolveRepoLink, ISSUE_RE, issueUrl } from './links';
 import { href } from './site';
 import {
   mdiDownload, mdiSitemap, mdiTuneVariant, mdiCheckDecagram, mdiGamepadVariant, mdiPuzzle,
-  mdiAccessPointNetwork, mdiScaleBalance, mdiBookOpenVariant,
+  mdiAccessPointNetwork, mdiScaleBalance, mdiBookOpenVariant, mdiBookAlphabet,
 } from '@mdi/js';
 
 const read = (rel: string): string => fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
@@ -322,6 +322,7 @@ export const DOC_ORDER = [
   'modding',
   'online-play/ps3',
   'comparison',
+  'glossary',
 ];
 
 export const DOC_BLURB: Record<string, string> = {
@@ -333,6 +334,7 @@ export const DOC_BLURB: Record<string, string> = {
   modding: 'Nexus Mods collections, Thunderstore, and texture packs and mods for emulators.',
   'online-play/ps3': 'RPCN accounts, disc keys, and how a PS3 game gets online.',
   comparison: 'FamiDrive next to the other ways to put a PC under a TV, and when to pick one of those.',
+  glossary: 'The words the docs, options and code use, and what each one means here.',
 };
 
 export const DOC_ICON: Record<string, string> = {
@@ -344,6 +346,7 @@ export const DOC_ICON: Record<string, string> = {
   modding: mdiPuzzle,
   'online-play/ps3': mdiAccessPointNetwork,
   comparison: mdiScaleBalance,
+  glossary: mdiBookAlphabet,
   default: mdiBookOpenVariant,
 };
 

@@ -58,6 +58,8 @@ searchable tables, are on [the website](https://famidrive.dev/).
   mods for emulators
 - [Online play: PS3](docs/Online-Play/PS3.md): RPCN accounts, disc keys,
   and how a PS3 game gets online
+- [Glossary](docs/GLOSSARY.md): the words the docs and options use, from
+  "lane" to "lockKeys"
 
 
 ## What's in the box

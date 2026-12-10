@@ -168,8 +168,9 @@ twice a year, soon after each one comes out. In one pull request:
   [INSTALLATION.md](docs/INSTALLATION.md),
   [COMPARISON.md](docs/COMPARISON.md), [MODDING.md](docs/MODDING.md),
   `Online-Play/` (one page per console), [USAGE.md](docs/USAGE.md) (generated, never edited by hand except to
-  mirror an option's description exactly), [COMPATIBILITY.md](docs/COMPATIBILITY.md)
-  and [CONTROLLERS.md](docs/CONTROLLERS.md). A new page goes in `docs/`
+  mirror an option's description exactly), [COMPATIBILITY.md](docs/COMPATIBILITY.md),
+  [CONTROLLERS.md](docs/CONTROLLERS.md) and [GLOSSARY.md](docs/GLOSSARY.md).
+  A new page goes in `docs/`
   and gets a line in the README's Docs list. Links between pages in
   `docs/` are relative; links to code use `../`.
 - **The website** ([site/](site/README.md)) is an Astro site on GitHub
@@ -178,6 +179,10 @@ twice a year, soon after each one comes out. In one pull request:
   CONTROLLERS.md's "At a glance" and COMPATIBILITY.md's
   `**Lane: ✅ Verdict.**` lines, so keep those shapes; the Site workflow
   fails when a parser finds nothing or a link or #anchor goes nowhere.
+- **The glossary** ([GLOSSARY.md](docs/GLOSSARY.md)) defines the words
+  the docs and options use. A new term a player or host meets (an
+  option group, a tool's name, a word with a FamiDrive meaning) gets an
+  entry there, as an `###` heading so other pages can link to it.
 - **Diagrams** are one of two things, and both show the same on GitHub
   and the site:
   - A ` ```mermaid ` block, for flows that follow the code. The site
