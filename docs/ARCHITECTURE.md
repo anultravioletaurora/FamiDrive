@@ -3,7 +3,10 @@
 How a FamiDrive console is put together: the flake, the module, the packages,
 and how they hand off to each other from boot to a game on the TV. See
 [the README's Layout section](../README.md#layout) for the file map this
-expands on, and [USAGE.md](USAGE.md) for every option's exact description.
+expands on, [USAGE.md](USAGE.md) for every option's exact description,
+and the [Glossary](GLOSSARY.md) for the terms used here.
+
+![A FamiDrive console: the host's flake builds the NixOS system; the console boots through greetd and "Who's playing?" into a player's session, where gamescope shows ES-DE and a game on top; RomM fills the shared library and keeps every save](images/architecture.svg)
 
 ![A FamiDrive console: the host's flake builds the NixOS system; the console boots through greetd and "Who's playing?" into a player's session, where gamescope shows ES-DE and a game on top; RomM fills the shared library and keeps every save](images/architecture.svg)
 
