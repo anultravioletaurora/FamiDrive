@@ -119,6 +119,9 @@ let
   toastSpec = pkgs.writeText "famidrive-toast.json" (builtins.toJSON {
     theme = if cfg.esde.theme != null then "${cfg.esde.theme.src}" else null;
     inherit (cfg) recordings;
+    # The Guide menu's Power off. session.nix's polkit rule lets a player
+    # power off from the TV without a password.
+    powerOff = [ "${config.systemd.package}/bin/systemctl" "poweroff" ];
     default = { inherit (cfg.overlays.toasts) position hide; };
     players = lib.mapAttrs' (_: p: lib.nameValuePair p.user (resolve p).toasts) cfg.allPlayers;
   });

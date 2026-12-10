@@ -31,8 +31,9 @@ fontRegular and fontLight, like the status screen) and the colors of the
 color scheme the player picked in ES-DE (colors.xml's statusBackgroundColor,
 statusColor, helpTextColor), with ES-DE's dark look where a theme has none.
 
-SPEC (JSON, from Nix): {"theme": theme folder or null, "recordings": bool, "players":
-{user: {"position": "bottom-right", "hide": [kinds]}}, "default": {...}}.
+SPEC (JSON, from Nix): {"theme": theme folder or null, "recordings": bool, "powerOff":
+the command that turns the box off, or null, "players": {user: {"position":
+"bottom-right", "hide": [kinds]}}, "default": {...}}.
 """
 
 import json
@@ -88,6 +89,7 @@ class Spec(TypedDict, total=False):
     """SPEC, above."""
     theme: str | None
     recordings: bool
+    powerOff: list[str] | None
     players: dict[str, Prefs]
     default: Prefs
 
@@ -95,7 +97,7 @@ class Spec(TypedDict, total=False):
 class MenuReply(TypedDict):
     """The menu's answer to a command, sent back to famidrive-quit."""
     open: bool
-    do: NotRequired[str]   # "quit", or for the daemon itself "record", "stop-recording"
+    do: NotRequired[str]   # "quit", or for the daemon itself "record", "stop-recording", "power-off"
 
 
 KINDS = ("notice", "alert", "progress", "achievement", "success")
@@ -124,6 +126,9 @@ SWAP_SECONDS = 0.22    # the buttons sliding over to the quit question and back
 COUNTDOWN = 3          # seconds counted down before a recording starts
 RECORD_ITEMS = {"Start recording": "Record", "Stop recording": "Stop"}   # the menu item, and its button's label
 RED = (226, 60, 60, 255)   # the record button's dot, and the one beside Stop while recording
+# Power off, at the bottom of the menu: a warning, set apart from the
+# choices about the game.
+CHERRY = (210, 31, 60, 255)
 
 # poppler, for a game's manual in the Guide menu.
 PDFTOPPM = os.environ.get("FAMIDRIVE_TOAST_PDFTOPPM", "@pdftoppm@")
@@ -701,6 +706,25 @@ def record(cmd: str) -> None:
     threading.Thread(target=run, daemon=True).start()
 
 
+def power_off(cmd: list[str], stop_recording: bool) -> None:
+    """Turn the box off, in the background. A recording under way is
+    stopped first, so its file is finished (famidrive-record stop waits
+    for it) before the box goes down."""
+    import subprocess
+    import threading
+
+    def run() -> None:
+        try:
+            if stop_recording:
+                subprocess.run(["famidrive-record", "stop"], stdin=subprocess.DEVNULL)
+            r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+            if r.returncode:
+                print(f"famidrive-toast: power off failed: {r.stderr.strip()}", file=sys.stderr)
+        except OSError as e:
+            print(f"famidrive-toast: couldn't power off ({e})", file=sys.stderr)
+    threading.Thread(target=run, daemon=True).start()
+
+
 def pausable() -> bool:
     """Whether the running thing is a game, to pause: not Steam's Big
     Picture or the voice client, which leave a polite way to close them
@@ -786,6 +810,11 @@ def watch_controllers(interval: float = 1.5) -> None:
 # the shoulders zoom (up, down, left and right then move around the
 # page), the triggers go to the first and last page and zoom back out,
 # and B goes back to the menu.
+#
+# Power off is the menu's last button, at the bottom of the panel in
+# cherry red, in a game and out of one. It asks first, like Quit game:
+# the buttons slide over to "Power off?", on Cancel. Not on "Who's
+# playing?", which has a Power Off of its own.
 
 class Reader:
     """Where a player is in a manual: the page (from 0), the zoom (an
@@ -828,18 +857,21 @@ class Menu:
     to pause, and its guideMenu are passed in.
 
     In a game: Resume, Manual when it has one, and Quit game, which asks
-    first, since anything not saved is lost. Out of one: Close. A "freeze" game (an emulator) is
+    first, since anything not saved is lost. Out of one: Close. With
+    power_off, Power off comes last, and asks first too. A "freeze" game (an emulator) is
     stopped while the menu is open; a "block" one (an online game) keeps
     running, with the pads taken from it. With recordings on, Start
     recording (or Stop recording, while one is under way) is a half-width
     button above them, drawn as Record (or Stop); the menu still opens on
     Resume or Close."""
 
-    def __init__(self, recordings: bool = False) -> None:
+    def __init__(self, recordings: bool = False, power_off: bool = False) -> None:
         self.recordings = recordings
+        self.power_off = power_off
         self.recording = False
         self.open = False
-        self.view = "main"   # or "confirm": Quit game's "are you sure?"; or "manual"
+        self.view = "main"   # or "confirm": Quit game's or Power off's "are you sure?"; or "manual"
+        self.asking = "Quit game"   # which one the question is for
         self.items: list[str] = []
         self.sel = 0
         self.playing = False
@@ -851,7 +883,8 @@ class Menu:
         self.view = "main"
         record = ["Stop recording" if self.recording else "Start recording"] if self.recordings else []
         manual = ["Manual"] if self.manual else []
-        self.items = [*record, "Resume", *manual, "Quit game"] if self.playing else [*record, "Close"]
+        power = ["Power off"] if self.power_off else []
+        self.items = [*record, "Resume", *manual, "Quit game", *power] if self.playing else [*record, "Close", *power]
 
     def command(self, cmd: str, playing: bool, pausable: bool = True, mode: str = "block",
                 recording: bool = False, manual: Path | None = None) -> MenuReply:
@@ -880,18 +913,22 @@ class Menu:
             self.open = False
         elif cmd == "back" or (cmd == "select" and item == "Cancel"):
             self._main()
-            self.sel = self.items.index("Quit game")
+            self.sel = self.items.index(self.asking)
         elif cmd == "up":
             self.sel = max(0, self.sel - 1)
         elif cmd == "down":
             self.sel = min(len(self.items) - 1, self.sel + 1)
         elif cmd == "select" and item == "Manual" and self.manual:
             self.view, self.reader = "manual", Reader(self.manual)
-        elif cmd == "select" and item == "Quit game":
-            self.view, self.items, self.sel = "confirm", ["Cancel", "Quit"], 0
+        elif cmd == "select" and self.view == "main" and item in ("Quit game", "Power off"):
+            yes = "Quit" if item == "Quit game" else "Power off"
+            self.view, self.asking, self.items, self.sel = "confirm", item, ["Cancel", yes], 0
         elif cmd == "select" and item == "Quit":
             self.open = False
             return {"open": False, "do": "quit"}
+        elif cmd == "select" and item == "Power off":   # the question's, answered
+            self.open = False
+            return {"open": False, "do": "power-off"}
         elif cmd == "select" and item in ("Start recording", "Stop recording"):
             # Done by the daemon itself; famidrive-quit only acts on "quit".
             self.open = False
@@ -1018,7 +1055,10 @@ def daemon(spec_file: str, player: str) -> None:
     theme = spec.get("theme")
     queue = Queue(me.get("hide", []))
     # Not on "Who's playing?": nobody's session to record into yet.
-    menu = Menu(recordings=bool(spec.get("recordings")) and player != "greeter")
+    # Nor Power off: "Who's playing?" has its own.
+    power_cmd = spec.get("powerOff") or []
+    menu = Menu(recordings=bool(spec.get("recordings")) and player != "greeter",
+                power_off=bool(power_cmd) and player != "greeter")
 
     pygame.font.init()
     d = xdisplay.Display()
@@ -1139,6 +1179,10 @@ def daemon(spec_file: str, player: str) -> None:
         elif name == "record":   # a ring around a dot
             pygame.draw.circle(c, color, (n * .5, n * .5), n * .44, lw)
             pygame.draw.circle(c, RED, (n * .5, n * .5), n * .26)
+        elif name == "power":   # a ring open at the top, a line down into it
+            pygame.draw.circle(c, color, (n * .5, n * .54), n * .36, int(lw * 1.4))
+            pygame.draw.polygon(c, clear, [(n * .5, n * .54), (n * .26, 0), (n * .74, 0)])
+            pygame.draw.rect(c, color, (n * .44, n * .08, n * .12, n * .44), border_radius=n // 16)
         elif name == "stop":   # a rounded square
             pygame.draw.rect(c, color, (n * .2, n * .2, n * .6, n * .6), border_radius=n // 10)
         elif name == "download":   # an arrow down into a tray
@@ -1327,17 +1371,32 @@ def daemon(spec_file: str, player: str) -> None:
             surf.blit(m_body.render(menu.note, True, dim), (m, y))
             y += m_body.get_linesize() + int(10 * u)
         elif menu.view == "confirm":
-            surf.blit(m_title.render("Quit the game?", True, text), (m, y))
+            power = menu.asking == "Power off"
+            surf.blit(m_title.render("Power off?" if power else "Quit the game?", True, text), (m, y))
             y += m_title.get_linesize()
-            for line in wrap("Any unsaved progress will be lost.", m_body, pw - 2 * m):
+            for line in wrap("Any unsaved progress will be lost." if menu.playing else "", m_body, pw - 2 * m):
                 surf.blit(m_body.render(line, True, dim), (m, y))
                 y += m_body.get_linesize()
             y += int(18 * u)
         bh = int(68 * u)
+        g = int(40 * u)
+        gy = sh - m - g   # the A and B hints
         for i, item in enumerate(menu.items):
             on = i == menu.sel
             ink = on_text(text) if on else text
-            if item in RECORD_ITEMS:
+            if item == "Power off":
+                # Cherry red, a warning: solid when it's selected, a tint
+                # when it isn't. In the menu it's at the bottom of the
+                # panel, apart from the rest; in its question, in line.
+                if menu.view == "main":
+                    y = max(y, gy - int(24 * u) - bh)
+                warn_ink = (255, 255, 255, 255) if on else CHERRY
+                fill(surf, CHERRY if on else (*CHERRY[:3], 46), (m, y, pw - 2 * m, bh), int(10 * u))
+                isz = int(36 * u)
+                surf.blit(drawn_icon("power", isz, warn_ink), (m + int(24 * u), y + (bh - isz) // 2))
+                label = m_label.render(item, True, warn_ink)
+                surf.blit(label, (m + int(24 * u) + isz + int(14 * u), y + (bh - label.get_height()) // 2))
+            elif item in RECORD_ITEMS:
                 # Half the width, an icon and a word: a quick action, not
                 # one of the menu's choices about the game.
                 tw = (pw - 2 * m - int(14 * u)) // 2
@@ -1365,8 +1424,7 @@ def daemon(spec_file: str, player: str) -> None:
                 surf.blit(label, (m + int(24 * u), y + (bh - label.get_height()) // 2))
             y += bh + int(12 * u)
 
-        g = int(40 * u)
-        x, gy = m, sh - m - g
+        x = m
         for letter, what in (("A", "Select"), ("B", "Back")):
             pygame.draw.circle(surf, text, (x + g // 2, gy + g // 2), g // 2)
             glyph = m_small.render(letter, True, on_text(text))
@@ -1708,6 +1766,8 @@ def daemon(spec_file: str, player: str) -> None:
                             countdown = time.monotonic() + SLIDE_SECONDS + COUNTDOWN
                         elif reply.get("do") == "stop-recording":
                             record("stop")
+                        elif reply.get("do") == "power-off":
+                            power_off(power_cmd, recording())
                         try:
                             conn.sendall(json.dumps(reply).encode() + b"\n")
                         except OSError:
