@@ -862,6 +862,14 @@ in
       (check "the reconcile timer pushes favorites to RomM, and never writes ES-DE's game lists"
         (lib.any (lib.hasSuffix "romm-agent favorites --push")
           c.systemd.services.romm-save-reconcile-bob.serviceConfig.ExecStart))
+      (check "a favorite starred on the TV goes to RomM when ES-DE writes a RomM system's game list"
+        (let paths = c.systemd.paths.romm-favorites-push-bob.pathConfig.PathChanged; in
+          lib.elem "/home/bob/ES-DE/gamelists/gc/gamelist.xml" paths
+          && lib.all (lib.hasPrefix "/home/bob/ES-DE/gamelists/") paths
+          && lib.hasSuffix "romm-agent favorites --push"
+            c.systemd.services.romm-favorites-push-bob.serviceConfig.ExecStart
+          && c.systemd.services.romm-favorites-push-bob.serviceConfig.User == "bob"
+          && !(c.systemd.paths ? romm-favorites-push-guest)))
       (check "a Steam menu generator per player"
         (lib.all (p: c.systemd.services ? "famidrive-gen-steam-${p}") [ "alice" "bob" "guest" ]))
       (check "Heroic gets the GE-Proton Steam has, as its default when it has none"
