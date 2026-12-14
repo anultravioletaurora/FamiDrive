@@ -8,13 +8,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-raised hover:bg-red-hot active:translate-y-px active:shadow-pressed",
+        default: "angled relative active:translate-y-px text-primary-foreground [--fill:var(--primary)] hover:[--fill:var(--red-hot)]",
         destructive:
-          "bg-destructive text-white shadow-raised hover:bg-destructive/90 focus-visible:ring-destructive/20 active:translate-y-px active:shadow-pressed dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
+          "angled relative active:translate-y-px text-white [--fill:var(--destructive)] hover:[--fill:color-mix(in_srgb,var(--destructive)_88%,black)]",
         outline:
-          "border bg-card shadow-raised hover:bg-accent hover:text-accent-foreground active:translate-y-px active:shadow-pressed",
+          "angled relative active:translate-y-px [--edge:var(--border)] [--fill:var(--card)] hover:text-accent-foreground hover:[--fill:var(--accent)]",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-raised hover:bg-secondary/80 active:translate-y-px active:shadow-pressed",
+          "angled relative active:translate-y-px text-secondary-foreground [--fill:var(--secondary)] hover:[--fill:color-mix(in_srgb,var(--secondary)_80%,white)]",
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",

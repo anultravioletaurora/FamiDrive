@@ -98,20 +98,69 @@
 }
 
 @layer components {
-  /* A section's label: Changa One in capitals, after a slanted red tab. */
+  /* Art Book Next's lean: its cards are parallelograms, 33.3 across for
+     every 320 down (resources/artwork-masks/system-art-mask.svg), about
+     6 degrees. Buttons, badges, dialogs and labels lean the same way. */
+  :root {
+    --lean: skewX(-5.94deg);
+  }
+
+  /* A section's label: Changa One in capitals, after a leaning red tab. */
   .kicker {
     @apply inline-flex items-center gap-2.5 font-display text-xs tracking-[0.14em] text-red-ink uppercase italic;
   }
   .kicker::before {
     content: "";
-    @apply h-3 w-2 shrink-0 bg-red-hot;
-    clip-path: polygon(40% 0, 100% 0, 60% 100%, 0 100%);
+    @apply h-3.5 w-1.5 shrink-0 bg-red-hot;
+    transform: var(--lean);
   }
 
-  /* A corner cut off, like Art Book Next's boxes. Only for things
-     without a shadow: clip-path clips that too. */
-  .chamfer {
-    clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+  /* The lean, with a shadow. Leaning the element would lean its text
+     too, so the shape is drawn behind the content: ::before is the edge,
+     ::after the fill inside it, and drop-shadow follows the shape. Set
+     --fill, and --edge if it differs; --edge-top thickens the top edge,
+     as on cards. A focus ring is the edge in the ring's colour. The
+     element must be positioned (relative, or fixed as dialogs are). */
+  .angled {
+    --edge-top: 1px;
+    isolation: isolate;
+    background: none;
+    border-color: transparent;
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.45)) drop-shadow(0 6px 8px rgb(0 0 0 / 0.35));
+  }
+  .angled::before,
+  .angled::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    transform: var(--lean);
+  }
+  .angled::before {
+    inset: 0;
+    background: var(--edge, var(--fill));
+  }
+  /* A lit top line inside the edge gives it depth. */
+  .angled::after {
+    inset: var(--edge-top) 1px 1px 1px;
+    background:
+      linear-gradient(rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.06)) top / 100% 1px no-repeat,
+      var(--fill);
+  }
+  .angled:active:not(:disabled) {
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.45));
+  }
+  .angled:focus-visible {
+    --edge: var(--ring) !important;
+    box-shadow: none !important;
+    outline: none;
+  }
+  /* Flat: the lean without the shadow, for badges. */
+  .angled.flat {
+    filter: none;
+  }
+  .angled.flat::after {
+    background: var(--fill);
   }
 
   /* The ribbed vents on top of a 16-bit console, as on the site's footer. */
