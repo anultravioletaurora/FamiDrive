@@ -315,6 +315,39 @@ class GuideMenu(unittest.TestCase):
         menu.command("back", True)
         self.assertEqual(menu.items[menu.sel], "Quit game")
 
+    def test_voice(self):
+        # Only when the console has voice chat and this session's client is running.
+        menu = t.Menu(power_off=True)
+        menu.command("open", True, voice_up=True)
+        self.assertNotIn("Discord Voice Chat", menu.items)
+        menu = t.Menu(power_off=True, voice=True)
+        menu.command("open", True)
+        self.assertNotIn("Discord Voice Chat", menu.items)
+        # Above Quit game in a game, below Close out of one; still opens on Resume or Close.
+        menu.command("open", True, voice_up=True)
+        self.assertEqual(menu.items, ["Resume", "Discord Voice Chat", "Quit game", "Power off"])
+        self.assertEqual(menu.items[menu.sel], "Resume")
+        menu.command("down", True)
+        self.assertEqual(menu.command("select", True), {"open": False, "do": "voice"})
+        menu.command("open", False, voice_up=True)
+        self.assertEqual((menu.items, menu.items[menu.sel]), (["Close", "Discord Voice Chat", "Power off"], "Close"))
+        # Guide over the client lowers it instead of opening the menu.
+        self.assertEqual(menu.command("open", True, voice_up=True, voice_shown=True),
+                         {"open": False, "do": "voice-hide"})
+        self.assertFalse(menu.open)
+
+    def test_voice_running_and_shown(self):
+        with tempfile.TemporaryDirectory() as d:
+            run = Path(d)
+            self.assertFalse(t.voice_running(run))
+            (run / "famidrive-voice.pid").write_text(f"{os.getpid()}\n")
+            self.assertTrue(t.voice_running(run))
+            (run / "famidrive-voice.pid").write_text("not a pid")
+            self.assertFalse(t.voice_running(run))
+            self.assertFalse(t.voice_shown(run))
+            (run / "famidrive-voice.shown").touch()
+            self.assertTrue(t.voice_shown(run))
+
     def test_power_off(self):
         # Off unless the box gives a command for it (not on "Who's playing?").
         menu = t.Menu()
