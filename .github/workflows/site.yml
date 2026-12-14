@@ -37,7 +37,7 @@ jobs:
       run:
         working-directory: site
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       # bun installs and runs the scripts; Astro itself runs on Node.
       - uses: actions/setup-node@v5
         with:
@@ -53,7 +53,7 @@ jobs:
       - name: Check links and pages
         run: bun run test
       - if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site/dist
 
@@ -73,4 +73,4 @@ jobs:
       cancel-in-progress: false
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

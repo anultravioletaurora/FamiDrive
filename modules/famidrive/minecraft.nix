@@ -18,15 +18,15 @@ let
   modrinth = name: url: sha512: pkgs.fetchurl { inherit name url sha512; };
   controllerMods = {
     "26.2" = [
-      (modrinth "controlify-3.5.3+mc26.2-universal.jar"
-        "https://cdn.modrinth.com/data/DOUdJVEm/versions/VDw4mGkG/controlify-3.5.3%2Bmc26.2-universal.jar"
-        "fa590eeebeb7ce4be828456dd796dd786919b7a8c664a4e509fc1c4a82414a349c598a5c968e4b4974abcdb3db1d32d03a7f38a532d924308a5b382bdf28437a")
-      (modrinth "fabric-api-0.161.0+26.2.jar"
-        "https://cdn.modrinth.com/data/P7dR8mSH/versions/ewUK83HI/fabric-api-0.161.0%2B26.2.jar"
-        "2502fa5ade78e9a120b3747bc1a9a2167d6671743bea45bf115d3174c94121aeda87c549446d1a604a9c11fb828de17a551e3514ce42f3e93069dd14bdaee55b")
-      (modrinth "yet_another_config_lib_v3-3.9.7+26.2-fabric.jar"
-        "https://cdn.modrinth.com/data/1eAoo2KR/versions/DoR7RYgi/yet_another_config_lib_v3-3.9.7%2B26.2-fabric.jar"
-        "f36d91a9506ad9addbaaeecaea01d2b0cb5b060f52486b17688746cb597f0f3b23a80f8441f7a73a9cb8cde85af8809fe54825984b56345325359d505a80e7f2")
+      (modrinth "controlify-4.1.0+mc26.2-universal.jar"
+        "https://cdn.modrinth.com/data/DOUdJVEm/versions/MqkosCpQ/controlify-4.1.0%2Bmc26.2-universal.jar"
+        "c9e0a3239977fc7ddd7cae9b1fab95186c56e984db4c75117a5b35e75a6dbda3e4e5ed83f4788c168a5e8945464d959ac6053a7b73610da3cdd95e5809a0527f")
+      (modrinth "fabric-api-0.161.2+26.2.jar"
+        "https://cdn.modrinth.com/data/P7dR8mSH/versions/DObWGuFb/fabric-api-0.161.2%2B26.2.jar"
+        "65591eb493e3061a1b1a626ccd97af6f40cf7d5884eea1a7ec98200b026028090ab9b922ad1f4287a1e4ada213979f928467dc474ad70e655c1a48ef462f8271")
+      (modrinth "yet_another_config_lib_v3-3.9.12+26.2-fabric.jar"
+        "https://cdn.modrinth.com/data/1eAoo2KR/versions/xfGPVxlw/yet_another_config_lib_v3-3.9.12%2B26.2-fabric.jar"
+        "9c6681d945cd64d6f6c9e11ddaf30d7b9dfa767f4cc567bc4c11111513eadd984a27cffb490d3eaf40ca4ab51097a983c397b4fb91b8cdaedb3b926a62396032")
     ];
   };
 
@@ -40,8 +40,8 @@ let
 
       fabricLoader = mkOption {
         type = types.nullOr types.str;
-        default = if config.controller then "0.19.5" else null;
-        defaultText = lib.literalMD ''`"0.19.5"` when `controller` is on, else `null`'';
+        default = if config.controller then "0.20.1" else null;
+        defaultText = lib.literalMD ''`"0.20.1"` when `controller` is on, else `null`'';
         description = "Fabric Loader version, or null for vanilla Minecraft (no mods).";
       };
 
