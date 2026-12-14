@@ -20,7 +20,7 @@ function System() {
   const { data: disks, error: diskError } = useApi(api.disks)
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">System</h1>
+      <h1 className="text-3xl">System</h1>
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">

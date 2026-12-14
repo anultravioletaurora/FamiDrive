@@ -3,8 +3,8 @@
 // serves from the console, with _shell.html for every route. There's no
 // server of its own: everything it shows comes from /api/v1/.
 //
-// `npm run dev` proxies /api to a console, so the client can be worked
-// on from a laptop: FAMIDRIVE_CONSOLE=https://<console>:8443 npm run dev
+// `bun run dev` proxies /api to a console, so the client can be worked
+// on from a laptop: FAMIDRIVE_CONSOLE=https://<console>:8443 bun run dev
 import { defineConfig } from "vite"
 import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import viteReact from "@vitejs/plugin-react"
