@@ -100,11 +100,11 @@ What this means for changes now:
   own and backups they made themselves. It ships no games, BIOS, keys or
   firmware, and the docs never link to where to get them.
 - **Secrets stay on the console:** RomM tokens, RetroAchievements logins,
-  console keys. Read them there when a test needs them; never copy them
+  console keys, the API's device tokens. Read them there when a test needs them; never copy them
   off, print them, or paste them into an issue.
 - **Ask before:**
-  - putting anything new on a console's TV (test toasts, launching a game)
-    while someone may be using it
+  - putting anything new on a console's TV (test toasts, launching a game,
+    a pairing code from the API) while someone may be using it
   - deleting anything of a player's (saves, games, settings), and back
     it up first when editing their files
   - accepting a EULA or terms of service for someone. FamiDrive helps a
@@ -120,7 +120,9 @@ What this means for changes now:
    "All checks" is green only when every one is. It takes a while on
    GitHub's runners, so run `nix flake check` locally first when you can. On a Mac
    without Nix, run the Python unit tests directly
-   (`python3 tests/<name>_test.py pkgs/<name>/<file>.py`) and let CI do
+   (`python3 tests/<name>_test.py pkgs/<name>/<file>.py`; the API's
+   needs `fastapi` and `httpx`), run `bun run check` in
+   `pkgs/famidrive-web` for a web client change, and let CI do
    the rest. A console can build checks too (see
    [console-testing.md](.agents/console-testing.md)).
 3. Pull requests that build on each other are merged in order, each
@@ -281,6 +283,48 @@ the exact commands.
     it. A `cast` says why.
   - `writePython3Bin` also runs flake8, with each package's own
     `flakeIgnore`, so a `Protocol` stub's `...` goes on a line of its own.
+- **The REST API** (`pkgs/famidrive-api`, FastAPI, `famidrive.api`) is
+  the one way for anything off the TV to reach a console: the web client
+  now, and later the TV's own Settings, Home Assistant, a CLI or a phone
+  app (#285). Something a client needs goes through it, not a server of
+  its own.
+  - Everything is under `/api/v1/`. Adding a field is fine; renaming or
+    removing one, or changing its type, breaks clients and needs a new
+    version.
+  - Every response is a pydantic model, and every field the code adds
+    gets `Field(description=...)`, so the OpenAPI spec at
+    `/api/v1/openapi.json` documents it.
+  - Every route but pairing needs a token, from localhost too. Only a
+    hash of a token is kept, and a token never goes in a URL or a log.
+  - It only reads for now. A route that changes the console needs the
+    `admin` role, and waits for `famidrive.json` (#156).
+  - It runs as a user of its own with `ProtectHome`, and learns what's
+    on the TV only through the toast daemon's shared socket in
+    `/run/famidrive-toast`. Something new it needs from a session goes
+    in the toast daemon's `{"status": true}` answer; don't widen the
+    service's access to a player's home or runtime folder.
+- **The web client** (`pkgs/famidrive-web`) is TypeScript: React, shadcn
+  and TanStack Start in single-page mode, built to static files that
+  famidrive-api serves.
+  - bun installs and runs the scripts, as for the site: `bun install`,
+    `bun run dev`, `bun run check` (tsc, strict). The Nix build runs the
+    check too, so a type error fails CI.
+  - To work on it from a laptop against a real console:
+    `FAMIDRIVE_CONSOLE=https://<console>:8443 bun run dev`. Pairing
+    puts a code on that console's TV (see Ask before).
+  - After `bun.lock` changes, update `outputHash` in its `default.nix`:
+    set it to `lib.fakeHash`, build, and copy the hash Nix prints.
+  - `src/lib/api.ts` is typed by hand from the API's pydantic models.
+    Change both in the same commit.
+  - The look is the site's: its palette, Art Book Next's fonts (Mulish,
+    Changa One Italic), small corners, always dark. Buttons, badges and
+    dialogs lean about 6 degrees like Art Book Next's cards. The palette
+    in `src/styles.css` mirrors `site/src/styles/global.css`; change
+    both together.
+  - Add a shadcn component with `bunx shadcn add`, then fix its `cn`
+    import (the comment at the top of `default.nix` says how).
+  - It's something a player reads, so the Rules hold there too:
+    "console", ES-DE's names for things, they/them.
 - **New tests:**
   - Register a unit test in `tests/default.nix`.
   - For a module change, add a check to an example console (`console-one-player`,
