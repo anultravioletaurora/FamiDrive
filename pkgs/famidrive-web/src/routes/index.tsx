@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
-import { BatteryLow, BatteryMedium, BatteryFull, Circle, Gamepad2, Headphones, Tv } from "lucide-react"
+import { BatteryLow, BatteryMedium, BatteryFull, Circle, Headphones } from "lucide-react"
 import { ApiError, api, watchStatus, type Status } from "@/lib/api"
 import { needsPairing } from "@/lib/guard"
 import { useApi } from "@/lib/use-api"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 
 export const Route = createFileRoute("/")({
@@ -49,9 +49,9 @@ function Home() {
   return (
     <div className="space-y-4">
       <header className="flex items-baseline justify-between">
-        <h1 className="text-2xl font-semibold">{console_?.name ?? "FamiDrive"}</h1>
+        <h1 className="text-3xl">{console_?.name ?? "FamiDrive"}</h1>
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Circle className={live ? "size-2 fill-green-500 text-green-500" : "size-2"} />
+          <Circle className={live ? "size-2 fill-ok text-ok" : "size-2"} />
           {live ? "Live" : "Connecting"}
         </span>
       </header>
@@ -78,10 +78,8 @@ function OnTheTv({ status }: { status: Status }) {
   return (
     <Card>
       <CardHeader>
-        <CardDescription className="flex items-center gap-2">
-          <Tv className="size-4" /> On the TV
-        </CardDescription>
-        <CardTitle className="text-xl">{title}</CardTitle>
+        <span className="kicker">On the TV</span>
+        <CardTitle className="text-2xl">{title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-muted-foreground">{detail}</p>
@@ -114,9 +112,7 @@ function Controllers({ status }: { status: Status }) {
   return (
     <Card>
       <CardHeader>
-        <CardDescription className="flex items-center gap-2">
-          <Gamepad2 className="size-4" /> Controllers
-        </CardDescription>
+        <span className="kicker">Controllers</span>
       </CardHeader>
       <CardContent>
         {status.controllers.length === 0 ? (

@@ -1,60 +1,51 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+/* The fonts of Art Book Next, the ES-DE theme FamiDrive ships, as on the
+   site: Mulish for text and Changa One Italic for headings. */
+@import "@fontsource-variable/mulish";
+@import "@fontsource/changa-one/400-italic.css";
 
 @custom-variant dark (&:is(.dark *));
 
-/* shadcn's neutral theme. The client is dark, like the TV's menus, with
-   a warm accent; a light scheme follows the phone's own setting. */
+/* The site's palette (site/src/styles/global.css): matte console plastic
+   and a cherry-red power light, with square-ish corners like Art Book
+   Next's boxes. Always dark, like the TV's menus and the site. */
 :root {
-  --radius: 0.75rem;
-  --background: oklch(0.985 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.58 0.2 25);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.16 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.68 0.19 25);
-    --primary-foreground: oklch(0.145 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-  }
+  color-scheme: dark;
+  --radius: 4px;
+  --background: #1b1b1d;
+  --foreground: #ecebe8;
+  --card: #232326;
+  --card-foreground: #ecebe8;
+  --popover: #2b2b2f;
+  --popover-foreground: #ecebe8;
+  --primary: #c8102e;
+  --primary-foreground: #ffffff;
+  --secondary: #2b2b2f;
+  --secondary-foreground: #ecebe8;
+  --muted: #2b2b2f;
+  --muted-foreground: #a6a39e;
+  --accent: #2b2b2f;
+  --accent-foreground: #ffffff;
+  --destructive: #ef5a6f;
+  --border: #36363b;
+  --input: #36363b;
+  --ring: #e8324f;
+  --red-hot: #e8324f;
+  --red-ink: #ff6b7f;
+  --ok: #5cc98a;
+  --catch: #e3b341;
+  --page: #141415;
 }
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --font-sans: "Mulish Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Changa One", "Mulish Variable", system-ui, sans-serif;
+  /* Every shadcn corner stays small, whichever size a component asks for. */
+  --radius-sm: 2px;
+  --radius-md: 3px;
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: var(--radius);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -73,6 +64,20 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-red-hot: var(--red-hot);
+  --color-red-ink: var(--red-ink);
+  --color-ok: var(--ok);
+  --color-catch: var(--catch);
+  --color-page: var(--page);
+  /* Depth without glow: a lit top edge, a tight contact shadow and a
+     soft one further down, as a box sitting on a shelf. */
+  --shadow-raised:
+    inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.45),
+    0 6px 14px -4px rgb(0 0 0 / 0.5);
+  --shadow-lifted:
+    inset 0 1px 0 rgb(255 255 255 / 0.06), 0 2px 4px rgb(0 0 0 / 0.45),
+    0 18px 36px -10px rgb(0 0 0 / 0.65);
+  --shadow-pressed: inset 0 2px 3px rgb(0 0 0 / 0.4);
 }
 
 @layer base {
@@ -80,6 +85,41 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    /* A shade darker than the cards, so they sit above it. */
+    @apply bg-page font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  [data-slot="card-title"],
+  [data-slot="alert-dialog-title"] {
+    @apply font-display font-normal italic tracking-wide;
+  }
+}
+
+@layer components {
+  /* A section's label: Changa One in capitals, after a slanted red tab. */
+  .kicker {
+    @apply inline-flex items-center gap-2.5 font-display text-xs tracking-[0.14em] text-red-ink uppercase italic;
+  }
+  .kicker::before {
+    content: "";
+    @apply h-3 w-2 shrink-0 bg-red-hot;
+    clip-path: polygon(40% 0, 100% 0, 60% 100%, 0 100%);
+  }
+
+  /* A corner cut off, like Art Book Next's boxes. Only for things
+     without a shadow: clip-path clips that too. */
+  .chamfer {
+    clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+  }
+
+  /* The ribbed vents on top of a 16-bit console, as on the site's footer. */
+  .ribs {
+    background-image: repeating-linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.045) 0 2px,
+      transparent 2px 7px
+    );
   }
 }

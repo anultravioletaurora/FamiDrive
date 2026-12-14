@@ -53,7 +53,7 @@ let
       runHook postInstall
     '';
     dontFixup = true;
-    outputHash = "sha256-LDZNV43/TYD2xHdsMOu6JthO/ldbXDrn3S8uHej47Qg=";
+    outputHash = "sha256-ZdMGzrQa2Ik68vqKLPEnouSujfWY1smwEFaVch/42Ug=";
     outputHashAlgo = "sha256";
     outputHashMode = "recursive";
   };

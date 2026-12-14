@@ -10,7 +10,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { name: "theme-color", content: "#1c1c1c" },
+      { name: "theme-color", content: "#1b1b1d" },
       { title: "FamiDrive" },
     ],
     links: [{ rel: "stylesheet", href: css }],
@@ -54,15 +54,15 @@ function Layout() {
       </main>
       {paired && (
         // A tab bar at the bottom, where a thumb reaches it on a phone.
-        <nav className="fixed inset-x-0 bottom-0 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+        <nav className="ribs fixed inset-x-0 bottom-0 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-8px_rgb(0_0_0/0.6)] backdrop-blur">
           <ul className="mx-auto flex max-w-xl">
             {tabs.map(({ to, label, icon: Icon }) => (
               <li key={to} className="flex-1">
                 <Link
                   to={to}
                   className={cn(
-                    "flex flex-col items-center gap-1 py-3 text-xs text-muted-foreground",
-                    path === to && "text-primary",
+                    "flex flex-col items-center gap-1 border-t-2 border-transparent py-3 font-display text-xs tracking-wider text-muted-foreground uppercase italic",
+                    path === to && "border-red-hot text-foreground",
                   )}
                 >
                   <Icon className="size-5" />
