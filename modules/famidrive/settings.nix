@@ -29,8 +29,10 @@
 #   Discord Voice Chat      the client's own window: sign in, pick a
 #                           channel, mute; only for a player with
 #                           players.<name>.voice.discord.enable (voice.nix).
-#                           Closing it (Select + Start) lowers it; the
-#                           client keeps running and the call keeps going
+#                           Closing it (Guide, or Select + Start) lowers
+#                           it; the client keeps running and the call
+#                           keeps going. The Guide menu has the same
+#                           entry, for getting to it from a game
 #   Wi-Fi: <network>,       join a network, forget one, see the wired
 #   Forget Wi-Fi: <network>, port's state (famidrive-network); written each
 #   Ethernet                session for the console's own adapters;

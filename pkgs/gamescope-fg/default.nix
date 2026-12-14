@@ -20,8 +20,10 @@
 #   gamescope-fg --voice-start CMD...
 #                                    starts CMD, tagged but not shown, fullscreens its
 #                                    main window, and relaunches it if it quits
-#   gamescope-fg --voice-show       puts it on top until Select + Start or its own
+#   gamescope-fg --voice-show       puts it on top of whatever is on screen, a game
+#                                    included, until Guide, Select + Start or its own
 #                                    quit lowers it again; CMD keeps running either way
+#   gamescope-fg --voice-hide       lowers it, back to what was under it
 #
 # Voice chat (#168) is the first thing that runs the whole session, shown
 # only sometimes: the client starts with the session (--voice-start) and is
@@ -61,6 +63,13 @@ writeShellApplication {
     mkdir -p "$run"
 
     base() { xprop -root -f GAMESCOPECTRL_BASELAYER_APPID 32c -set GAMESCOPECTRL_BASELAYER_APPID "$1"; }
+    # The layers as base set them (xprop prints "2, 1"), or ES-DE alone
+    # when none are set yet.
+    layers() {
+      local now
+      now=$(xprop -root GAMESCOPECTRL_BASELAYER_APPID 2>/dev/null | awk -F' = ' '/ = / { gsub(" ", "", $2); print $2 }' || true)
+      echo "''${now:-$FRONTEND}"
+    }
 
     # The menu's music (the session plays the player's ES-DE/music through
     # mpv): paused while anything else is on screen, back when ES-DE is.
@@ -609,19 +618,55 @@ writeShellApplication {
         echo "gamescope-fg: voice chat isn't running this session" >&2
         exit 1
       fi
-      # Select + Start runs this instead of killing Vesktop (as Big
+      # Already on top: the Guide menu and Settings can both ask.
+      [ ! -e "$run/famidrive-voice.shown" ] || exit 0
+      # Over whatever is on screen, a game included, and back to that
+      # after. Until 2026-12-14 this put the client over ES-DE alone and
+      # went back to ES-DE, so it could only be reached from Settings,
+      # with the game quit first (#168).
+      under=$(layers)
+      # Select + Start runs this instead of killing the client (as Big
       # Picture's famidrive-game.close asks Steam to close it instead).
+      # A game's or Big Picture's own close command is kept and put back,
+      # so Select + Start quits it again once the client is down.
+      had_close=""
+      if [ -e "$run/famidrive-game.close" ]; then
+        had_close=1
+        cp "$run/famidrive-game.close" "$run/famidrive-voice.close"
+      fi
       echo "$0 --voice-hide" > "$run/famidrive-game.close"
+      # The toast daemon's Guide menu reads this: while it's there, Guide
+      # lowers the client instead of opening the menu.
+      touch "$run/famidrive-voice.shown"
       famidrive-padmouse &
       pointer_pid=$!
-      trap 'kill "$pointer_pid" 2>/dev/null || true; rm -f "$run/famidrive-game.close"' EXIT
+      # shellcheck disable=SC2329   # run by the trap below
+      restore() {
+        kill "$pointer_pid" 2>/dev/null || true
+        rm -f "$run/famidrive-voice.shown"
+        if [ -n "$had_close" ]; then
+          mv "$run/famidrive-voice.close" "$run/famidrive-game.close"
+        else
+          rm -f "$run/famidrive-game.close"
+        fi
+      }
+      trap restore EXIT
       rm -f "$run/famidrive-voice.hide"
-      base "$VOICE,$FRONTEND"
-      while [ ! -e "$run/famidrive-voice.hide" ] && kill -0 "$pid" 2>/dev/null; do
+      base "$VOICE,$under"
+      # Until Guide or Select + Start lowers it, the client quits, or
+      # something else takes the screen (a Steam launch moving on from
+      # its status screen sets the layers itself).
+      while [ ! -e "$run/famidrive-voice.hide" ] && kill -0 "$pid" 2>/dev/null \
+          && [ "$(layers)" = "$VOICE,$under" ]; do
         sleep 0.3
       done
       rm -f "$run/famidrive-voice.hide"
-      base "$FRONTEND"
+      # What's under it as it is now: the game may have ended meanwhile,
+      # and its own script has put ES-DE back.
+      now=$(layers)
+      case "$now" in
+        "$VOICE,"*) base "''${now#"$VOICE",}" ;;
+      esac
       exit 0
     fi
 

@@ -32,7 +32,8 @@ color scheme the player picked in ES-DE (colors.xml's statusBackgroundColor,
 statusColor, helpTextColor), with ES-DE's dark look where a theme has none.
 
 SPEC (JSON, from Nix): {"theme": theme folder or null, "recordings": bool, "powerOff":
-the command that turns the box off, or null, "players": {user: {"position":
+the command that turns the console off, or null, "voice": gamescope-fg, which shows
+and hides the voice client, or null, "players": {user: {"position":
 "bottom-right", "hide": [kinds]}}, "default": {...}}.
 """
 
@@ -90,6 +91,7 @@ class Spec(TypedDict, total=False):
     theme: str | None
     recordings: bool
     powerOff: list[str] | None
+    voice: str | None
     players: dict[str, Prefs]
     default: Prefs
 
@@ -97,7 +99,7 @@ class Spec(TypedDict, total=False):
 class MenuReply(TypedDict):
     """The menu's answer to a command, sent back to famidrive-quit."""
     open: bool
-    do: NotRequired[str]   # "quit", or for the daemon itself "record", "stop-recording", "power-off"
+    do: NotRequired[str]   # "quit", or for the daemon itself "record", "stop-recording", "power-off", "voice"
 
 
 KINDS = ("notice", "alert", "progress", "achievement", "success")
@@ -725,6 +727,39 @@ def power_off(cmd: list[str], stop_recording: bool) -> None:
     threading.Thread(target=run, daemon=True).start()
 
 
+VOICE_ITEM = "Discord Voice Chat"   # as ES-DE's Settings names it
+
+
+def voice_running(run: Path) -> bool:
+    """Whether this session's voice client is up (gamescope-fg
+    --voice-start keeps its pid in famidrive-voice.pid), shown or not."""
+    try:
+        pid = int((run / "famidrive-voice.pid").read_text().strip())
+        os.kill(pid, 0)   # gamescope-fg's own check: kill -0
+    except PermissionError:
+        return True
+    except (OSError, ValueError):
+        return False
+    return True
+
+
+def voice_shown(run: Path) -> bool:
+    """Whether the voice client is on top right now (gamescope-fg
+    --voice-show, until it's lowered)."""
+    return (run / "famidrive-voice.shown").exists()
+
+
+def voice(gamescope_fg: str, show: bool) -> None:
+    """Raise the voice client over whatever's on screen, or lower it
+    again. --voice-show waits until it's lowered, so in the background."""
+    import subprocess
+    try:
+        subprocess.Popen([gamescope_fg, "--voice-show" if show else "--voice-hide"],
+                         stdin=subprocess.DEVNULL, start_new_session=True)
+    except OSError as e:
+        print(f"famidrive-toast: couldn't run gamescope-fg ({e})", file=sys.stderr)
+
+
 def pausable() -> bool:
     """Whether the running thing is a game, to pause: not Steam's Big
     Picture or the voice client, which leave a polite way to close them
@@ -815,6 +850,15 @@ def watch_controllers(interval: float = 1.5) -> None:
 # cherry red, in a game and out of one. It asks first, like Quit game:
 # the buttons slide over to "Power off?", on Cancel. Not on "Who's
 # playing?", which has a Power Off of its own.
+#
+# A player with voice chat on (players.<name>.voice.discord.enable) gets
+# "Discord Voice Chat" above Quit game, in a game and out of one. It
+# raises the client over whatever is on screen, the game still running
+# under it, and Guide (or Select + Start) lowers it again, back to the
+# game: while it's up, Guide does that instead of opening the menu.
+# Until 2026-12-14 the client could only be reached from ES-DE's
+# Settings, so the game had to be quit first, and launched again after
+# (#168).
 
 class Reader:
     """Where a player is in a manual: the page (from 0), the zoom (an
@@ -865,9 +909,11 @@ class Menu:
     button above them, drawn as Record (or Stop); the menu still opens on
     Resume or Close."""
 
-    def __init__(self, recordings: bool = False, power_off: bool = False) -> None:
+    def __init__(self, recordings: bool = False, power_off: bool = False, voice: bool = False) -> None:
         self.recordings = recordings
         self.power_off = power_off
+        self.voice = voice           # the console can show a voice client (spec's "voice")
+        self.voice_up = False        # and this session's is running
         self.recording = False
         self.open = False
         self.view = "main"   # or "confirm": Quit game's or Power off's "are you sure?"; or "manual"
@@ -884,12 +930,20 @@ class Menu:
         record = ["Stop recording" if self.recording else "Start recording"] if self.recordings else []
         manual = ["Manual"] if self.manual else []
         power = ["Power off"] if self.power_off else []
-        self.items = [*record, "Resume", *manual, "Quit game", *power] if self.playing else [*record, "Close", *power]
+        voice = [VOICE_ITEM] if self.voice and self.voice_up else []
+        self.items = ([*record, "Resume", *manual, *voice, "Quit game", *power] if self.playing
+                      else [*record, "Close", *voice, *power])
 
     def command(self, cmd: str, playing: bool, pausable: bool = True, mode: str = "block",
-                recording: bool = False, manual: Path | None = None) -> MenuReply:
+                recording: bool = False, manual: Path | None = None,
+                voice_up: bool = False, voice_shown: bool = False) -> MenuReply:
+        if cmd == "open" and voice_shown and self.voice:
+            # Guide over the voice client lowers it, back to the game.
+            self.open = False
+            return {"open": False, "do": "voice-hide"}
         if cmd == "open":
             self.open, self.sel, self.playing, self.recording = True, 0, playing, recording
+            self.voice_up = voice_up
             self.manual, self.reader = manual if playing else None, None
             # Big Picture and the voice client aren't games to pause.
             self.mode = mode if playing and pausable else "none"
@@ -929,6 +983,9 @@ class Menu:
         elif cmd == "select" and item == "Power off":   # the question's, answered
             self.open = False
             return {"open": False, "do": "power-off"}
+        elif cmd == "select" and item == VOICE_ITEM:
+            self.open = False
+            return {"open": False, "do": "voice"}
         elif cmd == "select" and item in ("Start recording", "Stop recording"):
             # Done by the daemon itself; famidrive-quit only acts on "quit".
             self.open = False
@@ -1057,8 +1114,10 @@ def daemon(spec_file: str, player: str) -> None:
     # Not on "Who's playing?": nobody's session to record into yet.
     # Nor Power off: "Who's playing?" has its own.
     power_cmd = spec.get("powerOff") or []
+    voice_cmd = spec.get("voice") or ""
     menu = Menu(recordings=bool(spec.get("recordings")) and player != "greeter",
-                power_off=bool(power_cmd) and player != "greeter")
+                power_off=bool(power_cmd) and player != "greeter",
+                voice=bool(voice_cmd) and player != "greeter")
 
     pygame.font.init()
     d = xdisplay.Display()
@@ -1760,7 +1819,9 @@ def daemon(spec_file: str, player: str) -> None:
                         if command == "open":
                             countdown = None   # the menu opened over it: the recording isn't started
                         manual = manual_for(Path.home(), sock_path().parent) if command == "open" else None
-                        reply = menu.command(command, in_game(), pausable(), game_mode(), recording(), manual)
+                        run = sock_path().parent
+                        reply = menu.command(command, in_game(), pausable(), game_mode(), recording(), manual,
+                                             voice_running(run), voice_shown(run))
                         if reply.get("do") == "record":
                             # Once the menu has slid away and the blur faded.
                             countdown = time.monotonic() + SLIDE_SECONDS + COUNTDOWN
@@ -1768,6 +1829,8 @@ def daemon(spec_file: str, player: str) -> None:
                             record("stop")
                         elif reply.get("do") == "power-off":
                             power_off(power_cmd, recording())
+                        elif reply.get("do") in ("voice", "voice-hide"):
+                            voice(voice_cmd, reply.get("do") == "voice")
                         try:
                             conn.sendall(json.dumps(reply).encode() + b"\n")
                         except OSError:
