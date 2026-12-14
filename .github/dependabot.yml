@@ -1,0 +1,27 @@
+# What the weekly Update workflow (update.yml) leaves to Dependabot:
+# formats it already knows. The flake's inputs and FamiDrive's own pins
+# are update.yml's. Each ecosystem's minor and patch updates come as one
+# pull request; a major version gets its own, since it's the one that
+# can break something.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # The website (site/).
+  - package-ecosystem: bun
+    directory: /site
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      site:
+        patterns: ["*"]
+        update-types: [minor, patch]

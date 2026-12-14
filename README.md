@@ -446,9 +446,12 @@ Every Monday the Update workflow
 ([.github/workflows/update.yml](.github/workflows/update.yml)) opens one
 pull request with the week's updates: the flake's inputs, and FamiDrive's
 own pins ([scripts/update-pins.py](scripts/update-pins.py): ES-DE, xNVSE,
-Art Book Next, the SuperTux games, the BepInExPacks), new hashes
-included. It's checked like any other; merge it when it's green. It can
-also be started by hand from the Actions tab.
+Art Book Next, the SuperTux games, the BepInExPacks, Jellyfin MPV Shim,
+the Minecraft controller mods and Fabric Loader), new hashes included.
+It's checked like any other; merge it when it's green. It can also be
+started by hand from the Actions tab. Dependabot
+([.github/dependabot.yml](.github/dependabot.yml)) does the same for the
+GitHub Actions the workflows use and the website's packages.
 
 Run the same locally with `nix flake check`. After merging, a change gets
 tried on a real console (and against RomM, for anything that touches it),
