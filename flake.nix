@@ -123,9 +123,10 @@
         # setting silently does nothing (media.md "On the console").
         mpv-gamepad = unstable.mpv-unwrapped.override { sdl2Support = true; };
 
-        # Jellyfin MPV Shim 3.1.0, built on unstable (the release has 2.9,
-        # from before v3's library browser and controller support; unstable
-        # has 3.0.0; 3.1.0 adds the fontconfig fix NixOS needs), with its
+        # Jellyfin MPV Shim from PyPI (kept current by update-pins.py),
+        # built on unstable (the release has 2.9, from before v3's library
+        # browser and controller support; unstable has 3.0.0; 3.1.0 adds
+        # the fontconfig fix NixOS needs), with its
         # Python mpv binding pointed at mpv-gamepad. On Linux the shim plays
         # through libmpv in-process.
         jellyfin-mpv-shim =
@@ -139,11 +140,11 @@
           in
           (unstable.jellyfin-mpv-shim.override { python3Packages = python.pkgs; })
           .overridePythonAttrs (old: rec {
-            version = "3.1.0";
+            version = "3.3.0";
             src = unstable.fetchPypi {
               pname = "jellyfin_mpv_shim";
               inherit version;
-              hash = "sha256-ad6ZokTy8vxAVrgopK+DK9WQqOlEKssigA++68vuid4=";
+              hash = "sha256-GAdTaLM+Lb0RKcAzdlU3c9aEttv9533M7dyvQAbKezk=";
             };
             # 3.1.0 made notify_updates a tri-state, so nixpkgs'
             # `notify_updates: bool = True` substitution no longer matches
