@@ -1889,7 +1889,7 @@ FamiDrive has these pinned for.
 Fabric Loader version, or null for vanilla Minecraft (no mods).
 
 - **Type:** null or string
-- **Default:** `"0.19.5"` when `controller` is on, else `null`
+- **Default:** `"0.20.1"` when `controller` is on, else `null`
 
 ### `famidrive.minecraft.instances.<name>.java`
 

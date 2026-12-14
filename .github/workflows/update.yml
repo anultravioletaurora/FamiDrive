@@ -1,9 +1,11 @@
 # Weekly updates, as one pull request: every flake input (nixpkgs, the
 # unstable packages, home-manager, sops-nix) and FamiDrive's own pins
 # (scripts/update-pins.py: ES-DE, xNVSE, Art Book Next, SuperTux Advance,
-# SuperTux Party, the BepInExPacks). Check runs on it as on any pull
+# SuperTux Party, the BepInExPacks, Jellyfin MPV Shim, the Minecraft
+# controller mods and Fabric Loader). Check runs on it as on any pull
 # request; merge it when it's green. Moving to the next NixOS release
-# stays a change made by hand.
+# stays a change made by hand. GitHub Actions and the site's packages are
+# Dependabot's (.github/dependabot.yml).
 name: Update
 
 on:
@@ -57,6 +59,8 @@ jobs:
           body-path: body.md
           add-paths: |
             flake.lock
+            flake.nix
+            docs/USAGE.md
             pkgs/**
             modules/**
           delete-branch: true
