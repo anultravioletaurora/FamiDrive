@@ -101,7 +101,8 @@ the shell.
 
 The menu the controller's Xbox or PlayStation button (the 8BitDo's
 heart) opens over any game or ES-DE. It shows each controller with its
-battery and has Resume, Quit game, and recording.
+battery and has Resume, Quit game, and recording, and Discord Voice
+Chat for a player with voice chat on.
 
 ### Select+Start
 
@@ -121,6 +122,21 @@ focus: a save uploaded, a controller connected, an achievement unlocked
 For the few prompts with no controller support at all, such as some of
 Steam's: the stick moves a pointer and A clicks (famidrive-padmouse). An
 app that can be moved through with the d-pad gets that instead.
+
+### API and web client
+
+famidrive-api, the console's REST API under `/api/v1/`, and the web
+client it serves on the same port, for a phone or computer on the home
+network (`famidrive.api`). It shows what's on the TV, the controllers,
+how full the disks are and the console's updates. It only reads for
+now.
+
+### Pairing
+
+How a phone or computer gets to use the [API](#api-and-web-client): the
+console shows a six-digit code on the TV as a toast, and entering it
+proves the device is in the room. The device gets a token of its own,
+which can be taken back from the web client's Devices screen.
 
 ## Games
 

@@ -192,6 +192,7 @@ modules/famidrive/
   controllers.nix            GameCube ports per console, the quit combo, RetroArch's menu combo
   recordings.nix             famidrive.recordings: screen recording from the Guide menu; the Recordings system
   smb.nix                    famidrive.smb: each player's home over SMB, in Finder and Windows' Network
+  api.nix                    famidrive.api: the REST API and web client, paired with a code on the TV
   boot.nix                   the boot screen, and Secure Boot through Limine
   anticheat.nix              famidrive.antiCheat: what Fortnite's Easy Anti-Cheat needs (CachyOS's signed kernel, its service)
   lib/seed.nix               seed / lockKeys helpers for configs the app also writes
@@ -201,6 +202,8 @@ pkgs/
   famidrive-quit/            hold Select + Start on any controller to quit the game; Guide opens the menu
   famidrive-picker/          "Who's playing?", greetd's greeter on a console with more than one player
   famidrive-record/          Python: records gamescope's PipeWire stream and the sound into ~/Recordings
+  famidrive-api/             Python (FastAPI): the console's REST API, /api/v1, and the web client's server
+  famidrive-web/             the web client: React, shadcn and TanStack Start, built to static files
   romm-agent/                Python: pull, firmware, save-pull/push, reconcile
   famidrive-generators/      Python: install manifests -> ES-DE menu entries
   famidrive-battlenet/       Python: starts a Battle.net game once Battle.net has signed in; a Lutris entry per game Battle.net installs

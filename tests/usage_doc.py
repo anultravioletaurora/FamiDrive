@@ -60,6 +60,9 @@ SECTIONS = [
     ("File sharing", ["famidrive.smb"],
      "Each player's home folder on the network (SMB), for changing the menu's music or copying "
      "recordings off from another computer."),
+    ("API and web client", ["famidrive.api"],
+     "The console's REST API, and the web client it serves to phones and computers on the home "
+     "network, paired with a code shown on the TV."),
     ("Systems", ["famidrive.systems", "famidrive.dolphin"],
      "The systems in ES-DE's menu. FamiDrive fills these in for every console it supports; a host "
      "rarely sets them."),

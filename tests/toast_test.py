@@ -348,6 +348,21 @@ class GuideMenu(unittest.TestCase):
             (run / "famidrive-voice.shown").touch()
             self.assertTrue(t.voice_shown(run))
 
+    def test_session_status(self):
+        # What famidrive-api reads through the shared socket (#284).
+        with tempfile.TemporaryDirectory() as d:
+            run = Path(d)
+            self.assertEqual(t.session_status("alice", run)["game"], None)
+            self.assertFalse(t.session_status("alice", run)["inGame"])
+            (run / "famidrive-game.pgid").write_text("123\n")
+            (run / "famidrive-game.rom").write_text("snes\n/roms/snes/Some Game (USA).sfc\n")
+            (run / "famidrive-voice.shown").touch()
+            status = t.session_status("alice", run)
+            self.assertEqual((status["player"], status["inGame"]), ("alice", True))
+            self.assertEqual(status["game"], {"system": "snes", "rom": "/roms/snes/Some Game (USA).sfc"})
+            self.assertEqual(status["voice"], {"running": False, "shown": True})
+            json.dumps(status)
+
     def test_power_off(self):
         # Off unless the box gives a command for it (not on "Who's playing?").
         menu = t.Menu()

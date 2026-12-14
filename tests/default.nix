@@ -185,7 +185,7 @@ in
       python = pkgs.python3.withPackages (ps: [
         ps.mypy ps.types-requests ps.types-pyyaml
         ps.requests ps.cryptography ps.pyyaml ps.xxhash ps.evdev ps.dbus-next
-        ps.pygame-ce ps.pillow ps.jeepney ps.xlib
+        ps.pygame-ce ps.pillow ps.jeepney ps.xlib ps.fastapi ps.uvicorn
       ]);
     in
     pkgs.runCommand "test-types" { nativeBuildInputs = [ python ]; } ''
@@ -230,6 +230,36 @@ in
     (pkgs.python3.withPackages (ps: [ ps.pygame-ce ]));
 
   toast = unit "toast" ../pkgs/famidrive-toast/famidrive_toast.py pkgs.python3;
+  api = unit "api" ../pkgs/famidrive-api/famidrive_api.py
+    (pkgs.python3.withPackages (ps: [ ps.fastapi ps.httpx ]));
+
+  # The REST API and web client (#284): off unless a host turns it on;
+  # on, a locked-down service of its own in the famidrive group, its
+  # port open, and every player's name for the status.
+  console-api = expect "api" {
+    famidrive = {
+      enable = true;
+      romm.enable = false;
+      players.alice.displayName = "Ally";
+      api.enable = true;
+    };
+  } (c: let svc = c.systemd.services.famidrive-api; spec = builtins.fromJSON (builtins.unsafeDiscardStringContext
+      (builtins.readFile (lib.last (lib.splitString " " svc.serviceConfig.ExecStart)))); in [
+    (check "its own user, in the famidrive group, kept out of players' homes"
+      (svc.serviceConfig.DynamicUser && svc.serviceConfig.SupplementaryGroups == [ "famidrive" ]
+        && svc.serviceConfig.ProtectHome))
+    (check "HTTPS with a certificate made on first start, and the port open"
+      (spec.tls.cert == "/var/lib/famidrive-api/cert.pem" && svc.serviceConfig ? ExecStartPre
+        && lib.elem 8443 c.networking.firewall.allowedTCPPorts))
+    (check "the web client is served, and players go by their names"
+      (lib.hasInfix "-famidrive-web-" spec.web && spec.players.alice == "Ally"))
+  ]);
+  console-api-off = expect "api-off" {
+    famidrive = { enable = true; romm.enable = false; players.alice = { }; };
+  } (c: [
+    (check "no API unless a host turns it on"
+      (!(c.systemd.services ? famidrive-api) && !(lib.elem 8443 c.networking.firewall.allowedTCPPorts)))
+  ]);
   record = unit "record" ../pkgs/famidrive-record/famidrive_record.py pkgs.python3;
   status = unit "status" ../pkgs/famidrive-status/famidrive_status.py
     (pkgs.python3.withPackages (ps: [ ps.pygame-ce ]));

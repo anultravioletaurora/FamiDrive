@@ -36,6 +36,7 @@ is on; every other option is optional.
 - [PC saves](#pc-saves)
 - [Online play](#online-play)
 - [File sharing](#file-sharing)
+- [API and web client](#api-and-web-client)
 - [Systems](#systems)
 - [Everything else](#everything-else)
 
@@ -2032,6 +2033,59 @@ on the console once). The guest can't sign in. Off: no file sharing.
 
 - **Type:** boolean
 - **Default:** `true`
+
+## API and web client
+
+The console's REST API, and the web client it serves to phones and computers on the home network, paired with a code shown on the TV.
+
+### `famidrive.api.enable`
+
+The console's REST API, and the web client it serves: open
+`https://<console>:<port>` on a phone or computer on the home
+network, and pair it with a code the console shows on the TV.
+It shows what's on the TV, the controllers and their batteries,
+how full the disks are, the console's updates (NixOS
+generations) and the devices paired with it. Only reading for now: nothing it does changes
+the console. The API is under `/api/v1/`, with its OpenAPI spec
+at `/api/v1/openapi.json`.
+
+- **Type:** boolean
+- **Default:** `false`
+
+### `famidrive.api.https`
+
+Serve over HTTPS, with a certificate the console makes for itself
+on first start, so pairing tokens don't cross the network in the
+clear. A browser warns once about a certificate it doesn't know.
+Off: plain HTTP, for a host that puts its own HTTPS in front.
+
+- **Type:** boolean
+- **Default:** `true`
+
+### `famidrive.api.listenAddress`
+
+The address to listen on. Every address by default; the
+firewall (`openFirewall`) decides who can reach it.
+
+- **Type:** string
+- **Default:** `"0.0.0.0"`
+- **Example:** `"192.168.1.20"`
+
+### `famidrive.api.openFirewall`
+
+Open `port` in the firewall, so other devices on the network can
+reach it. Off: only the console itself, or a tunnel the host sets
+up (Tailscale, a VPN). FamiDrive never relays it.
+
+- **Type:** boolean
+- **Default:** `true`
+
+### `famidrive.api.port`
+
+The port the API and the web client are on.
+
+- **Type:** 16 bit unsigned integer; between 0 and 65535 (both inclusive)
+- **Default:** `8443`
 
 ## Systems
 
