@@ -760,6 +760,25 @@ def voice(gamescope_fg: str, show: bool) -> None:
         print(f"famidrive-toast: couldn't run gamescope-fg ({e})", file=sys.stderr)
 
 
+def session_status(player: str, run: Path) -> dict[str, object]:
+    """This session, for {"status": true} on the shared socket: what
+    famidrive-api reads to tell a client what's on the TV (#284). The
+    player's runtime folder is theirs alone, so the daemon, which runs in
+    the session, answers for it."""
+    try:
+        system, rom = (run / "famidrive-game.rom").read_text().splitlines()[:2]
+        game: dict[str, str] | None = {"system": system, "rom": rom}
+    except (OSError, ValueError):
+        game = None
+    return {
+        "player": player,
+        "inGame": (run / "famidrive-game.pgid").exists(),
+        "game": game,
+        "recording": recording_since() is not None,
+        "voice": {"running": voice_running(run), "shown": voice_shown(run)},
+    }
+
+
 def pausable() -> bool:
     """Whether the running thing is a game, to pause: not Steam's Big
     Picture or the voice client, which leave a polite way to close them
@@ -1808,7 +1827,12 @@ def daemon(spec_file: str, player: str) -> None:
                     if not isinstance(msg, dict):
                         continue
                     command = msg.get("menu")
-                    if command is None:
+                    if msg.get("status") is True:
+                        try:
+                            conn.sendall(json.dumps(session_status(player, sock_path().parent)).encode() + b"\n")
+                        except OSError:
+                            pass
+                    elif command is None:
                         # A toast, as famidrive-toast sends it (parse_send).
                         toast = cast(Toast, msg)
                         # The menu lists the controllers already: no toast
