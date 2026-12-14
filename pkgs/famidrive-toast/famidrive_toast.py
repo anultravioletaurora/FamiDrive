@@ -38,6 +38,7 @@ and hides the voice client, or null, "players": {user: {"position":
 """
 
 import json
+import math
 import os
 import re
 import socket
@@ -109,7 +110,7 @@ POSITIONS = ("top-left", "top-center", "top-right", "middle-left", "middle-right
 # theme's text color), or gives an image (a game's logo). Without one, or
 # when the image can't be read, the kind's own. A success is always the
 # checkmark.
-ICONS = ("save", "warning", "trophy", "download", "info", "controller", "check", "music", "record")
+ICONS = ("save", "warning", "trophy", "download", "info", "controller", "check", "music", "record", "headset")
 KIND_ICON = {"notice": "info", "alert": "warning", "progress": "download", "achievement": "trophy",
              "success": "check"}
 ALERT = (230, 160, 40, 255)
@@ -727,7 +728,10 @@ def power_off(cmd: list[str], stop_recording: bool) -> None:
     threading.Thread(target=run, daemon=True).start()
 
 
-VOICE_ITEM = "Discord Voice Chat"   # as ES-DE's Settings names it
+VOICE_ITEM = "Discord"   # as ES-DE's Settings names it (settings.nix)
+# Half-width buttons side by side on the menu's top row: quick actions,
+# not choices about the game. Left and right move between them.
+ROW_ITEMS = ("Start recording", "Stop recording", VOICE_ITEM)
 
 
 def voice_running(run: Path) -> bool:
@@ -871,13 +875,14 @@ def watch_controllers(interval: float = 1.5) -> None:
 # playing?", which has a Power Off of its own.
 #
 # A player with voice chat on (players.<name>.voice.discord.enable) gets
-# "Discord Voice Chat" above Quit game, in a game and out of one. It
-# raises the client over whatever is on screen, the game still running
-# under it, and Guide (or Select + Start) lowers it again, back to the
-# game: while it's up, Guide does that instead of opening the menu.
-# Until 2026-12-14 the client could only be reached from ES-DE's
-# Settings, so the game had to be quit first, and launched again after
-# (#168).
+# Discord, a half-width button beside Record (or in its place, with
+# recordings off), in a game and out of one. It raises the client over
+# whatever is on screen, the game still running under it, and Guide (or
+# Select + Start) lowers it again, back to the game: while it's up,
+# Guide does that instead of opening the menu. Until 2026-12-14 the
+# client could only be reached from ES-DE's Settings, so the game had
+# to be quit first, and launched again after (#168). It was a full-width
+# "Discord Voice Chat" above Quit game for its first day.
 
 class Reader:
     """Where a player is in a manual: the page (from 0), the zoom (an
@@ -925,8 +930,9 @@ class Menu:
     stopped while the menu is open; a "block" one (an online game) keeps
     running, with the pads taken from it. With recordings on, Start
     recording (or Stop recording, while one is under way) is a half-width
-    button above them, drawn as Record (or Stop); the menu still opens on
-    Resume or Close."""
+    button above them, drawn as Record (or Stop), with Discord beside it
+    when the player's voice client is running; the menu still opens on
+    Resume or Close. Left and right move along that row."""
 
     def __init__(self, recordings: bool = False, power_off: bool = False, voice: bool = False) -> None:
         self.recordings = recordings
@@ -950,8 +956,12 @@ class Menu:
         manual = ["Manual"] if self.manual else []
         power = ["Power off"] if self.power_off else []
         voice = [VOICE_ITEM] if self.voice and self.voice_up else []
-        self.items = ([*record, "Resume", *manual, *voice, "Quit game", *power] if self.playing
-                      else [*record, "Close", *voice, *power])
+        self.items = ([*record, *voice, "Resume", *manual, "Quit game", *power] if self.playing
+                      else [*record, *voice, "Close", *power])
+
+    def row(self) -> int:
+        """How many of the items are on the top row, side by side."""
+        return sum(1 for i in self.items if i in ROW_ITEMS)
 
     def command(self, cmd: str, playing: bool, pausable: bool = True, mode: str = "block",
                 recording: bool = False, manual: Path | None = None,
@@ -988,9 +998,15 @@ class Menu:
             self._main()
             self.sel = self.items.index(self.asking)
         elif cmd == "up":
-            self.sel = max(0, self.sel - 1)
+            # From the first item under the row, up to the row's first;
+            # on the row already, nowhere higher to go.
+            row = self.row()
+            if self.sel >= row:
+                self.sel = 0 if self.sel == row else self.sel - 1
         elif cmd == "down":
-            self.sel = min(len(self.items) - 1, self.sel + 1)
+            self.sel = min(len(self.items) - 1, max(self.row(), self.sel + 1))
+        elif cmd in ("left", "right") and self.sel < self.row():
+            self.sel = max(0, min(self.row() - 1, self.sel + (1 if cmd == "right" else -1)))
         elif cmd == "select" and item == "Manual" and self.manual:
             self.view, self.reader = "manual", Reader(self.manual)
         elif cmd == "select" and self.view == "main" and item in ("Quit game", "Power off"):
@@ -1261,6 +1277,12 @@ def daemon(spec_file: str, player: str) -> None:
             pygame.draw.circle(c, color, (n * .5, n * .54), n * .36, int(lw * 1.4))
             pygame.draw.polygon(c, clear, [(n * .5, n * .54), (n * .26, 0), (n * .74, 0)])
             pygame.draw.rect(c, color, (n * .44, n * .08, n * .12, n * .44), border_radius=n // 16)
+        elif name == "headset":   # voice chat: a band over two earcups, a mic at the left
+            pygame.draw.arc(c, color, (n * .14, n * .10, n * .72, n * .72), 0, math.pi, lw)
+            for x in (.08, .74):
+                pygame.draw.rect(c, color, (n * x, n * .42, n * .18, n * .30), border_radius=n // 14)
+            stroke(c, color, [(n * .17, n * .70), (n * .22, n * .84), (n * .42, n * .88)], max(3, lw * .7))
+            pygame.draw.ellipse(c, color, (n * .40, n * .83, n * .16, n * .10))
         elif name == "stop":   # a rounded square
             pygame.draw.rect(c, color, (n * .2, n * .2, n * .6, n * .6), border_radius=n // 10)
         elif name == "download":   # an arrow down into a tray
@@ -1474,28 +1496,38 @@ def daemon(spec_file: str, player: str) -> None:
                 surf.blit(drawn_icon("power", isz, warn_ink), (m + int(24 * u), y + (bh - isz) // 2))
                 label = m_label.render(item, True, warn_ink)
                 surf.blit(label, (m + int(24 * u) + isz + int(14 * u), y + (bh - label.get_height()) // 2))
-            elif item in RECORD_ITEMS:
+            elif item in ROW_ITEMS:
                 # Half the width, an icon and a word: a quick action, not
-                # one of the menu's choices about the game.
+                # one of the menu's choices about the game. Record (or
+                # Stop) on the left, Discord beside it.
+                col, row = i, menu.row()
                 tw = (pw - 2 * m - int(14 * u)) // 2
-                fill(surf, text if on else faint, (m, y, tw, bh), int(10 * u))
+                bx = m + col * (tw + int(14 * u))
+                fill(surf, text if on else faint, (bx, y, tw, bh), int(10 * u))
                 isz = int(36 * u)
-                icon = drawn_icon("record" if item == "Start recording" else "stop", isz, ink)
-                label = m_label.render(RECORD_ITEMS[item], True, ink)
-                x = m + (tw - isz - int(14 * u) - label.get_width()) // 2
-                surf.blit(icon, (x, y + (bh - isz) // 2))
-                surf.blit(label, (x + isz + int(14 * u), y + (bh - label.get_height()) // 2))
                 since = recording_since() if item == "Stop recording" else None
-                if since is not None:
+                t = 0.0 if since is None else time.time() - since
+                r = int(11 * u)
+                dot = pygame.Surface((2 * r, 2 * r), pygame.SRCALPHA, 32)
+                pygame.draw.circle(dot, (*RED[:3], int(255 * pulse(t))), (r, r), r)
+                live = since is not None and row > 1   # no half free for the time: it goes in the button
+                name = {"Start recording": "record", "Stop recording": "stop", VOICE_ITEM: "headset"}[item]
+                icon = drawn_icon(name, isz, ink)
+                label = m_label.render(elapsed(t) if live else RECORD_ITEMS.get(item, item), True, ink)
+                parts = [icon, dot, label] if live else [icon, label]
+                gap = int(14 * u)
+                x = bx + (tw - sum(p.get_width() for p in parts) - gap * (len(parts) - 1)) // 2
+                for part in parts:
+                    surf.blit(part, (x, y + (bh - part.get_height()) // 2))
+                    x += part.get_width() + gap
+                if since is not None and not live:
                     # Beside it, the other half: that it's live, and for how long.
-                    t = time.time() - since
-                    r = int(11 * u)
-                    dot = pygame.Surface((2 * r, 2 * r), pygame.SRCALPHA, 32)
-                    pygame.draw.circle(dot, (*RED[:3], int(255 * pulse(t))), (r, r), r)
                     clock = m_label.render(elapsed(t), True, text)
                     x = m + tw + int(14 * u) + int(24 * u)
                     surf.blit(dot, (x, y + bh // 2 - r))
                     surf.blit(clock, (x + 2 * r + int(14 * u), y + (bh - clock.get_height()) // 2))
+                if col < row - 1:
+                    continue   # the next one goes beside it, on the same row
             else:
                 fill(surf, text if on else faint, (m, y, pw - 2 * m, bh), int(10 * u))
                 label = m_label.render(item, True, ink)

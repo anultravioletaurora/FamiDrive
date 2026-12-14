@@ -36,7 +36,7 @@
 # minimize/maximize/close controls aren't on screen to hit by accident. A
 # player found that window's close button with no way back to the client
 # once they did (#168); --voice-start now relaunches the client if it ever
-# quits, so Settings' "Discord Voice Chat" always has one to show again.
+# quits, so Settings' "Discord" always has one to show again.
 #
 # Only windows from the program's own session are tagged (each runs under
 # setsid, matched by _NET_WM_PID). Found on the first console 2026-10-05: tagging

@@ -319,22 +319,50 @@ class GuideMenu(unittest.TestCase):
         # Only when the console has voice chat and this session's client is running.
         menu = t.Menu(power_off=True)
         menu.command("open", True, voice_up=True)
-        self.assertNotIn("Discord Voice Chat", menu.items)
+        self.assertNotIn("Discord", menu.items)
         menu = t.Menu(power_off=True, voice=True)
         menu.command("open", True)
-        self.assertNotIn("Discord Voice Chat", menu.items)
-        # Above Quit game in a game, below Close out of one; still opens on Resume or Close.
+        self.assertNotIn("Discord", menu.items)
+        # On the top row, in a game and out of one; still opens on Resume or Close.
         menu.command("open", True, voice_up=True)
-        self.assertEqual(menu.items, ["Resume", "Discord Voice Chat", "Quit game", "Power off"])
+        self.assertEqual(menu.items, ["Discord", "Resume", "Quit game", "Power off"])
         self.assertEqual(menu.items[menu.sel], "Resume")
-        menu.command("down", True)
+        menu.command("up", True)
         self.assertEqual(menu.command("select", True), {"open": False, "do": "voice"})
         menu.command("open", False, voice_up=True)
-        self.assertEqual((menu.items, menu.items[menu.sel]), (["Close", "Discord Voice Chat", "Power off"], "Close"))
+        self.assertEqual((menu.items, menu.items[menu.sel]), (["Discord", "Close", "Power off"], "Close"))
         # Guide over the client lowers it instead of opening the menu.
         self.assertEqual(menu.command("open", True, voice_up=True, voice_shown=True),
                          {"open": False, "do": "voice-hide"})
         self.assertFalse(menu.open)
+
+    def test_voice_beside_record(self):
+        # Record and Discord side by side: left and right between them,
+        # up from Resume to Record, down from either to Resume.
+        menu = t.Menu(recordings=True, voice=True)
+        menu.command("open", True, voice_up=True)
+        self.assertEqual(menu.items, ["Start recording", "Discord", "Resume", "Quit game"])
+        self.assertEqual(menu.row(), 2)
+        menu.command("up", True)
+        self.assertEqual(menu.items[menu.sel], "Start recording")
+        menu.command("left", True)
+        self.assertEqual(menu.items[menu.sel], "Start recording")
+        menu.command("right", True)
+        self.assertEqual(menu.items[menu.sel], "Discord")
+        menu.command("right", True)
+        menu.command("up", True)
+        self.assertEqual(menu.items[menu.sel], "Discord")
+        menu.command("down", True)
+        self.assertEqual(menu.items[menu.sel], "Resume")
+        menu.command("down", True)
+        self.assertEqual(menu.items[menu.sel], "Quit game")
+        # Left and right do nothing off the row.
+        menu.command("right", True)
+        self.assertEqual(menu.items[menu.sel], "Quit game")
+        menu.command("up", True)
+        menu.command("up", True)
+        menu.command("right", True)
+        self.assertEqual(menu.command("select", True), {"open": False, "do": "voice"})
 
     def test_voice_running_and_shown(self):
         with tempfile.TemporaryDirectory() as d:

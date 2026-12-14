@@ -26,13 +26,15 @@
 #
 #   Jellyfin Media Player   the Jellyfin app, with its sign-in and its
 #                           own settings menu; media.jellyfin.enable
-#   Discord Voice Chat      the client's own window: sign in, pick a
+#   Discord                 the client's own window: sign in, pick a
 #                           channel, mute; only for a player with
 #                           players.<name>.voice.discord.enable (voice.nix).
 #                           Closing it (Guide, or Select + Start) lowers
 #                           it; the client keeps running and the call
 #                           keeps going. The Guide menu has the same
-#                           entry, for getting to it from a game
+#                           entry, for getting to it from a game. Named
+#                           "Discord Voice Chat" until 2026-12-14; the
+#                           old file is removed below
 #   Wi-Fi: <network>,       join a network, forget one, see the wired
 #   Forget Wi-Fi: <network>, port's state (famidrive-network); written each
 #   Ethernet                session for the console's own adapters;
@@ -60,7 +62,7 @@ let
   voice = voiceUsers != { };
 
   # Placeholder file name (what ES-DE shows) -> what it opens. Every
-  # player's folder gets these alike; Discord Voice Chat is only this
+  # player's folder gets these alike; Discord is only this
   # player's own (added in playerHome below, not here).
   entries =
     lib.optionalAttrs heroicInSettings { "Heroic Games Launcher" = "heroic"; }
@@ -167,7 +169,7 @@ in
     # so is the old Switch Player (ES-DE's own Quit does that now).
     famidrive.playerHome = { lib, famidrivePlayer, ... }:
       let myEntries = entries // lib.optionalAttrs (famidrivePlayer.voice.discord.enable or false)
-            { "Discord Voice Chat" = "discord-voice"; };
+            { "Discord" = "discord-voice"; };
       in {
       home.activation.famidriveSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         d=${lib.escapeShellArg "${famidrivePlayer.roms}/settings"}
@@ -178,7 +180,7 @@ in
         ${lib.concatMapStrings (name: ''
           rm -f "$d/${name}.setting"
         '') (lib.filter (n: !(myEntries ? ${n}))
-          [ "Steam Settings" "Heroic Games Launcher" "Lutris" "Jellyfin Media Player" "Discord Voice Chat" "Switch Player" ])}
+          [ "Steam Settings" "Heroic Games Launcher" "Lutris" "Jellyfin Media Player" "Discord" "Discord Voice Chat" "Switch Player" ])}
       '';
     };
   };

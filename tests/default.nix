@@ -392,13 +392,13 @@ in
     (check "voice overlay: a player's own, top-right for the rest, who haven't turned it on"
       (r.bob.voice == { enable = true; position = "top-right"; show = [ "members" "speaking" ]; hideWhenIdle = true; }
         && !r.alice.voice.enable && r.alice.voice.position == "top-right"))
-    (check "no Discord Voice Chat in the Guide menu when nobody has voice chat"
+    (check "no Discord in the Guide menu when nobody has voice chat"
       (let spec = builtins.fromJSON (builtins.unsafeDiscardStringContext (builtins.readFile c.famidrive.overlays.toastSpec)); in
         spec.voice == null))
   ]);
 
   # Voice chat (#168): only a player who turns it on gets a client,
-  # running the whole session hidden until "Discord Voice Chat" (the
+  # running the whole session hidden until "Discord" (the
   # Guide menu, Settings) raises it; their mic is set as the session's default input,
   # where they gave one. Discord's own app by default (its terms forbid
   # client mods); Vesktop for a player who asks for it (carol).
@@ -430,12 +430,14 @@ in
         && !(lib.hasInfix "alice)" c.famidrive.sessionSetup)))
     (check "carol's session starts Vesktop instead"
       (lib.hasInfix "carol)" c.famidrive.sessionSetup && lib.hasInfix "/bin/vesktop" c.famidrive.sessionSetup))
-    (check "only bob gets a Discord Voice Chat entry, raising it without killing it on quit"
+    (check "only bob gets a Discord entry, raising it without killing it on quit"
       (lib.hasInfix "discord-voice) exec" c.famidrive.systems.settings.command
         && lib.hasInfix "gamescope-fg --voice-show" c.famidrive.systems.settings.command
-        && lib.hasInfix "discord-voice > \"$d/Discord Voice Chat.setting\"" c.home-manager.users.bob.home.activation.famidriveSettings.data
-        && !(lib.hasInfix "discord-voice > \"$d/Discord Voice Chat.setting\"" c.home-manager.users.alice.home.activation.famidriveSettings.data)
-        && lib.hasInfix "rm -f \"$d/Discord Voice Chat.setting\"" c.home-manager.users.alice.home.activation.famidriveSettings.data))
+        && lib.hasInfix "discord-voice > \"$d/Discord.setting\"" c.home-manager.users.bob.home.activation.famidriveSettings.data
+        && !(lib.hasInfix "discord-voice > \"$d/Discord.setting\"" c.home-manager.users.alice.home.activation.famidriveSettings.data)
+        && lib.hasInfix "rm -f \"$d/Discord.setting\"" c.home-manager.users.alice.home.activation.famidriveSettings.data
+        # Its name until 2026-12-14, cleared away.
+        && lib.hasInfix "rm -f \"$d/Discord Voice Chat.setting\"" c.home-manager.users.bob.home.activation.famidriveSettings.data))
     (check "the Guide menu can raise and lower the client (shown only in a session running one)"
       (let spec = builtins.fromJSON (builtins.unsafeDiscardStringContext (builtins.readFile c.famidrive.overlays.toastSpec)); in
         lib.hasSuffix "/bin/gamescope-fg" spec.voice))

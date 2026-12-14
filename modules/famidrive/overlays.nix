@@ -122,7 +122,7 @@ let
     # The Guide menu's Power off. session.nix's polkit rule lets a player
     # power off from the TV without a password.
     powerOff = [ "${config.systemd.package}/bin/systemctl" "poweroff" ];
-    # The Guide menu's "Discord Voice Chat" (voice.nix), raised and lowered
+    # The Guide menu's "Discord" (voice.nix), raised and lowered
     # through gamescope-fg. Shown only in a session whose client is
     # running, so only for the players who turned it on.
     voice = if lib.any (p: p.voice.discord.enable or false) (lib.attrValues cfg.allPlayers)
