@@ -5,7 +5,7 @@
 # Equicord's desktop client instead, which the future overlay and
 # controller mute/deafen (#168) will need a plugin for. Either way it
 # runs the whole session for players who turn it on, hidden until they
-# pick "Discord Voice Chat" in the Guide menu (famidrive-toast) or in
+# pick "Discord" in the Guide menu (famidrive-toast) or in
 # Settings (settings.nix) to sign in, pick a channel, or check who's
 # there. It comes up over whatever is on screen, a game included, and
 # Guide or Select + Start puts back what was under it without ending
@@ -50,7 +50,7 @@ in
       options.voice.discord = {
         enable = mkEnableOption ''
           Discord voice chat alongside a game, running the whole
-          session, hidden until "Discord Voice Chat" in the Guide menu
+          session, hidden until "Discord" in the Guide menu
           or in Settings brings it up over whatever is on screen'';
         client = mkOption {
           type = types.enum [ "discord" "vesktop" "equibop" ];
@@ -88,7 +88,7 @@ in
             pactl set-default-source ${lib.escapeShellArg p.voice.discord.mic} \
               || echo "famidrive-session: couldn't set the voice microphone" >&2
           ''}
-          # Hidden until "Discord Voice Chat" (the Guide menu, Settings)
+          # Hidden until "Discord" (the Guide menu, Settings)
           # raises it; gamescope never shows an untagged, non-base window,
           # so no flag of the client's own is relied on for that.
           ${pkgs.gamescope-fg}/bin/gamescope-fg --voice-start ${client p}/bin/${clientBin p}${scaleFlag} &

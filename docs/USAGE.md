@@ -630,7 +630,7 @@ describes will need a plugin for once it's built.
 ### `famidrive.players.<name>.voice.discord.enable`
 
 Whether to enable Discord voice chat alongside a game, running the whole
-session, hidden until "Discord Voice Chat" in the Guide menu
+session, hidden until "Discord" in the Guide menu
 or in Settings brings it up over whatever is on screen.
 
 - **Type:** boolean

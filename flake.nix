@@ -69,6 +69,14 @@
         heroic = unstable.heroic;
         proton-ge-bin = unstable.proton-ge-bin;
         umu-launcher = unstable.umu-launcher;
+        # Discord (voice.nix) too, until nixpkgs#602224 brings the fix
+        # (nixpkgs#596428) to the release. Found on the first console
+        # 2026-12-14: the release's Discord 1.0.171 dies at every start
+        # with "Cannot find module 'discord_desktop_core'" (nixpkgs#587050),
+        # its new updater no longer loading the modules the package ships.
+        # Hidden, it sits there unnoticed until the Guide menu raises its
+        # JavaScript error dialog. Back to the release once that's merged.
+        discord = unstable.discord;
         # Lutris runs Windows games through umu and GE-Proton, its default
         # ("ge-proton", which umu downloads), and finds umu only on PATH
         # (lutris/util/wine/proton.py, 0.5.23). nixpkgs' Lutris doesn't
