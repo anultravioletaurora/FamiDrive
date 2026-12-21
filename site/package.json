@@ -20,7 +20,7 @@
     "astro": "^7.5.0",
     "github-slugger": "^2.0.0",
     "marked": "^18.4.1",
-    "mermaid": "^12.4.1",
+    "mermaid": "^13.0.0",
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
