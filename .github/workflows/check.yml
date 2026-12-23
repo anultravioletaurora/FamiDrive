@@ -30,7 +30,7 @@ jobs:
       packages: ${{ steps.list.outputs.packages }}
     steps:
       - uses: actions/checkout@v7
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@v32
         with:
           extra_nix_config: |
             accept-flake-config = false
@@ -60,7 +60,7 @@ jobs:
         check: ${{ fromJSON(needs.list.outputs.units) }}
     steps: &build
       - uses: actions/checkout@v7
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@v32
         with:
           extra_nix_config: |
             accept-flake-config = false
