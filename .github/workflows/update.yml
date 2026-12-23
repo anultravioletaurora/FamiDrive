@@ -51,7 +51,7 @@ jobs:
           rm -f inputs.log pins.md
       - name: Open or update the pull request
         id: pr
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: updates/weekly
           commit-message: Weekly updates (flake inputs and FamiDrive's pins)
