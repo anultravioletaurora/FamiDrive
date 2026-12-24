@@ -631,6 +631,41 @@ class Test(unittest.TestCase):
                                       "fs_extension": "iso"}, "gc", Path("Melee.iso"))
         self.assertEqual(asked, [])
 
+    def test_firmware_file_romm_cant_serve_is_skipped(self):
+        box = Box(self.base, "library", tokenFile=None, firmwarePlatforms=["wii"],
+                  systems={"wii": {"rommPlatform": "wii"}})
+        a = box.agent()
+        g = a["cmd_firmware"].__globals__
+        listed = [{"id": 15, "file_name": "README.md"},
+                  {"id": 16, "file_name": "Wii System Menu 4.3U.zip"}]
+
+        class Resp:
+            def __init__(self, data):
+                self.data = data
+
+            def json(self):
+                return self.data
+
+        def fake_get(s, path, **kw):
+            return Resp([{"id": 5, "fs_slug": "wii", "slug": "wii"}] if "platform_id" not in kw.get("params", {}) else listed)
+
+        got = []
+
+        def fake_download(s, path, dest, sha1=None, size=None, params=None):
+            if dest.name == "README.md":
+                raise g["requests"].HTTPError("404 Client Error: Not Found")
+            got.append(dest.name)
+
+        g["get"], g["download"], g["session"] = fake_get, fake_download, lambda: None
+        err = io.StringIO()
+        old, sys.stderr = sys.stderr, err
+        try:
+            a["cmd_firmware"]()
+        finally:
+            sys.stderr = old
+        self.assertEqual(got, ["Wii System Menu 4.3U.zip"])
+        self.assertIn("firmware README.md skipped", err.getvalue())
+
     def test_gamecube_saves_found_by_id(self):
         box = Box(self.base, "alice")
         a = box.agent()

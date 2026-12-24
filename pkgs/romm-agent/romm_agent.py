@@ -1481,8 +1481,13 @@ def cmd_firmware() -> None:
             except RuntimeError as e:
                 print(f"firmware skipped: {e}", file=sys.stderr)
                 continue
-            download(s, EP_FIRMWARE_CONTENT.format(id=fw["id"], file_name=fw["file_name"]),
-                     target / fw["file_name"], fw.get("sha1_hash"), fw.get("file_size_bytes"))
+            # One file RomM can't serve (gone from its disk, an NFS
+            # hiccup) mustn't keep the rest of the firmware from coming.
+            try:
+                download(s, EP_FIRMWARE_CONTENT.format(id=fw["id"], file_name=fw["file_name"]),
+                         target / fw["file_name"], fw.get("sha1_hash"), fw.get("file_size_bytes"))
+            except (requests.RequestException, RuntimeError, OSError) as e:
+                print(f"firmware {fw['file_name']} skipped: {e}", file=sys.stderr)
 
 
 def firmware_dir(system: str, sysdef: System) -> Path:
