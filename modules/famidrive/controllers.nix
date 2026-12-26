@@ -20,6 +20,19 @@ let
   anyReal = lib.elem "real" wii.remotes || wii.balanceBoard;
   byLabel = cfg.controllers.faceButtons == "labels";
 
+  # xone 0.6.1, built for the console's kernel. Only while nixpkgs' is
+  # older: see hardware.xone below.
+  xone = config.boot.kernelPackages.xone.overrideAttrs (old:
+    lib.optionalAttrs (lib.versionOlder old.version "0.6.1") {
+      version = "0.6.1";
+      src = pkgs.fetchFromGitHub {
+        owner = "dlundqvist";
+        repo = "xone";
+        tag = "v0.6.1";
+        hash = "sha256-fSxR+lW9yH1CElmBn95wKSxJcXIxQgpsTzxrglc09rU=";
+      };
+    });
+
   # Controllers FamiDrive knows by a short name: the name SDL (and so
   # Dolphin) gives them, and the GUID Eden stores in its bindings. Anything
   # not listed can still go on a GameCube port by its SDL name.
@@ -346,9 +359,17 @@ in
           SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_BUS}=="bluetooth", ATTRS{id/vendor}=="045e", ATTRS{id/product}=="${p}", ENV{ID_INPUT_JOYSTICK}="1", ENV{ID_INPUT_KEYBOARD}="", ENV{ID_INPUT_KEY}="", TAG+="uaccess"
         '') [ "02e0" "02fd" "0b05" "0b13" "0b20" "0b22" ]));
 
-    # The Xbox Wireless Adapter: nixpkgs' module brings the driver, the
-    # dongle's firmware (unfree, allowed in default.nix) and xpad-noone.
-    hardware.xone.enable = cfg.controllers.xboxWirelessAdapter;
+    # The Xbox Wireless Adapter: what nixpkgs' hardware.xone does, with
+    # xone 0.6.1 in place of nixpkgs' 0.5.8, which doesn't build on Linux
+    # 7.4 (snd_card_free_on_error is gone). Found on the first console
+    # 2026-12-25. hardware.xone always takes boot.kernelPackages.xone, so
+    # it's set out here to work whatever kernel the host picks. Back to
+    # hardware.xone.enable once nixpkgs has 0.6 (nixpkgs#606604).
+    # The firmware is unfree, allowed in default.nix.
+    boot.blacklistedKernelModules = lib.mkIf cfg.controllers.xboxWirelessAdapter [ "xpad" "mt76x2u" ];
+    boot.extraModulePackages = lib.mkIf cfg.controllers.xboxWirelessAdapter [ xone ];
+    hardware.firmware = lib.mkIf cfg.controllers.xboxWirelessAdapter [ pkgs.xone-dongle-firmware ];
+    hardware.xpad-noone.enable = lib.mkIf cfg.controllers.xboxWirelessAdapter (lib.mkDefault true);
     # Xbox pads over Bluetooth. The first console turned it on in its own host
     # config before FamiDrive did, and every Xbox result in CONTROLLERS.md
     # is with it. mkDefault, so a host that still sets

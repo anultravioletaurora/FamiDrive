@@ -276,6 +276,14 @@ Found against RomM 5.3:
   were on a capture card's picture but not in gamescope's screenshot.
   Not reproduced since. If it happens again, read the toast window's
   pixels (console-testing.md) before anyone restarts.
+- **Without xone, the Xbox Wireless Adapter is a Wi-Fi card.** It's a
+  MediaTek chip, so `mt76x2u` takes it (an extra `wlp…` interface) and
+  no pad ever pairs. xone blocks `mt76x2u`. Under `famidrive.antiCheat`
+  xone can't load, so that's what the first console showed (2026-12-25).
+- **xone 0.5.8 doesn't build on Linux 7.4,** and nixpkgs still had it
+  in 2026-12, so FamiDrive builds 0.6.1 itself (controllers.nix). From
+  0.6.0 on, the adapter no longer starts pairing when it's plugged in:
+  press its button first.
 
 See [CONTROLLERS.md](../docs/CONTROLLERS.md) for per-controller results.
 
