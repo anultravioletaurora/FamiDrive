@@ -5,7 +5,9 @@
 #   - save sync: called by famidrive-launch before/after each game, plus a
 #     timer reconcile for the crash/power-cut cases
 #   - favorites: each player's, both ways with their RomM favorites, at
-#     session start; the reconcile timer pushes ES-DE's in between
+#     session start; in between, a star on the TV goes to RomM as soon as
+#     ES-DE writes its game list (a path unit), with the reconcile timer
+#     as the backstop
 # No NFS mount anywhere (roms.md "Library sync: pulling ROMs from RomM").
 #
 # Two roles. The library (ROMs, cover art, firmware) is the console's, shared
@@ -47,12 +49,14 @@ let
     deviceName = config.networking.hostName;
     dataDir = cfg.dataDir;
     playerRoms = p.roms;   # famidrive-launch hands over ROM paths in here
-    gamelistDir = "${p.home}/ES-DE/gamelists";
+    gamelistDir = gamelistsOf p;
     edenProfileId = p.edenProfileId;
     xeniaXuid = p.xeniaXuid;
     inherit (cfg.romm) saveHistory apps;
     inherit systems;
   };
+
+  gamelistsOf = p: "${p.home}/ES-DE/gamelists";
 
   rommPlayers = lib.filterAttrs (_: p: p.tokenFile != null) cfg.allPlayers;
   primary = cfg.allPlayers.${cfg.primaryPlayer};
@@ -133,6 +137,33 @@ in
         OnBootSec = "1min";
         OnUnitActiveSec = "15min";
       };
+    }) rommPlayers;
+  } {
+    # A star on the TV, to RomM in seconds rather than at the next
+    # reconcile. ES-DE writes a system's game list as soon as one of its
+    # games changes (SaveGamelistsMode "always", its default), and the
+    # agent finds favorites only in the game lists of systems RomM has, so
+    # those are the files watched. A path that isn't there yet is fine:
+    # systemd watches its parent until it is.
+    #
+    # Only to RomM, for the same reason as the reconcile: ES-DE is open.
+    # Pulling RomM's changes in while it runs would need ES-DE to reload
+    # its game lists, which it can't.
+    systemd.services = lib.mapAttrs' (name: p: lib.nameValuePair "romm-favorites-push-${name}" {
+      description = "Send ${p.displayName}'s new favorites to RomM";
+      after = [ "network-online.target" ];
+      wants = [ "network-online.target" ];
+      serviceConfig = background // {
+        User = p.user;
+        # ES-DE writes one file per system that changed, and a player may
+        # star and unstar in a row: a push after it settles catches them all.
+        ExecStartPre = "${pkgs.coreutils}/bin/sleep 5";
+        ExecStart = "${pkgs.romm-agent}/bin/romm-agent favorites --push";
+      };
+    }) rommPlayers;
+    systemd.paths = lib.mapAttrs' (name: p: lib.nameValuePair "romm-favorites-push-${name}" {
+      wantedBy = [ "multi-user.target" ];
+      pathConfig.PathChanged = map (s: "${gamelistsOf p}/${s}/gamelist.xml") (lib.attrNames systems);
     }) rommPlayers;
   }]);
 }

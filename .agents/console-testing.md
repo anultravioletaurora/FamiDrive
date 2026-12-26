@@ -79,8 +79,9 @@ Secure Boot db. Before the maintainer reboots:
 - Run one sync by hand as the player: `romm-agent reconcile`. Or wait:
   each player has a `romm-save-reconcile-<user>` timer, every 15 minutes,
   and its log is that unit's journal. The timer also runs
-  `romm-agent favorites --push`. The full favorites sync, both ways, runs
-  at session start. Don't run it by hand while ES-DE is open: ES-DE
+  `romm-agent favorites --push`, and so does `romm-favorites-push-<user>`,
+  a few seconds after ES-DE writes a game list (its path unit watches
+  them). The full favorites sync, both ways, runs at session start. Don't run it by hand while ES-DE is open: ES-DE
   writes its own game lists back over the ones the sync changed.
 - **There's no `python3` on a console's PATH.** Borrow a FamiDrive tool's
   Python environment, which has its libraries: famidrive-quit's has
