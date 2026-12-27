@@ -9,14 +9,14 @@
 let
   brux = stdenv.mkDerivation (finalAttrs: {
     pname = "brux-gdk";
-    version = "0-unstable-2026-08-19";
+    version = "0-unstable-2026-12-27";
 
     src = fetchFromGitHub {
       owner = "KelvinShadewing";
       repo = "brux-gdk";
-      rev = "d8e73aa44d39029421738a1606ac78c79b98d2c1";
+      rev = "fb8ec45a20d77d7f40380ef9193abf651b7b1e89";
       fetchSubmodules = true;   # simplesquirrel (and Squirrel inside it)
-      hash = "sha256-/7EZ8DLpwEEqx7Nxu/Td35fBYqH42rYtGz4PH/aeaRE=";
+      hash = "sha256-bqVAUd3lFl87O+jKfGAAk8Di3eGHWw4ARvC/IP/nYhA=";
     };
     sourceRoot = "${finalAttrs.src.name}/rte";
 
