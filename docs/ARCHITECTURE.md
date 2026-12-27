@@ -246,6 +246,14 @@ firmware installs) has two roles, run as different Linux users:
    15-minute timer as a backstop for a crash or power cut): runs as that
    player's own Linux account, with their own RomM token, so their saves
    go up as their own RomM device and never cross with another player's.
+3. **Favorites** (`romm-agent favorites`): each player's ES-DE favorites
+   and their RomM favorites collection, both ways, at session start,
+   before ES-DE reads its game lists. In between, a star on the TV goes to
+   RomM within seconds: a per-player path unit
+   (`romm-favorites-push-<player>`) watches the game lists of RomM's
+   systems and runs `favorites --push` when ES-DE writes one. RomM's
+   changes wait for the next session, since ES-DE would write its own
+   copy back over game lists changed while it's open.
 
 The guest has no RomM token at all, so every RomM-touching step in
 `famidrive-launch` and `session.nix` is skipped for them — their saves

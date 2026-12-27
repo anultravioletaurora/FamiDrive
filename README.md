@@ -183,7 +183,7 @@ modules/famidrive/
   session.nix                greetd: "Who's playing?" (or autologin), then gamescope running ES-DE
   emulators.nix              famidrive.systems: the one table of systems, emulators and save layouts
   frontend.nix               es_systems.xml generated from famidrive.systems; famidrive-launch
-  romm-agent.nix             library + firmware pull, save reconcile timer
+  romm-agent.nix             library + firmware pull, save reconcile timer, favorites push
   generators.nix             Steam / Heroic / Lutris / Prism menu entries, regenerated when installs change
   stores.nix                 famidrive.stores: Lutris or Heroic for each PC store; the Lutris system
   pc-saves.nix               Syncthing for PC saves, the one thing RomM can't hold yet
