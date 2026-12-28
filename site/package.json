@@ -17,9 +17,9 @@
     "@fontsource/changa-one": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@mdi/js": "^7.4.47",
-    "astro": "^7.5.2",
+    "astro": "^7.5.3",
     "github-slugger": "^2.0.0",
-    "marked": "^18.4.2",
+    "marked": "^18.4.4",
     "mermaid": "^12.4.1",
     "unist-util-visit": "^5.2.0"
   },
