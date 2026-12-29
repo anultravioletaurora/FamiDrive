@@ -59,6 +59,7 @@ EASE = 0.35
 # state -> (headline, explanation)
 TEXT = {
     "asking": ("Asking Steam", "Steam is getting the game ready."),
+    "client": ("Updating Steam", "Steam is updating itself. The game starts when it's done."),
     "updating": ("Updating", "Steam is downloading an update. The game starts when it's done."),
     "shaders": ("Processing Vulkan shaders",
                 "Steam prepares these once per game, and again after a game or driver update. "

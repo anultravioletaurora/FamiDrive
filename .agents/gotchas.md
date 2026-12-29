@@ -214,6 +214,12 @@ Found against RomM 5.3:
 - **A launch counts as started only when Steam's log says so**
   (`console_log.txt`). Install scripts run through the same launcher
   process first.
+- **Steam loses a launch it's asked for while updating itself.** It takes
+  the `-applaunch`, then restarts with the arguments it was first started
+  with. `bootstrap_log.txt` shows the update, and `console_log.txt` the
+  new client's own start (an `ExecCommandLine` with
+  `-srt-logger-opened`). gamescope-fg reads both and asks again
+  (`steam-client.sh`).
 - **The app manifest's `BytesDownloaded` isn't live.** It can sit at 0
   for a whole download. Measure `steamapps/downloading/<appid>` against
   `BytesToStage` instead, and use `content_log.txt` for the real speed.

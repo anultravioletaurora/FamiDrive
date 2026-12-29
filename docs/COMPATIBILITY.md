@@ -1079,6 +1079,7 @@ LaunchApp changed task to …`):
 | Steam is… | Shown |
 |---|---|
 | asking for the game | "Asking Steam" |
+| updating itself | "Updating Steam". FamiDrive asks for the game again once Steam is back. |
 | downloading an update | "Updating", with a progress bar, speed and time left |
 | processing Vulkan shaders | "Processing Vulkan shaders", with a progress bar from Steam's `shader_log.txt` and why it happens. Took up to 5 min 41 s (Left 4 Dead 2). |
 | waiting on a prompt (version picker, EULA, controller prompt) | Steam's own window, on top, to answer |
@@ -1095,6 +1096,11 @@ again. Select + Start gives up at any time. Steam's "Allow background
 processing" (Settings → Downloads → Shader Pre-Caching) should mean fewer
 shader waits at launch.
 
+- **2026-12-29, second console:** ❌ That's not my Neighbor, picked while
+  Steam was updating itself, went back to ES-DE after two minutes. Steam
+  restarted after the update without the launch it had been asked for.
+  Picked again with the update done, it started at once. FamiDrive now
+  waits for the update and asks again; ❔ not tried on a console yet.
 - **2026-10-12, first console:** ❌ Rocket League and Cyberpunk 2077 each sat
   on "Asking Steam" for over five minutes, then went back to ES-DE. Steam
   had taken the launch through its pipe and logged nothing back, for
