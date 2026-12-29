@@ -266,6 +266,7 @@ in
   pads = unit "pads" ../pkgs/famidrive-pads/famidrive_pads.py pkgs.python3;
   bluetooth = unit "bluetooth" ../pkgs/famidrive-bluetooth/famidrive_bluetooth.py pkgs.python3;
   network = unit "network" ../pkgs/famidrive-network/famidrive_network.py pkgs.python3;
+  gamescope-fg = unit "gamescope_fg" ../pkgs/gamescope-fg/steam-client.sh pkgs.python3;
   padmouse = unit "padmouse" ../pkgs/famidrive-padmouse/famidrive_padmouse.py pkgs.python3;
   quit = unit "quit" ../pkgs/famidrive-quit/famidrive_quit.py pkgs.python3;
   cheevos = unit "cheevos" ../pkgs/famidrive-cheevos/famidrive_cheevos.py

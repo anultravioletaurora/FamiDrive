@@ -263,6 +263,7 @@ writeShellApplication {
         fi
       done
     }
+    ${builtins.readFile ./steam-client.sh}
     focusable() { xprop -root GAMESCOPE_FOCUSABLE_APPS 2>/dev/null | grep -qE "[ ,]$1(,|$)"; }
 
     if [ "''${1:-}" = "--steam" ] && [ "''${2:-}" = "bigpicture" ]; then
@@ -284,6 +285,7 @@ writeShellApplication {
     if [ "''${1:-}" = "--steam" ]; then
       appid="$2"
       log="$HOME/.local/share/Steam/logs/console_log.txt"
+      bootstrap="$HOME/.local/share/Steam/logs/bootstrap_log.txt"
       # Games in the default library only; others don't get the update retry.
       manifest="$HOME/.local/share/Steam/steamapps/appmanifest_$appid.acf"
       seen=$(wc -l < "$log" 2>/dev/null || echo 0)
@@ -386,15 +388,14 @@ writeShellApplication {
       # returns. Wait for Steam's launcher (`reaper SteamLaunch AppId=N`),
       # or for Steam to log that the launch failed.
       #
-      # No overall time limit: Steam may be updating the game, processing
-      # its shaders, or running its first-time setup (which can wait on
+      # No overall time limit: Steam may be updating the game or itself,
+      # processing its shaders, or running its first-time setup (which can wait on
       # someone answering it). Found on the first console 2026-10-05: shader processing
       # alone took up to 5 min 41 s, past the old five-minute limit, and
       # ES-DE came back over a launch that was still going. The only limit
-      # is on silence: two minutes with no launch step logged and no game
-      # (Steam ignored the request, or the game died before its launcher
-      # was seen). Select + Start gives up at any time. In seconds, not
-      # rounds of the loop: found on the first console 2026-10-12, each round
+      # is on silence: two minutes with no new launch step logged and no
+      # game (it died before its launcher was seen). Select + Start gives
+      # up at any time. In seconds, not rounds of the loop: found on the first console 2026-10-12, each round
       # took well over its half second, and two minutes came out past five.
       #
       # Steam answering at all is checked sooner: it logs a launch step
@@ -411,8 +412,47 @@ writeShellApplication {
       retried=""
       quiet=$SECONDS
       last=""
+      restarted=""
+      bootstrap_size=""
       while [ $((SECONDS - quiet)) -lt 120 ]; do
         steps=$(since)
+        client=""
+        if [ -z "$steps" ]; then
+          # Until Steam's first step only answer_limit counts. The two
+          # minutes of silence below used to end the wait first, so a
+          # Steam that had just started never got its longer limit.
+          quiet=$SECONDS
+          # Steam updating itself takes the request and then loses it: it
+          # restarts with the arguments it was first started with. Found on
+          # the second console 2026-12-29: That's not my Neighbor was picked
+          # during a 434 MB update, and ES-DE came back two minutes later
+          # with Steam up and never asked. So wait for the update, for as
+          # long as its log keeps growing, then ask the new client.
+          if client_updating "$bootstrap"; then
+            client=1
+            answer_limit=180
+            size=$(stat -c %s "$bootstrap" 2>/dev/null || echo 0)
+            if [ "$size" != "$bootstrap_size" ]; then
+              bootstrap_size="$size"
+              asked=$SECONDS
+            fi
+          fi
+          started=$(client_restarted "$log" "$seen" "$appid")
+          if [ -z "$started" ]; then
+            restarted=""
+          elif [ -z "$restarted" ]; then
+            # A few seconds first, for a request still waiting in its pipe.
+            restarted=$SECONDS
+          elif [ $((SECONDS - restarted)) -ge 5 ]; then
+            echo "gamescope-fg: Steam restarted without $appid; asking again" >&2
+            seen="$started"
+            restarted=""
+            answer_limit=180
+            asked=$SECONDS
+            SDL_GAMECONTROLLER_IGNORE_DEVICES="''${FAMIDRIVE_STEAM_SDL_IGNORE:-}" steam -applaunch "$appid"
+            continue
+          fi
+        fi
         if [ -z "$steps" ] && [ $((SECONDS - asked)) -ge "$answer_limit" ]; then
           echo "gamescope-fg: Steam didn't answer -applaunch $appid in ''${answer_limit}s; see $log" >&2
           status failed "Steam isn't answering. Quit from ES-DE's menu to restart it, then try again."
@@ -485,6 +525,7 @@ writeShellApplication {
         # Its launcher running counts too: picked again while an earlier
         # launch's setup still waits, Steam logs nothing new.
         if [ -n "$install" ] && [ "$state" = asking ]; then state=installing; fi
+        if [ -n "$client" ]; then state=client; fi
         status "$state"
         # The pointer also for a first-time setup's windows: some take a
         # controller's focus moves (Star Wars Jedi: Fallen Order's EA app
